@@ -4,8 +4,6 @@ import { getParentDocuments } from "@/bff/methods/getRelations";
 import { familyTransformer } from "@/bff/transformers/familyTransformer";
 import { TDataInDocument, validateDataInDocument } from "@/schemas";
 import { IFamilyDocumentTopics, ISearchDocumentResponse, TApiItemResponse, TFamilyPresentationalResponse, TSearchQueryGroup } from "@/types";
-import { pruneTaxonomy } from "@/utils/filters/pruneTaxonomy";
-import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { processSearchDocumentTopics } from "@/utils/topics/processSearchDocumentTopics";
 
 export const getFamilyData = async (slug: string): Promise<TFamilyPresentationalResponse> => {
@@ -49,13 +47,12 @@ export const getFamilyData = async (slug: string): Promise<TFamilyPresentational
     };
     const [documentApiResponse, taxonomy] = await Promise.all([
       apiClient.get<ISearchDocumentResponse>(`/search/documents/${family.id}`),
-      loadTaxonomy(process.env.CONCEPTS_API_URL, { patterns: ["**/concept::*"], filters: memberDocumentsFilter }),
+      loadTaxonomy(process.env.CONCEPTS_API_URL, { patterns: ["**/concept::*"], filters: memberDocumentsFilter, prune: true }),
     ]);
     // http-common's get() returns error.response rather than throwing for Axios errors,
     // so we must check the status explicitly rather than relying on catch for non-2xx responses.
     if (documentApiResponse?.status === 200) {
-      const topics = flattenCountedLabels(taxonomy).length > 0 ? pruneTaxonomy(taxonomy) : [];
-      familyTopics = processSearchDocumentTopics(documentApiResponse.data.data, topics);
+      familyTopics = processSearchDocumentTopics(documentApiResponse.data.data, taxonomy);
     } else if (documentApiResponse?.status === 500) {
       errors.push(new Error("Failed to fetch family topics data"));
     }

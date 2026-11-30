@@ -9,9 +9,10 @@ type TTaxonomyResponse = {
 export interface ITaxonomyParams {
   patterns: string[];
   filters?: TSearchQueryGroup;
+  prune?: boolean;
 }
 
-export async function loadTaxonomy(apiUrl: string, { patterns, filters }: ITaxonomyParams): Promise<TNestedSearchLabel[]> {
+export async function loadTaxonomy(apiUrl: string, { patterns, filters, prune }: ITaxonomyParams): Promise<TNestedSearchLabel[]> {
   const client = new ApiClient(apiUrl);
   const searchParams = new URLSearchParams();
   patterns.forEach((pattern) => searchParams.append("include", pattern));
@@ -19,6 +20,7 @@ export async function loadTaxonomy(apiUrl: string, { patterns, filters }: ITaxon
     searchParams.set("filters", deflateFilters(filters));
     searchParams.set("encoding", "deflate");
   }
+  if (prune) searchParams.set("prune", "true");
   const response = await client.get<TTaxonomyResponse>(`/search/labels:taxonomy?${searchParams.toString()}`, null);
   return response.data.data || [];
 }
