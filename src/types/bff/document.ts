@@ -1,19 +1,11 @@
-import { TDataInDocument } from "@/schemas";
+import { TGraphDocument } from "@/api/documentGraph";
 
 import { TThemeCriteria } from "../theme";
-import { TFamilyDocumentPublic, TFamilyPublic } from "../types";
-
-export type TDocumentApiData = {
-  document: TDataInDocument;
-};
 
 type TDocumentPresentationalData = {
-  document: TFamilyDocumentPublic;
-  family: TFamilyPublic;
+  document: TGraphDocument;
+  family: TGraphDocument;
   themeCriteria: TThemeCriteria;
-  debug?: {
-    dataInDocument: TDataInDocument;
-  };
 };
 
 export type TDocumentPresentationalResponse = {

@@ -1,6 +1,7 @@
 import { CircleAlert, MoveUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Alert } from "@/components/Alert";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Button } from "@/components/atoms/button/Button";
@@ -10,12 +11,12 @@ import { DocumentMetaRenderer } from "@/components/documents/renderers/DocumentM
 import { Heading } from "@/components/typography/Heading";
 import { MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
 import { useFamilyPageHeaderData } from "@/hooks/useFamilyPageHeaderData";
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { languages, role } from "@/utils/documentGraph";
 import { truncateString } from "@/utils/truncateString";
 
 interface IProps {
-  document: TFamilyDocumentPublic;
-  family: TFamilyPublic;
+  document: TGraphDocument;
+  family: TGraphDocument;
   handleViewOtherDocsClick: (e: React.FormEvent<HTMLButtonElement>) => void;
   handleViewSourceClick: (e: React.FormEvent<HTMLButtonElement>) => void;
 }
@@ -29,17 +30,17 @@ export const DocumentHead = ({ document, family, handleViewOtherDocsClick, handl
   const [summary, setSummary] = useState("");
 
   const { breadcrumbGeography, breadcrumbParentGeography } = useFamilyPageHeaderData(family);
-  const isMain = document.document_role.toLowerCase().includes("main");
+  const isMain = role(document).toLowerCase().includes("main");
   const breadcrumbFamily = {
     label: family.title,
     href: `/document/${family.slug}`,
   };
-  const breadcrumbLabel = isMain ? "Document" : document.document_role.toLowerCase();
-  const translated = document.languages.length === 0 || containsNonEnglish(document.languages);
+  const breadcrumbLabel = isMain ? "Document" : role(document).toLowerCase();
+  const translated = languages(document).length === 0 || containsNonEnglish(languages(document));
 
   useEffect(() => {
-    if (family?.summary) {
-      const text = family?.summary;
+    if (family.description) {
+      const text = family.description;
       if (showFullSummary) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setSummary(text);
@@ -64,7 +65,7 @@ export const DocumentHead = ({ document, family, handleViewOtherDocsClick, handl
             <DocumentMetaRenderer family={family} isMain={isMain} document={document} />
 
             <div className="text-content" dangerouslySetInnerHTML={{ __html: summary.replace(/\r?\n/g, "<br/>") }} />
-            {family.summary.length > MAX_FAMILY_SUMMARY_LENGTH_BRIEF && (
+            {family.description.length > MAX_FAMILY_SUMMARY_LENGTH_BRIEF && (
               <div className="mt-1">
                 <button onClick={() => setShowFullSummary(!showFullSummary)} className="anchor alt text-sm">
                   {showFullSummary ? "Hide full summary" : "Read more"}
@@ -75,9 +76,9 @@ export const DocumentHead = ({ document, family, handleViewOtherDocsClick, handl
 
           <div>
             <div className="my-4 flex flex-row gap-2 lg:flex-col">
-              {family.documents.length > 1 && (
+              {(family.children ?? []).length > 1 && (
                 <Button color="mono" rounded variant="outlined" onClick={handleViewOtherDocsClick} data-cy="view-source">
-                  Other documents in this entry ({family.documents.length})
+                  Other documents in this entry ({(family.children ?? []).length})
                 </Button>
               )}
               <Button

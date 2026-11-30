@@ -17,6 +17,7 @@ import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
 import { useText } from "@/hooks/useText";
 import { ISearchDocument, TFamilyPresentationalData, TPrincipalDrawerTab } from "@/types";
+import { category } from "@/utils/documentGraph";
 import { getFamilyHeader } from "@/utils/family-header/getFamilyHeader";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
@@ -48,11 +49,12 @@ type TDrawerContentProps = {
 };
 
 const DrawerContent = ({ familyData }: TDrawerContentProps) => {
-  const { collections, family, familyTopics } = familyData;
+  const { family, familyTopics, legalConcepts } = familyData;
+  const collections = family.parents ?? [];
   const { getCategoryTextLookup } = useText();
-  const getCategoryText = getCategoryTextLookup(family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(category(family));
   const pageHeaderMetadata = getFamilyHeader({ family, getCategoryText });
-  const metadata = getFamilyMetadata(family, familyTopics);
+  const metadata = getFamilyMetadata(family, familyTopics, legalConcepts);
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -68,9 +70,9 @@ const DrawerContent = ({ familyData }: TDrawerContentProps) => {
           </div>
         )}
       </div>
-      {family.summary && (
+      {family.description && (
         <TextBlock block="summary" title="Summary" context="drawer-summary">
-          <div className="text-content" dangerouslySetInnerHTML={{ __html: family.summary.replace(/\r?\n/g, "<br/>") }} />
+          <div className="text-content" dangerouslySetInnerHTML={{ __html: family.description.replace(/\r?\n/g, "<br/>") }} />
         </TextBlock>
       )}
       {metadata.length > 0 && (
@@ -104,7 +106,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
     enabled: !!slug,
   });
 
-  const getCategoryText = getCategoryTextLookup(familyData?.family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(familyData ? category(familyData.family) : undefined);
 
   const outboundQuery = flattenLevelToBaseQuery(principalSearch);
   // The clicked result names the drawer immediately; a drawer opened from a link waits for the fetch.
@@ -181,8 +183,8 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
                     <PassageSearch
-                      documents={familyData.family.documents}
-                      principalId={familyData.family.import_id}
+                      documents={familyData.family.children ?? []}
+                      principalId={familyData.family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
                       changeTab={onTabChange}

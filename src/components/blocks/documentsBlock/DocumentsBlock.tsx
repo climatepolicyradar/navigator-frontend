@@ -1,19 +1,21 @@
 import { LucideInfo } from "lucide-react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { DocumentDrawer } from "@/components/drawers/documentDrawer/DocumentDrawer";
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { TCategoryDictionaryKey } from "@/constants/text";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { useNestedSearchLevel, useSearchLevelValues } from "@/hooks/useSearchLevel";
-import { IFamilyDocumentTopics, TFamilyPublic } from "@/types";
+import { IFamilyDocumentTopics } from "@/types";
+import { category } from "@/utils/documentGraph";
 import { getEventTableColumns, getEventTableRows, TEventTableColumnId, TEventTableRow } from "@/utils/eventTable";
 import { conceptFiltersOnly, flattenLevelToBaseQuery, seedPassageLevel } from "@/utils/search/searchLevels";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
 interface IProps {
-  family: TFamilyPublic;
+  family: TGraphDocument;
   familyTopics?: IFamilyDocumentTopics | null;
   getCategoryText: (textKey: TCategoryDictionaryKey) => string;
 }
@@ -38,20 +40,20 @@ export const DocumentsBlock = ({ family, familyTopics, getCategoryText }: IProps
       // the table is keyed by import id but the drawer is addressed by slugs
       // so the url matches the document pages
       const importId = rowId.split(":")[0];
-      const slug = family.documents.find((document) => document.import_id === importId)?.slug;
+      const slug = (family.children ?? []).find((document) => document.id === importId)?.slug;
       if (!slug) return;
 
       setLastDocumentDrawerId(slug);
       openDocumentLevel(slug, seedPassageLevel(enclosingSearch));
     },
-    [enclosingSearch, family.documents, openDocumentLevel]
+    [enclosingSearch, family.children, openDocumentLevel]
   );
 
   const onDocumentDrawerOpenChange = (open: boolean) => {
     if (!open) closeDocumentLevel();
   };
 
-  const isLitigation = family.attribution.category === "Litigation";
+  const isLitigation = category(family) === "Litigation";
 
   const tableColumns = useMemo(
     () =>

@@ -1,6 +1,7 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getLanguage } from "@/helpers/getLanguage";
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { category, documentTypeLabel, familyMetadata, geographies, languages, role } from "@/utils/documentGraph";
 import { getYear } from "@/utils/timedate";
 
 export const DocumentMeta = ({
@@ -9,9 +10,9 @@ export const DocumentMeta = ({
   document,
   document_type,
 }: {
-  family: TFamilyPublic;
+  family: TGraphDocument;
   isMain: boolean;
-  document: TFamilyDocumentPublic;
+  document: TGraphDocument;
   document_type: string;
 }) => {
   const year = getYear(family.published_date);
@@ -20,21 +21,21 @@ export const DocumentMeta = ({
     <div className="py-4 my-4 md:my-2 md:flex justify-between items-center">
       <div className="flex flex-col text-sm gap-2">
         <div className="flex items-center gap-2 middot-between flex-wrap">
-          <Geographies geographyLabels={family.geographies} />
-          {family.attribution.category === "Report" && year !== null && <span>{year}</span>}
-          {!isMain && document.document_role && <span className="capitalize">{document.document_role.toLowerCase()}</span>}
-          {family.attribution.category === "Report" && family.metadata.author && family.metadata.author.length > 0 && (
-            <span className="capitalize">{family.metadata.author.join(", ")}</span>
+          <Geographies geographyLabels={geographies(family)} />
+          {category(family) === "Report" && year !== null && <span>{year}</span>}
+          {!isMain && role(document) && <span className="capitalize">{role(document).toLowerCase()}</span>}
+          {category(family) === "Report" && familyMetadata(family).author && familyMetadata(family).author.length > 0 && (
+            <span className="capitalize">{familyMetadata(family).author.join(", ")}</span>
           )}
-          <span className="capitalize">{family.attribution.taxonomy}</span>
+          <span className="capitalize">{documentTypeLabel(family)}</span>
           {document_type && (
             <span className="capitalize" data-cy="family-metadata-document_type">
               {document_type}
             </span>
           )}
-          {!!document.language && (
+          {!!languages(document)[0] && (
             <span>
-              {getLanguage(document.language)}
+              {getLanguage(languages(document)[0])}
               {!!document.variant && ` (${document.variant})`}
             </span>
           )}

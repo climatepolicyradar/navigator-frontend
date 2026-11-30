@@ -41,7 +41,6 @@ export const getServerSideProps = (async (context) => {
     console.error(err);
   });
   if (familyData === null) return { notFound: true };
-  if (!features.debug) delete familyData.debug;
 
   const siteDecision = getSiteDecision(familyData.themeCriteria, theme, `/document/${slug}`);
 

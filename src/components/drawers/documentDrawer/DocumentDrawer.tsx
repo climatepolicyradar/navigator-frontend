@@ -1,5 +1,6 @@
 import { Loader, LucideExternalLink } from "lucide-react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Drawer } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
@@ -7,15 +8,15 @@ import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearc
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { getLanguage } from "@/helpers/getLanguage";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
-import { IMetadata, TFamilyDocumentPublic, TFamilyEventPublic, TFamilyPublic } from "@/types";
-import { getEventTableRowsData } from "@/utils/eventTable";
+import { IMetadata } from "@/types";
+import { category, documentType, eventType, languages, role } from "@/utils/documentGraph";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
 import { firstCase } from "@/utils/text/firstCase";
 import { formatDateShort } from "@/utils/timedate";
 
 interface IProps {
   documentSlug: string | null;
-  family: TFamilyPublic;
+  family: TGraphDocument;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
@@ -25,21 +26,11 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
   const [documentSearch] = useSearchLevelValues("document");
   const outboundQuery = flattenLevelToBaseQuery(documentSearch);
 
-  const isLitigation = family.attribution.category === "Litigation";
+  const isLitigation = category(family) === "Litigation";
 
   /* Get the document and its associated event if present */
-  let document: TFamilyDocumentPublic | null = null;
-  let event: TFamilyEventPublic | null = null;
-
-  if (isLitigation) {
-    const eventAndDocument = getEventTableRowsData(family).find((row) => row.document?.slug === documentSlug);
-    if (eventAndDocument) {
-      document = eventAndDocument.document;
-      event = eventAndDocument.event;
-    }
-  } else {
-    document = family.documents.find((doc) => doc.slug === documentSlug);
-  }
+  const document: TGraphDocument | null = (family.children ?? []).find((doc) => doc.slug === documentSlug) ?? null;
+  const event = isLitigation ? document?.events[0] : undefined;
 
   /* Return an empty drawer if there is no matching document */
   if (!document) {
@@ -53,32 +44,36 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
   const metadata: IMetadata[] = [];
 
   if (isLitigation && event) {
-    metadata.push({ label: "Filing date", value: formatDateShort(new Date(event.date)) }, { label: "Type", value: event.event_type });
-    if (event.metadata.action_taken?.[0]) {
-      metadata.push({ label: "Action taken", value: event.metadata.action_taken?.[0] });
+    const actionTaken = document.attributes?.type === "litigation_case_document" ? document.attributes.action_taken : null;
+    metadata.push(
+      { label: "Filing date", value: event.timestamp ? formatDateShort(new Date(event.timestamp)) : null },
+      { label: "Type", value: eventType(document, event) }
+    );
+    if (actionTaken) {
+      metadata.push({ label: "Action taken", value: actionTaken });
     }
-    if (event.metadata.description?.[0]) {
+    if (document.description) {
       metadata.push({
         label: "Summary",
         value: (
           <ViewMore context="document-drawer" maxLines={5} buttonText={["Read more", "Read less"]}>
-            {event.metadata.description?.[0]}
+            {document.description}
           </ViewMore>
         ),
       });
     }
   } else if (!isLitigation) {
-    if (document.document_role) {
+    if (role(document)) {
       metadata.push({
         label: "Role",
-        value: firstCase(document.document_role.toLowerCase()) + (document.document_role.toLowerCase().includes("main") ? " document" : ""),
+        value: firstCase(role(document).toLowerCase()) + (role(document).toLowerCase().includes("main") ? " document" : ""),
       });
     }
-    if (document.document_type) metadata.push({ label: "Type", value: document.document_type });
-    if (document.language) {
+    if (documentType(document)) metadata.push({ label: "Type", value: documentType(document) });
+    if (languages(document)[0]) {
       metadata.push({
         label: "Language",
-        value: getLanguage(document.language) + (document.variant ? ` (${document.variant})` : ""),
+        value: getLanguage(languages(document)[0]) + (document.variant ? ` (${document.variant})` : ""),
       });
     }
   }

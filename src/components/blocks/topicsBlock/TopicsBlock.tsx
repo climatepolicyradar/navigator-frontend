@@ -2,17 +2,18 @@ import { LucideInfo, LucideTextSearch } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { TopicDrawer } from "@/components/drawers/topicDrawer/TopicDrawer";
 import { ProductSupport } from "@/components/molecules/productSupport/ProductSupport";
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { TCategoryDictionaryKey } from "@/constants/text";
-import { IFamilyDocumentTopics, TFamilyPublic } from "@/types";
+import { IFamilyDocumentTopics } from "@/types";
 import { TOPIC_PARAM_KEY } from "@/utils/search/searchLevels";
 import { getTopicTableRows, topicTableColumns, TTopicTableColumnId } from "@/utils/tables/topic/topicTable";
 
 type TProps = {
-  family: TFamilyPublic;
+  family: TGraphDocument;
   familyTopics: IFamilyDocumentTopics;
   getCategoryText: (textKey: TCategoryDictionaryKey) => string;
 };

@@ -15,6 +15,7 @@ export default meta;
 
 export const Default: TStory = {
   args: {
-    families: COLLECTION_STUB.families,
+    families: COLLECTION_STUB.children,
+    legalConcepts: {},
   },
 };

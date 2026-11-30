@@ -1,6 +1,7 @@
 import orderBy from "lodash/orderBy";
 import { ReactNode } from "react";
 
+import { TGraphDocument, TGraphEvent } from "@/api/documentGraph";
 import { PageLink, TQueryOverrides } from "@/components/atoms/pageLink/PageLink";
 import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
 import { ARROW_UP_RIGHT, ID_SEPARATOR } from "@/constants/chars";
@@ -8,8 +9,9 @@ import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
 import { getLanguage } from "@/helpers/getLanguage";
 import { getMainDocuments } from "@/helpers/getMainDocuments";
-import { DISPLAY_ALLOWED_STATUSES } from "@/schemas";
-import { IFamilyDocumentTopics, TFamilyDocumentPublic, TFamilyEventPublic, TFamilyPublic, TTableColumn, TTableRow } from "@/types";
+import { IFamilyDocumentTopics, TTableColumn, TTableRow } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { documentType, eventType, familyMetadata, isPdf, languages, role } from "@/utils/documentGraph";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 
 import { getMostSpecificCourts } from "./getMostSpecificCourts";
@@ -59,50 +61,41 @@ const MAX_TOPICS_PER_DOCUMENT = 4;
 
 export type TEventTableRow = TTableRow<TEventTableColumnId>;
 
-type TEventRowData = {
-  family: TFamilyPublic;
-  event?: TFamilyEventPublic;
-  document?: TFamilyDocumentPublic;
+type TOwnedEvent = {
+  event: TGraphEvent;
+  owner: TGraphDocument;
 };
 
-export const getCaseNumbers = (family: TFamilyPublic): string | null => family.metadata.case_number?.join(", ") || null;
+type TEventRowData = {
+  family: TGraphDocument;
+  event?: TOwnedEvent;
+  document?: TGraphDocument;
+};
 
-export const getCourts = (family: TFamilyPublic): string | null =>
-  getMostSpecificCourts(family.concepts)
-    .map((concept) => concept.preferred_label)
+const firstEvent = (owner: TGraphDocument): TOwnedEvent | undefined => (owner.events[0] ? { event: owner.events[0], owner } : undefined);
+
+const isFilingEvent = ({ event, owner }: TOwnedEvent): boolean => FILING_DATE_EVENT_TYPES.includes(eventType(owner, event));
+
+export const getCaseNumbers = (family: TGraphDocument): string | null => familyMetadata(family).case_number?.join(", ") || null;
+
+export const getCourts = (family: TGraphDocument, legalConcepts: TLegalConcepts): string | null =>
+  getMostSpecificCourts(legalConcepts[family.id] ?? [])
+    .map((concept) => concept.value)
     .join(", ") || null;
 
-// Get one row per event and/or document to populate an events table with
-export const getEventTableRowsData = (family: TFamilyPublic): TEventRowData[] => {
-  const eventRows: TEventRowData[] = family.events.map((event) => ({ family, event }));
-  const documentRows: TEventRowData[] = [];
-
-  family.documents.forEach((document) => {
-    if (document.events.length === 0) {
-      // If this happens there is an API bug but we still want the document to show
-      documentRows.push({ family, document });
-    } else {
-      documentRows.push(...document.events.map((event) => ({ family, event, document })));
-    }
-  });
-
-  const allRows = [...eventRows, ...documentRows];
-
-  // family.events and family.document.events sometimes have the same event
-  // remove duplicates by import_id and prioritise the document event (because it was added to allRows last)
-  const rowEntries = allRows.map((row) => [row.event?.import_id ?? row.document.import_id, row] as const);
-  const uniqueRows = Object.values(Object.fromEntries(rowEntries));
-
-  return uniqueRows;
+export const getEventTableRowsData = (family: TGraphDocument): TEventRowData[] => {
+  const familyEvent = firstEvent(family);
+  const eventRows: TEventRowData[] = familyEvent ? [{ family, event: familyEvent }] : [];
+  const documentRows: TEventRowData[] = (family.children ?? []).map((document) => ({ family, event: firstEvent(document), document }));
+  return [...eventRows, ...documentRows];
 };
 
-const getFamilyDocuments = (family: TFamilyPublic): TEventRowData[] =>
-  family.documents.filter((document) => DISPLAY_ALLOWED_STATUSES.includes(document.document_status)).map((document) => ({ family, document }));
+const getFamilyDocuments = (family: TGraphDocument): TEventRowData[] => (family.children ?? []).map((document) => ({ family, document }));
 
 const linkClasses = "block text-[#0038a9] underline underline-offset-4 decoration-[#d1d5db] hover:decoration-[#6b7280]";
 
 export const getDocumentLink = (
-  document: TFamilyDocumentPublic,
+  document: TGraphDocument,
   isMainDocument: boolean,
   isLitigation: boolean,
   // The search to hand the document page, as its own base params. The destination searches
@@ -110,8 +103,8 @@ export const getDocumentLink = (
   // the whole page query be inherited.
   search?: TQueryOverrides
 ): React.ReactNode => {
-  const canPreview = !!document.slug && !!document.cdn_object && document.cdn_object.toLowerCase().endsWith(".pdf");
-  const canViewSource = !canPreview && !!document.source_url;
+  const canPreview = !!document.slug && isPdf(document);
+  const sourceUrl = document.source?.type === "external" ? document.source.url : undefined;
 
   if (canPreview) {
     return (
@@ -127,9 +120,9 @@ export const getDocumentLink = (
     );
   }
 
-  if (canViewSource) {
+  if (sourceUrl) {
     return (
-      <PageLink external href={document.source_url} className={joinTailwindClasses(linkClasses, (isMainDocument || isLitigation) && "font-medium")}>
+      <PageLink external href={sourceUrl} className={joinTailwindClasses(linkClasses, (isMainDocument || isLitigation) && "font-medium")}>
         {document.title} (External page {ARROW_UP_RIGHT})
       </PageLink>
     );
@@ -154,19 +147,26 @@ export const getDocumentLink = (
 const getDocumentCell = (
   isLitigation: boolean,
   isMainDocument: boolean,
-  document?: TFamilyDocumentPublic,
-  event?: TFamilyEventPublic,
+  document?: TGraphDocument,
+  event?: TOwnedEvent,
   search?: TQueryOverrides
 ): ReactNode => {
+  const eventDocument = event && event.owner !== document ? undefined : document;
+  const actionTaken = eventDocument?.attributes?.type === "litigation_case_document" ? eventDocument.attributes.action_taken : null;
+  const description = event && eventDocument ? eventDocument.description : null;
+  const documentRole = document ? role(document) : "";
+  const documentTypeValue = document ? documentType(document) : null;
+  const language = document ? languages(document)[0] : undefined;
+
   return (
     <div className="flex flex-col gap-2">
       {isLitigation && (
         <>
           {document && <div>{getDocumentLink(document, isMainDocument, isLitigation, search)}</div>}
-          {event?.metadata.action_taken?.[0] && <div className="italic">{event.metadata.action_taken[0]}</div>}
-          {event?.metadata.description?.[0] && (
+          {actionTaken && <div className="italic">{actionTaken}</div>}
+          {description && (
             <ViewMore context="event-table-document-cell" maxHeight={80}>
-              <div dangerouslySetInnerHTML={{ __html: event.metadata.description[0] }} />
+              <div dangerouslySetInnerHTML={{ __html: description }} />
             </ViewMore>
           )}
         </>
@@ -174,15 +174,15 @@ const getDocumentCell = (
       {!isLitigation && (
         <>
           <div>{getDocumentLink(document, isMainDocument, isLitigation, search)}</div>
-          {document.document_role && (
-            <span className={`${document.document_role.toLowerCase().includes("main") ? "font-medium" : ""}`}>
-              {firstCase(document.document_role.toLowerCase()) + (document.document_role.toLowerCase().includes("main") ? " document" : "")}
+          {documentRole && (
+            <span className={`${documentRole.toLowerCase().includes("main") ? "font-medium" : ""}`}>
+              {firstCase(documentRole.toLowerCase()) + (documentRole.toLowerCase().includes("main") ? " document" : "")}
             </span>
           )}
-          {document.document_type && <div className="italic">{document.document_type}</div>}
-          {document.language && (
+          {documentTypeValue && <div className="italic">{documentTypeValue}</div>}
+          {language && (
             <div>
-              {getLanguage(document.language)} {document.variant && `(${document.variant})`}
+              {getLanguage(language)} {document.variant && `(${document.variant})`}
             </div>
           )}
         </>
@@ -194,14 +194,16 @@ const getDocumentCell = (
 export const getEventTableRows = ({
   families,
   familyTopics,
+  legalConcepts = {},
   documentEventsOnly = false,
   documentRowClick,
   language,
   isLitigation,
   search,
 }: {
-  families: TFamilyPublic[];
+  families: TGraphDocument[];
   familyTopics?: IFamilyDocumentTopics | null;
+  legalConcepts?: TLegalConcepts;
   documentEventsOnly?: boolean;
   documentRowClick?: (rowId: string) => void;
   language?: string;
@@ -217,18 +219,18 @@ export const getEventTableRows = ({
 
   rowsData.forEach(({ family, event, document }) => {
     // Some document events don't have corresponding documents, so keep those even when documentEventsOnly
-    if (documentEventsOnly && event && FILING_DATE_EVENT_TYPES.includes(event.event_type)) return;
+    if (documentEventsOnly && event && isFilingEvent(event)) return;
 
-    const date = event ? new Date(event.date) : null;
+    const date = event?.event.timestamp ? new Date(event.event.timestamp) : null;
 
-    const [mainDocuments] = getMainDocuments(family.documents);
+    const [mainDocuments] = getMainDocuments(family.children ?? []);
     const isMainDocument = Boolean(document && mainDocuments.find((mainDocument) => mainDocument.slug === document.slug));
 
     /* Topics */
 
     let topicsDisplay: ReactNode = null;
     if (document && document.slug && familyTopics) {
-      const documentTopicsData = familyTopics.documents.find((doc) => doc.importId === document.import_id)?.conceptCounts ?? {};
+      const documentTopicsData = familyTopics.documents.find((doc) => doc.importId === document.id)?.conceptCounts ?? {};
 
       const sortedTopics = orderBy(Object.entries(documentTopicsData), ["1"], ["desc"]);
       const someTopicsHidden = sortedTopics.length > MAX_TOPICS_PER_DOCUMENT;
@@ -254,16 +256,16 @@ export const getEventTableRows = ({
     /* Everything else */
 
     const row: TEventTableRow = {
-      id: `${document?.import_id || ""}:${event?.import_id || ""}`,
+      id: `${document?.id || ""}:${event ? event.owner.id : ""}`,
       cells: {
         caseNumber: getCaseNumbers(family),
         caseTitle: family.title,
-        court: getCourts(family),
+        court: getCourts(family, legalConcepts),
         date: date
           ? {
               label: formatDateShort(date, language),
               // Ensures the first event displays first even if it shares a date with other events
-              value: `${date.getTime()}-${FILING_DATE_EVENT_TYPES.includes(event?.event_type) ? "0" : "1"}`,
+              value: `${date.getTime()}-${isFilingEvent(event) ? "0" : "1"}`,
             }
           : null,
         document: {
@@ -271,7 +273,7 @@ export const getEventTableRows = ({
           value: isMainDocument,
         },
         topics: { label: topicsDisplay, value: "" },
-        type: event?.event_type || null,
+        type: event ? eventType(event.owner, event.event) : null,
       },
     };
 
@@ -286,9 +288,9 @@ export const getEventTableRows = ({
 };
 
 // Returns the date of the first document in a case
-// Uses family.documents over family.events as often the oldest event is the start of a year, so no good for sorting
-export const getCaseFirstDocumentDate = (family: TFamilyPublic): string =>
-  family.documents
-    .filter((document) => document.events.length > 0)
-    .map((document) => document.events.map((event) => event.date).sort()[0])
+// Uses each document's event over the family's own, as often the family's is the start of a year, so no good for sorting
+export const getCaseFirstDocumentDate = (family: TGraphDocument): string =>
+  (family.children ?? [])
+    .map((document) => document.events[0]?.timestamp)
+    .filter((timestamp): timestamp is string => !!timestamp)
     .sort()[0] || "";

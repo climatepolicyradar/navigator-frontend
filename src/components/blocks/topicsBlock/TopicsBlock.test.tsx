@@ -4,7 +4,8 @@ import mockRouter from "next-router-mock";
 import * as nextRouterMock from "next-router-mock";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 
-import { IFamilyDocumentTopics, TFamilyPublic, TNestedSearchLabel } from "@/types";
+import { TGraphDocument } from "@/api/documentGraph";
+import { IFamilyDocumentTopics, TNestedSearchLabel } from "@/types";
 
 import { TopicsBlock } from "./TopicsBlock";
 
@@ -47,7 +48,7 @@ const familyTopics: IFamilyDocumentTopics = {
 
 const renderBlock = (searchParams: Record<string, string> = {}) => {
   const onUrlUpdate = vi.fn();
-  render(<TopicsBlock family={{} as TFamilyPublic} familyTopics={familyTopics} getCategoryText={() => "law"} />, {
+  render(<TopicsBlock family={{} as TGraphDocument} familyTopics={familyTopics} getCategoryText={() => "law"} />, {
     wrapper: withNuqsTestingAdapter({ searchParams, onUrlUpdate, hasMemory: true }),
   });
   return onUrlUpdate;

@@ -1,27 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { ARROW_UP_RIGHT } from "@/constants/chars";
-import { TFamilyPublic } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { category } from "@/utils/documentGraph";
 import { getCaseNumbers, getCourts, getEventTableColumns, getEventTableRows, TEventTableColumnId, TEventTableRow } from "@/utils/eventTable";
 import { pluralise } from "@/utils/pluralise";
 
 const MAX_ENTRIES_SHOWN = 4;
 
 interface IProps {
-  family: TFamilyPublic;
+  family: TGraphDocument;
+  legalConcepts: TLegalConcepts;
 }
 
-export const FamilyBlock = ({ family }: IProps) => {
+export const FamilyBlock = ({ family, legalConcepts }: IProps) => {
   const [showAllEntries, setShowAllEntries] = useState(false);
   const [updatedRowsWithLocalisedDates, setUpdatedRowsWithLocalisedDates] = useState<TEventTableRow[]>(null);
 
-  const isLitigation = family.attribution.category === "Litigation";
+  const isLitigation = category(family) === "Litigation";
 
   const tableColumns = useMemo(() => getEventTableColumns({ isLitigation }), [isLitigation]);
-  const tableRows = useMemo(() => getEventTableRows({ families: [family], isLitigation }), [family, isLitigation]);
+  const tableRows = useMemo(() => getEventTableRows({ families: [family], isLitigation, legalConcepts }), [family, isLitigation, legalConcepts]);
   const entriesToHide = tableRows.length > MAX_ENTRIES_SHOWN;
 
   const toggleShowAll = () => {
@@ -29,14 +32,14 @@ export const FamilyBlock = ({ family }: IProps) => {
   };
 
   const caseNumbers = getCaseNumbers(family);
-  const courts = getCourts(family);
+  const courts = getCourts(family, legalConcepts);
 
   useEffect(() => {
     const language = navigator?.language;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families: [family], language, isLitigation }));
-  }, [family, isLitigation]);
+    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families: [family], language, isLitigation, legalConcepts }));
+  }, [family, isLitigation, legalConcepts]);
 
   return (
     <Section id={`section-${family.slug}`} wide>

@@ -15,6 +15,7 @@ import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import themeConfig from "@/themes/config";
 import { TTheme } from "@/types";
+import { category, geographies } from "@/utils/documentGraph";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
@@ -28,14 +29,13 @@ import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocume
   - If the document is an HTML, the passages will be displayed in a list on the left side of the page but the document will not be displayed.
 */
 
-const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+const DocumentPage = ({ canonicalUrl, document, errors, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
 
   const handleViewSourceClick = (e: React.FormEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const url = document.content_type === "application/pdf" ? document.cdn_object : document.source_url;
-    if (!url) return;
-    window.open(url);
+    if (!document.source) return;
+    window.open(document.source.url);
   };
 
   const handleViewOtherDocsClick = (e: React.FormEvent<HTMLButtonElement>) => {
@@ -49,9 +49,11 @@ const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features,
         <section
           className="pb-8 flex-1 flex flex-col"
           data-analytics-date={family.published_date}
-          data-analytics-geography={family.geographies?.map((geo) => geo.value).join(",")}
+          data-analytics-geography={geographies(family)
+            .map((geo) => geo.value)
+            .join(",")}
           data-analytics-variant={document.variant}
-          data-analytics-type={document.content_type}
+          data-analytics-type={document.source?.type}
         >
           <DocumentHead
             document={document}
@@ -61,7 +63,7 @@ const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features,
           />
           <PassageSearch documents={[document]} enablePreview />
         </section>
-        {family.attribution.category === "Litigation" && (
+        {category(family) === "Litigation" && (
           <Head>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getLitigationDocumentJSONLD(document, family)) }} />
           </Head>
@@ -71,7 +73,6 @@ const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features,
             <Section key="debug" block="debug" title="Debug">
               <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
               <Debug data={document} title="Document" />
-              {debug?.dataInDocument && <Debug data={debug.dataInDocument} title="Data-in API document response" />}
             </Section>
           </FiveColumns>
         )}

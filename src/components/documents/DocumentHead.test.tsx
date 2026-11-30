@@ -1,15 +1,24 @@
 import { screen } from "@testing-library/react";
 
+import { TGraphDocument, TGraphLabel } from "@/api/documentGraph";
 import { renderWithAppContext } from "@/mocks/renderWithAppContext";
 import { FAMILY_NEW_STUB } from "@/stubs/familyNewStub";
-import { TFamilyPublic } from "@/types";
-import { getGeographySlug } from "@/utils/geography";
 
 import { DocumentHead } from "./DocumentHead";
 
-const document = { ...FAMILY_NEW_STUB.documents[0], document_role: "MAIN" };
+const document = {
+  ...FAMILY_NEW_STUB.children[0],
+  labels: [{ id: "role::Main", value: "Main", relationship: "role", mention_count: null } as TGraphLabel],
+};
 
-const renderDocumentHead = (family: TFamilyPublic) =>
+const geography = (id: string, value: string): TGraphLabel => ({ id, value, relationship: "geography", mention_count: null });
+
+const familyWithGeographies = (geographies: TGraphLabel[]): TGraphDocument => ({
+  ...FAMILY_NEW_STUB,
+  labels: [...FAMILY_NEW_STUB.labels.filter((label) => label.relationship !== "geography"), ...geographies],
+});
+
+const renderDocumentHead = (family: TGraphDocument) =>
   renderWithAppContext(DocumentHead, {
     pageProps: {
       document,
@@ -21,25 +30,24 @@ const renderDocumentHead = (family: TFamilyPublic) =>
 
 describe("DocumentHead", () => {
   it("renders without a geography breadcrumb when the family has no geographies", () => {
-    const { container } = renderDocumentHead({ ...FAMILY_NEW_STUB, geographies: [] });
+    const { container } = renderDocumentHead(familyWithGeographies([]));
 
     expect(screen.getByRole("heading", { level: 1, name: document.title })).toBeDefined();
     expect(container.querySelector('a[href^="/geographies"]')).toBeNull();
   });
 
   it("renders a geography breadcrumb when the family has exactly one geography", () => {
-    const geography = FAMILY_NEW_STUB.geographies[0];
-    const { container } = renderDocumentHead({ ...FAMILY_NEW_STUB, geographies: [geography] });
+    const { container } = renderDocumentHead(familyWithGeographies([geography("country::USA", "United States of America")]));
 
-    const link = container.querySelector(`a[href="/geographies/${getGeographySlug(geography)}"]`);
-    expect(link).not.toBeNull();
-    expect(link.textContent).toContain(geography.value);
+    const link = container.querySelector('a[href="/geographies/united-states-of-america"]');
+    expect(link?.textContent).toContain("United States of America");
   });
 
   it("renders only the country breadcrumb when the family has a country and a subdivision", () => {
-    const { container } = renderDocumentHead(FAMILY_NEW_STUB);
+    const { container } = renderDocumentHead(
+      familyWithGeographies([geography("country::USA", "United States of America"), geography("subdivision::US-OR", "Oregon")])
+    );
 
-    expect(FAMILY_NEW_STUB.geographies.length).toBeGreaterThan(1);
     expect(container.querySelector('a[href="/geographies/united-states-of-america"]')).not.toBeNull();
     expect(container.querySelector('a[href="/geographies/us-or"]')).toBeNull();
   });

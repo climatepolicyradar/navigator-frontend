@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
-import { TCollectionPublicWithFamilies, TFamilyPublic } from "@/types";
 
 import { CollectionsBlock } from "./CollectionsBlock";
 
@@ -29,7 +29,7 @@ const FAMILY = {
   import_id: "UNFCCC.family.i00006599.n0000",
   slug: "ukraine-nationally-determined-contribution-ndc3-0",
   title: "Ukraine Nationally Determined Contribution. NDC3.0",
-} as unknown as TFamilyPublic;
+} as unknown as TGraphDocument;
 
 const COLLECTION_NDCS = {
   import_id: "UNFCCC.collection.510.0",
@@ -48,7 +48,7 @@ const COLLECTION_NDCS = {
     },
     FAMILY,
   ],
-} as unknown as TCollectionPublicWithFamilies;
+} as unknown as TGraphDocument;
 
 const COLLECTION_REPORTS = {
   import_id: "UNFCCC.collection.511.0",
@@ -61,13 +61,13 @@ const COLLECTION_REPORTS = {
     },
     FAMILY,
   ],
-} as unknown as TCollectionPublicWithFamilies;
+} as unknown as TGraphDocument;
 
 const COLLECTION_ONE_DOCUMENT = {
   import_id: "UNFCCC.collection.512.0",
   title: "Ukraine's Long-Term Strategies",
   families: [FAMILY],
-} as unknown as TCollectionPublicWithFamilies;
+} as unknown as TGraphDocument;
 
 export const Collection: TStory = {
   args: {

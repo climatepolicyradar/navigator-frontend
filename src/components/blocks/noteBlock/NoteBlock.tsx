@@ -1,14 +1,15 @@
+import { TGraphAttribution } from "@/api/documentGraph";
 import { Section } from "@/components/molecules/section/Section";
 import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
-import { TFamilyAttribution } from "@/types";
 import { joinTailwindClasses } from "@/utils/tailwind";
 
 interface IProps {
-  attribution: TFamilyAttribution;
+  attribution: TGraphAttribution | null;
 }
 
-export const NoteBlock = ({ attribution: { corpusImage, corpusImageAlt, corpusNote } }: IProps) => {
-  if (!corpusNote) return null;
+export const NoteBlock = ({ attribution }: IProps) => {
+  if (!attribution?.text) return null;
+  const { image_url: corpusImage, provider: corpusImageAlt, text: corpusNote } = attribution;
 
   const viewMoreClasses = joinTailwindClasses("col-start-1 -col-end-1", corpusImage && "cols-3:col-start-3");
 

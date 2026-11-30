@@ -1,4 +1,5 @@
-import { ISearchPassage, TAnnotation, TFamilyDocumentPublic, TPassage } from "@/types";
+import { TGraphDocument } from "@/api/documentGraph";
+import { ISearchPassage, TAnnotation, TPassage } from "@/types";
 
 import usePDFPreview, { getHighlights } from "./usePDFPreview";
 
@@ -273,7 +274,7 @@ describe("getHighlights", () => {
 });
 
 describe("registerPassages", () => {
-  const document = { cdn_object: "doc.pdf", import_id: "D1", title: "Doc" } as TFamilyDocumentPublic;
+  const document = { source: { type: "cdn", url: "doc.pdf" }, id: "D1", title: "Doc" } as TGraphDocument;
 
   // A passage whose single box sits on `page`, expressed 0-indexed as the API does.
   const passageOnPage = (page: number, id: string): ISearchPassage =>

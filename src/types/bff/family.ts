@@ -1,23 +1,14 @@
-import { TDataInDocument } from "@/schemas";
+import { TGraphDocument } from "@/api/documentGraph";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 
 import { IFamilyDocumentTopics } from "../tables/familyDocumentTopics";
 import { TThemeCriteria } from "../theme";
-import { TCollectionPublicWithFamilies, TFamilyPublic } from "../types";
-
-export type TFamilyApiData = {
-  collections: TDataInDocument[];
-  family: TDataInDocument;
-  familyTopics: IFamilyDocumentTopics | null;
-};
 
 export type TFamilyPresentationalData = {
-  collections: TCollectionPublicWithFamilies[];
-  family: TFamilyPublic;
+  family: TGraphDocument;
   familyTopics: IFamilyDocumentTopics | null;
+  legalConcepts: TLegalConcepts;
   themeCriteria: TThemeCriteria;
-  debug?: {
-    dataInDocument: TDataInDocument;
-  };
 };
 
 export type TFamilyPresentationalResponse = {

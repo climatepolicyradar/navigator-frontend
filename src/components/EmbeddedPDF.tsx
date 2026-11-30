@@ -1,13 +1,14 @@
 import Script from "next/script";
 import { useRef, useMemo, useEffect, useContext } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Loading } from "@/components/atoms/loading/Loading";
 import { AdobeContext } from "@/context/AdobeContext";
 import usePDFPreview, { TViewerPassage } from "@/hooks/usePDFPreview";
-import { TFamilyDocumentPublic, TLoadingStatus } from "@/types";
+import { TLoadingStatus } from "@/types";
 
 interface IProps {
-  document: TFamilyDocumentPublic;
+  document: TGraphDocument;
   // Accepts passages from either the legacy Vespa search or the v2 passages endpoint.
   documentPassageMatches?: TViewerPassage[];
   pageNumber?: number;
@@ -43,7 +44,7 @@ const EmbeddedPDF = ({ document, documentPassageMatches = [], pageNumber = null,
           <Loading />
         </div>
       ) : (
-        <div ref={containerRef} id="pdf-div" className="h-full" data-analytics-document={document.content_type}></div>
+        <div ref={containerRef} id="pdf-div" className="h-full" data-analytics-document={document.source?.type}></div>
       )}
     </>
   );

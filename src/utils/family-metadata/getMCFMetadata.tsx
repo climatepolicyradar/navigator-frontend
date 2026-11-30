@@ -1,16 +1,18 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH } from "@/constants/chars";
 import { getApprovedYearFromEvents } from "@/helpers/getApprovedYearFromEvents";
 import { getSumUSD } from "@/helpers/getSumUSD";
-import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
+import { IFamilyDocumentTopics, IMetadata } from "@/types";
+import { documentTypeLabel, familyMetadata, geographies } from "@/utils/documentGraph";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
-export function getMCFMetadata(family: TFamilyPublic, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
+export function getMCFMetadata(family: TGraphDocument, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
   const metadata = [];
 
-  const approvalYear = getApprovedYearFromEvents(family.events);
+  const approvalYear = getApprovedYearFromEvents(family);
 
   if (approvalYear) {
     metadata.push({
@@ -20,67 +22,67 @@ export function getMCFMetadata(family: TFamilyPublic, familyTopics: IFamilyDocum
   }
 
   /* Geography */
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     metadata.push({
       label: "Geography",
-      value: <Geographies geographyLabels={family.geographies} />,
+      value: <Geographies geographyLabels={geographies(family)} />,
     });
   }
 
   metadata.push({
     label: "Fund",
-    value: family.attribution.taxonomy || EN_DASH,
+    value: documentTypeLabel(family) || EN_DASH,
   });
 
-  if (family.metadata?.project_value_fund_spend && family.metadata?.project_value_fund_spend[0] !== "0") {
+  if (familyMetadata(family)?.project_value_fund_spend && familyMetadata(family)?.project_value_fund_spend[0] !== "0") {
     metadata.push({
       label: "Fund Spend",
-      value: getSumUSD(family.metadata?.project_value_fund_spend),
+      value: getSumUSD(familyMetadata(family)?.project_value_fund_spend),
     });
   }
 
-  if (family.metadata?.project_value_co_financing && family.metadata?.project_value_co_financing[0] !== "0") {
+  if (familyMetadata(family)?.project_value_co_financing && familyMetadata(family)?.project_value_co_financing[0] !== "0") {
     metadata.push({
       label: "Co-Financing",
-      value: getSumUSD(family.metadata?.project_value_co_financing),
+      value: getSumUSD(familyMetadata(family)?.project_value_co_financing),
     });
   }
 
   /* Metadata */
-  if (family.metadata?.status?.length) {
+  if (familyMetadata(family)?.status?.length) {
     metadata.push({
       label: "Status",
-      value: family.metadata.status.join(", "),
+      value: familyMetadata(family).status.join(", "),
     });
   }
-  if (family.metadata?.theme?.length) {
+  if (familyMetadata(family)?.theme?.length) {
     metadata.push({
       label: "Theme",
-      value: family.metadata.theme.join(", "),
+      value: familyMetadata(family).theme.join(", "),
     });
   }
-  if (family.metadata?.implementing_agency?.length) {
+  if (familyMetadata(family)?.implementing_agency?.length) {
     metadata.push({
       label: "Implementing Agency",
-      value: family.metadata.implementing_agency.join(", "),
+      value: familyMetadata(family).implementing_agency.join(", "),
     });
   }
-  if (family.metadata?.sector?.length) {
+  if (familyMetadata(family)?.sector?.length) {
     metadata.push({
       label: "Sector",
-      value: family.metadata.sector.join(", "),
+      value: familyMetadata(family).sector.join(", "),
     });
   }
-  if (family.metadata?.focal_area?.length) {
+  if (familyMetadata(family)?.focal_area?.length) {
     metadata.push({
       label: "Focal Area",
-      value: family.metadata.focal_area.join(", "),
+      value: familyMetadata(family).focal_area.join(", "),
     });
   }
-  if (family.metadata?.result_area?.length) {
+  if (familyMetadata(family)?.result_area?.length) {
     metadata.push({
       label: "Result Area",
-      value: family.metadata.result_area.join(", "),
+      value: familyMetadata(family).result_area.join(", "),
     });
   }
 
@@ -89,11 +91,11 @@ export function getMCFMetadata(family: TFamilyPublic, familyTopics: IFamilyDocum
     value: "Project", // MCF families are always projects
   });
 
-  if (family.metadata?.project_url && family.metadata?.project_url[0] !== "") {
+  if (familyMetadata(family)?.project_url && familyMetadata(family)?.project_url[0] !== "") {
     metadata.push({
       label: "Source",
       value: (
-        <ExternalLink url={family.metadata.project_url[0]} className="underline">
+        <ExternalLink url={familyMetadata(family).project_url[0]} className="underline">
           Visit project page
         </ExternalLink>
       ),

@@ -1,15 +1,7 @@
-import { TDataInLabel } from "@/schemas";
 import { THEMES, TSiteDecision, TTheme, TThemeConfig, TThemeCriteria } from "@/types";
 import getThemeDomain from "@/utils/getThemeDomain";
 
 import themes from "../../themes";
-
-export const toThemeCriteria = (labels: TDataInLabel[]): TThemeCriteria => {
-  return {
-    categories: labels.filter((label) => label.type === "category").map((label) => label.value.value),
-    labelIds: labels.map((label) => label.value.id),
-  };
-};
 
 /*
  * Order of preference for canonical links: Lower numbers win

@@ -1,8 +1,9 @@
-import { TFamilyDocumentPublic, THighlight } from "@/types";
+import { TGraphDocument } from "@/api/documentGraph";
+import { THighlight } from "@/types";
 
 import { generateAnnotations } from "./generateAnnotations";
 
-const familyDocument = { cdn_object: "doc.pdf", import_id: "D1", title: "Doc" } as TFamilyDocumentPublic;
+const familyDocument = { source: { type: "cdn", url: "doc.pdf" }, id: "D1", title: "Doc" } as TGraphDocument;
 
 const highlight = (overrides: Partial<THighlight> = {}): THighlight => ({
   id: "block-1",
@@ -49,7 +50,7 @@ describe("generateAnnotations", () => {
   });
 
   it("targets the document the highlight belongs to", () => {
-    const [annotation] = generateAnnotations({ ...familyDocument, import_id: "CCLW.executive.1.2" }, [highlight()]);
+    const [annotation] = generateAnnotations({ ...familyDocument, id: "CCLW.executive.1.2" }, [highlight()]);
 
     expect(annotation.target.source).toBe("CCLW.executive.1.2");
   });

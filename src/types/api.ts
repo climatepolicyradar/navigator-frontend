@@ -94,12 +94,3 @@ export type TApiConfig = {
   corpus_types: TApiCorpusTypeDictionary;
   languages: TApiLanguages;
 };
-
-export type TApiFamilyConcept = {
-  id: string;
-  ids: string[];
-  type: string;
-  relation: string;
-  preferred_label: string;
-  subconcept_of_labels: string[];
-};

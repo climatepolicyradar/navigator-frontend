@@ -1,85 +1,28 @@
-import { TFamilyConcept } from "@/types";
+import { describe, expect, it } from "vitest";
+
+import { TNestedSearchLabel } from "@/types";
 
 import { getMostSpecificCourts } from "./getMostSpecificCourts";
 
+const node = (id: string, children: TNestedSearchLabel[] = []): TNestedSearchLabel => ({
+  id,
+  type: id.split("::")[0],
+  value: id.split("::")[1],
+  children,
+});
+
 describe("getMostSpecificCourts", () => {
-  it("should return the most specific court concept from hierarchy", () => {
-    const concepts: TFamilyConcept[] = [
-      {
-        id: "Federal Courts",
-        ids: [],
-        type: "legal_entity",
-        relation: "jurisdiction",
-        preferred_label: "Federal Courts",
-        subconcept_of_labels: [],
-      },
-      {
-        id: "D.D.C.",
-        ids: [],
-        type: "legal_entity",
-        relation: "jurisdiction",
-        preferred_label: "D.D.C.",
-        subconcept_of_labels: ["Federal Courts"],
-      },
-    ];
+  it("returns the deepest court in each branch", () => {
+    const tree = [node("jurisdiction::Federal Courts", [node("jurisdiction::D.D.C."), node("jurisdiction::D. Or.")])];
 
-    const result = getMostSpecificCourts(concepts);
-    expect(result).toHaveLength(1);
-    expect(result[0].preferred_label).toBe("D.D.C.");
+    expect(getMostSpecificCourts(tree).map((court) => court.value)).toEqual(["D.D.C.", "D. Or."]);
   });
 
-  it("should return empty array when no legal entities found", () => {
-    const concepts: TFamilyConcept[] = [
-      {
-        id: "Some Category",
-        ids: [],
-        type: "some_category",
-        relation: "category",
-        preferred_label: "Some Category",
-        subconcept_of_labels: [],
-      },
-    ];
-
-    const result = getMostSpecificCourts(concepts);
-    expect(result).toEqual([]);
+  it("ignores concepts that are not courts", () => {
+    expect(getMostSpecificCourts([node("case_category::Regulatory")])).toEqual([]);
   });
 
-  it("should return empty array when concepts array is empty", () => {
-    const result = getMostSpecificCourts([]);
-    expect(result).toEqual([]);
-  });
-
-  it("should handle multiple most specific courts", () => {
-    const concepts: TFamilyConcept[] = [
-      {
-        id: "Federal Courts",
-        ids: [],
-        type: "legal_entity",
-        relation: "jurisdiction",
-        preferred_label: "Federal Courts",
-        subconcept_of_labels: [],
-      },
-      {
-        id: "D.D.C.",
-        ids: [],
-        type: "legal_entity",
-        relation: "jurisdiction",
-        preferred_label: "D.D.C.",
-        subconcept_of_labels: ["Federal Courts"],
-      },
-      {
-        id: "S.D.N.Y.",
-        ids: [],
-        type: "legal_entity",
-        relation: "jurisdiction",
-        preferred_label: "S.D.N.Y.",
-        subconcept_of_labels: ["Federal Courts"],
-      },
-    ];
-
-    const result = getMostSpecificCourts(concepts);
-    expect(result).toHaveLength(2);
-    expect(result.map((c) => c.preferred_label)).toContain("D.D.C.");
-    expect(result.map((c) => c.preferred_label)).toContain("S.D.N.Y.");
+  it("returns a court with no deeper courts", () => {
+    expect(getMostSpecificCourts([node("jurisdiction::Federal Courts")]).map((court) => court.value)).toEqual(["Federal Courts"]);
   });
 });

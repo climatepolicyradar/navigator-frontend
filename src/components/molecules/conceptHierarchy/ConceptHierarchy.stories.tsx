@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { TFamilyConceptTreeNode } from "@/utils/buildConceptHierarchy";
+import { TNestedSearchLabel } from "@/types";
 
 import { ConceptHierarchy } from "./ConceptHierarchy";
 
@@ -13,39 +13,27 @@ type TStory = StoryObj<typeof ConceptHierarchy>;
 
 export default meta;
 
-const exampleConceptTree: TFamilyConceptTreeNode = {
+const exampleConceptTree: TNestedSearchLabel = {
   id: "1",
-  preferred_label: "Concept 1",
-  type: "legal_category",
-  ids: [],
-  subconcept_of_labels: [],
-  relation: "",
+  value: "Concept 1",
+  type: "case_category",
   children: [
     {
       id: "2",
-      preferred_label: "Concept 1.1",
-      type: "legal_category",
+      value: "Concept 1.1",
+      type: "case_category",
       children: [],
-      ids: [],
-      subconcept_of_labels: [],
-      relation: "",
     },
     {
       id: "3",
-      preferred_label: "Concept 1.2",
-      type: "legal_category",
-      ids: [],
-      subconcept_of_labels: [],
-      relation: "",
+      value: "Concept 1.2",
+      type: "case_category",
       children: [
         {
           id: "4",
-          preferred_label: "Concept 1.2.1",
-          type: "legal_category",
+          value: "Concept 1.2.1",
+          type: "case_category",
           children: [],
-          ids: [],
-          subconcept_of_labels: [],
-          relation: "",
         },
       ],
     },

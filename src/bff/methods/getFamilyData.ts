@@ -1,44 +1,42 @@
+import { fetchDocumentGraph, TGraphDocument } from "@/api/documentGraph";
 import { ApiClient } from "@/api/http-common";
 import { loadTaxonomy } from "@/api/taxonomy";
-import { getParentDocuments } from "@/bff/methods/getRelations";
-import { familyTransformer } from "@/bff/transformers/familyTransformer";
-import { TDataInDocument, validateDataInDocument } from "@/schemas";
-import { IFamilyDocumentTopics, ISearchDocumentResponse, TApiItemResponse, TFamilyPresentationalResponse, TSearchQueryGroup } from "@/types";
+import { loadLegalConcepts } from "@/bff/methods/loadLegalConcepts";
+import { IFamilyDocumentTopics, ISearchDocumentResponse, TFamilyPresentationalResponse, TNestedSearchLabel, TSearchQueryGroup } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { themeCriteria } from "@/utils/documentGraph";
 import { pruneTaxonomy } from "@/utils/filters/pruneTaxonomy";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { processSearchDocumentTopics } from "@/utils/topics/processSearchDocumentTopics";
 
-export const getFamilyData = async (slug: string): Promise<TFamilyPresentationalResponse> => {
-  /* Make API requests */
+const counted = (taxonomy: TNestedSearchLabel[]): TNestedSearchLabel[] => (flattenCountedLabels(taxonomy).length > 0 ? pruneTaxonomy(taxonomy) : []);
 
+export const getFamilyData = async (slug: string): Promise<TFamilyPresentationalResponse> => {
   const errors: Error[] = [];
   const apiClient = new ApiClient(process.env.CONCEPTS_API_URL);
 
-  let family: TDataInDocument;
+  let family: TGraphDocument | null;
   try {
-    const { data: dataInDocumentResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/slug/${slug}`);
-    family = validateDataInDocument(dataInDocumentResponse.data);
+    family = await fetchDocumentGraph({
+      apiUrl: process.env.CONCEPTS_API_URL,
+      slug,
+      include: ["parents", "parents.children", "children"],
+    });
   } catch (error) {
-    errors.push(new Error("Failed to fetch family data", error));
+    errors.push(new Error("Failed to fetch family data", { cause: error }));
     return { data: null, errors };
   }
 
-  let collections: TDataInDocument[];
-  try {
-    const familyCollections = getParentDocuments(family.documents || []);
+  if (family?.type !== "principal") return { data: null, errors };
 
-    collections = await Promise.all<TDataInDocument>(
-      familyCollections.map(async ({ value: familyCollection }) => {
-        const { data: collectionResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/${familyCollection.id}`);
-        return validateDataInDocument(collectionResponse.data);
-      })
-    );
+  let legalConcepts: TLegalConcepts = {};
+  try {
+    legalConcepts = await loadLegalConcepts([family]);
   } catch (error) {
-    errors.push(new Error("Failed to fetch collections data", error));
-    return { data: null, errors };
+    errors.push(new Error("Failed to fetch family legal concepts", { cause: error }));
   }
 
-  let familyTopics: IFamilyDocumentTopics;
+  let familyTopics: IFamilyDocumentTopics | null = null;
   try {
     const memberDocumentsFilter: TSearchQueryGroup = {
       op: "and",
@@ -54,16 +52,16 @@ export const getFamilyData = async (slug: string): Promise<TFamilyPresentational
     // http-common's get() returns error.response rather than throwing for Axios errors,
     // so we must check the status explicitly rather than relying on catch for non-2xx responses.
     if (documentApiResponse?.status === 200) {
-      const topics = flattenCountedLabels(taxonomy).length > 0 ? pruneTaxonomy(taxonomy) : [];
-      familyTopics = processSearchDocumentTopics(documentApiResponse.data.data, topics);
+      familyTopics = processSearchDocumentTopics(documentApiResponse.data.data, counted(taxonomy));
     } else if (documentApiResponse?.status === 500) {
       errors.push(new Error("Failed to fetch family topics data"));
     }
   } catch (error) {
-    errors.push(new Error("Failed to fetch family topics data", error));
+    errors.push(new Error("Failed to fetch family topics data", { cause: error }));
   }
 
-  /* Transform API data for presentation */
-
-  return familyTransformer({ collections, family, familyTopics: familyTopics || null }, errors);
+  return {
+    data: { family, familyTopics, legalConcepts, themeCriteria: themeCriteria(family) },
+    errors,
+  };
 };

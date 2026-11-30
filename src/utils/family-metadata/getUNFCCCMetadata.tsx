@@ -1,15 +1,17 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH } from "@/constants/chars";
-import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
+import { IFamilyDocumentTopics, IMetadata } from "@/types";
+import { documentType, familyMetadata, geographies } from "@/utils/documentGraph";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
 import { getYear } from "@/utils/timedate";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
-export function getUNFCCCMetadata(family: TFamilyPublic, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
+export function getUNFCCCMetadata(family: TGraphDocument, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
   const metadata = [];
 
   const year = getYear(family.published_date);
-  const document_type = family.documents && family.documents.length > 0 ? family.documents[0].document_type : null;
+  const document_type = family.children?.[0] ? documentType(family.children[0]) : null;
 
   /* Year */
   metadata.push({
@@ -18,10 +20,10 @@ export function getUNFCCCMetadata(family: TFamilyPublic, familyTopics: IFamilyDo
   });
 
   /* Geography */
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     metadata.push({
       label: "Geography",
-      value: <Geographies geographyLabels={family.geographies} />,
+      value: <Geographies geographyLabels={geographies(family)} />,
     });
   }
 
@@ -31,17 +33,17 @@ export function getUNFCCCMetadata(family: TFamilyPublic, familyTopics: IFamilyDo
     value: document_type || EN_DASH,
   });
 
-  if (family?.metadata?.author_type) {
+  if (familyMetadata(family)?.author_type) {
     metadata.push({
       label: "Author Type",
-      value: family.metadata?.author_type.join(", ") || EN_DASH,
+      value: familyMetadata(family)?.author_type.join(", ") || EN_DASH,
     });
   }
 
-  if (family?.metadata?.author) {
+  if (familyMetadata(family)?.author) {
     metadata.push({
       label: "Author",
-      value: family.metadata?.author.join(", ") || EN_DASH,
+      value: familyMetadata(family)?.author.join(", ") || EN_DASH,
     });
   }
 

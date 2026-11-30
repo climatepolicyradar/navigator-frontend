@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Drawer } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { ARROW_UP_RIGHT, ID_SEPARATOR } from "@/constants/chars";
-import { IFamilyDocumentTopics, TFamilyPublic } from "@/types";
+import { IFamilyDocumentTopics } from "@/types";
 import { getConceptStoreLink } from "@/utils/getConceptStoreLink";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import {
@@ -15,7 +16,7 @@ import {
 import { firstCase } from "@/utils/text/firstCase";
 
 interface IProps {
-  family: TFamilyPublic;
+  family: TGraphDocument;
   familyTopics: IFamilyDocumentTopics;
   onOpenChange: (open: boolean) => void; // Triggered each time the drawer is opened or closed
   open: boolean; // Whether the drawer is currently open. Necessitates useState

@@ -2,6 +2,7 @@ import { LucideFileText, LucideSearch } from "lucide-react";
 import Head from "next/head";
 import { useCallback, useContext, useEffect, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
 import { Debug } from "@/components/atoms/debug/Debug";
 import { Tabs } from "@/components/atoms/tabs/Tabs";
@@ -21,17 +22,10 @@ import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
 import { useFamilyPageHeaderData } from "@/hooks/useFamilyPageHeaderData";
 import { useText } from "@/hooks/useText";
-import { TDataInDocument } from "@/schemas";
-import {
-  IFamilyDocumentTopics,
-  TCollectionPublicWithFamilies,
-  TFamilyPageBlock,
-  TFamilyPublic,
-  TPrincipalDrawerTab,
-  TTheme,
-  TFeatures,
-} from "@/types";
+import { IFamilyDocumentTopics, TFamilyPageBlock, TPrincipalDrawerTab, TTheme, TFeatures } from "@/types";
 import { getFamilyBlocks } from "@/utils/blocks/getFamilyBlocks";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { category, documentTypeLabel, familyMetadata, geographies } from "@/utils/documentGraph";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
 import { getFamilyMetaDescription } from "@/utils/getFamilyMetaDescription";
 import { getLitigationCaseJSONLD } from "@/utils/json-ld/getLitigationCaseJSONLD";
@@ -42,23 +36,21 @@ import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
 interface IProps {
   canonicalUrl: string;
-  collections: TCollectionPublicWithFamilies[];
   errors: string[];
-  family: TFamilyPublic;
+  family: TGraphDocument;
   familyTopics: IFamilyDocumentTopics | null;
   features: TFeatures;
+  legalConcepts: TLegalConcepts;
   theme: TTheme;
-  debug?: {
-    dataInDocument: TDataInDocument;
-  };
 }
 
-export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, familyTopics, features, theme }: IProps) => {
+export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, features, legalConcepts, theme }: IProps) => {
+  const collections = family.parents ?? [];
   const { themeConfig } = useContext(ThemeContext);
   const [activeTab, setActiveTab] = useState<TPrincipalDrawerTab>("about");
   const [noOfResults, setNumberOfResults] = useState<number>(0);
   const { getCategoryTextLookup } = useText();
-  const getCategoryText = getCategoryTextLookup(family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(category(family));
 
   // The cookie can only be read on the client, so restore the persisted tab after mount.
   useEffect(() => {
@@ -87,7 +79,6 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
           <div className="col-start-1 -col-end-1 flex flex-col gap-2">
             <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
             <Debug data={family} title="Family" />
-            {debug?.dataInDocument && <Debug data={debug.dataInDocument} title="Data-in API document response" />}
             <Debug data={collections} title="Collections" />
           </div>
         </Section>
@@ -101,11 +92,11 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
     },
     metadata: {
       render: useCallback(() => {
-        const metadata = getFamilyMetadata(family, familyTopics);
+        const metadata = getFamilyMetadata(family, familyTopics, legalConcepts);
         if (metadata.length === 0) return null;
 
         return <MetadataBlock key="metadata" block="metadata" title={`About this ${getCategoryText("familySingular")}`} metadata={metadata} />;
-      }, [family, familyTopics, getCategoryText]),
+      }, [family, familyTopics, getCategoryText, legalConcepts]),
       sideBarItem: { display: "About" },
     },
     note: {
@@ -113,11 +104,11 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
     },
     summary: {
       render: () => {
-        if (!family.summary) return null;
+        if (!family.description) return null;
 
         return (
           <TextBlock key="summary" context="summary-block" block="summary" title="Summary">
-            <div className="text-content" dangerouslySetInnerHTML={{ __html: family.summary.replace(/\r?\n/g, "<br/>") }} />
+            <div className="text-content" dangerouslySetInnerHTML={{ __html: family.description.replace(/\r?\n/g, "<br/>") }} />
           </TextBlock>
         );
       },
@@ -136,9 +127,11 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
       <Layout
         title={family.title}
         description={getFamilyMetaDescription(
-          family?.metadata?.core_object?.[0] ?? family.summary,
-          family.geographies.map((geo) => geo.value).join(", "),
-          family.attribution.taxonomy
+          familyMetadata(family).core_object?.[0] ?? family.description,
+          geographies(family)
+            .map((geo) => geo.value)
+            .join(", "),
+          documentTypeLabel(family)
         )}
         theme={theme}
         canonicalUrl={canonicalUrl}
@@ -179,8 +172,8 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
                   <main className="pb-8 col-start-1 -col-end-1 cols-4:col-start-3 cols-4:col-end-10">
                     <PassageSearch
                       changeTab={changeTab}
-                      documents={family.documents}
-                      principalId={family.import_id}
+                      documents={family.children ?? []}
+                      principalId={family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
                       onSearch={setNumberOfResults}
@@ -200,7 +193,7 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify(getLitigationCaseJSONLD(family)),
+              __html: JSON.stringify(getLitigationCaseJSONLD(family, legalConcepts)),
             }}
           />
         </Head>

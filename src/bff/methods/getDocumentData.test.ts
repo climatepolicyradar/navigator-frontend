@@ -1,52 +1,35 @@
 import { describe, expect, it } from "vitest";
 
-import { dataInDocumentHandler, testDocumentDataIn, testDocumentImportId, testDocumentSlug } from "@/tests/mocks/api/documentDataHandlers";
-import { testFamilyDataIn, testFamilyImportId } from "@/tests/mocks/api/familyDataHandlers";
+import { FAMILY_NEW_STUB } from "@/stubs/familyNewStub";
+import { documentGraphHandler } from "@/tests/mocks/api/documentGraphHandlers";
 import { server } from "@/tests/mocks/server";
 
 import { getDocumentData } from "./getDocumentData";
 
+const familyDocument = { ...FAMILY_NEW_STUB.children[0], slug: "test-document-slug", parents: [FAMILY_NEW_STUB] };
+
 describe("getDocumentData", () => {
-  it("returns document data on the happy path", async () => {
-    server.use(dataInDocumentHandler());
+  it("returns the document and its family on the happy path", async () => {
+    server.use(documentGraphHandler(familyDocument.slug, { body: familyDocument }));
 
-    const result = await getDocumentData(testDocumentSlug);
+    const result = await getDocumentData(familyDocument.slug);
 
-    expect(result.data).not.toBeNull();
-    expect(result.data.document.import_id).toBe(testDocumentImportId);
+    expect([result.data?.document.id, result.data?.family.id]).toEqual([familyDocument.id, FAMILY_NEW_STUB.id]);
   });
 
-  it("returns null data when the document data-in fetch fails", async () => {
-    server.use(dataInDocumentHandler({ status: 500 }));
+  it("returns null data when the graph fetch fails", async () => {
+    server.use(documentGraphHandler(familyDocument.slug, { status: 500 }));
 
-    const result = await getDocumentData(testDocumentSlug);
+    const result = await getDocumentData(familyDocument.slug);
+
+    expect([result.data, result.errors[0].message]).toEqual([null, "Failed to fetch document data"]);
+  });
+
+  it("returns null data when the document has no family", async () => {
+    server.use(documentGraphHandler(familyDocument.slug, { body: { ...familyDocument, parents: [] } }));
+
+    const result = await getDocumentData(familyDocument.slug);
 
     expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch document data");
-  });
-
-  it("returns null data when the document data-in response fails schema validation", async () => {
-    server.use(dataInDocumentHandler({ body: { id: testDocumentImportId } }));
-
-    const result = await getDocumentData(testDocumentSlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors.length).toBeGreaterThan(0);
-  });
-
-  it("returns the document's family when present", async () => {
-    server.use(
-      dataInDocumentHandler({
-        body: {
-          ...testDocumentDataIn,
-          documents: [{ type: "member_of", value: testFamilyDataIn }],
-        },
-      })
-    );
-
-    const result = await getDocumentData(testDocumentSlug);
-
-    expect(result.data.family).not.toBeNull();
-    expect(result.data.family.import_id).toBe(testFamilyImportId);
   });
 });

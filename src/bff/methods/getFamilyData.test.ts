@@ -1,173 +1,53 @@
 import { describe, expect, it } from "vitest";
 
-import { dataInCollectionHandler, testCollectionImportId } from "@/tests/mocks/api/collectionDataHandlers";
-import {
-  dataInFamilyHandler,
-  searchDocumentsHandler,
-  testFamilyDataIn,
-  testFamilyImportId,
-  testFamilySlug,
-} from "@/tests/mocks/api/familyDataHandlers";
-import { taxonomyHandler } from "@/tests/mocks/api/taxonomyHandlers";
+import { FAMILY_NEW_STUB } from "@/stubs/familyNewStub";
+import { documentGraphHandler } from "@/tests/mocks/api/documentGraphHandlers";
+import { searchDocumentsHandler } from "@/tests/mocks/api/familyDataHandlers";
 import { server } from "@/tests/mocks/server";
 
 import { getFamilyData } from "./getFamilyData";
 
 describe("getFamilyData", () => {
-  it("returns family data on the happy path", async () => {
-    server.use(dataInFamilyHandler(), searchDocumentsHandler());
+  it("returns the family's graph on the happy path", async () => {
+    server.use(documentGraphHandler(FAMILY_NEW_STUB.slug, { body: FAMILY_NEW_STUB }), searchDocumentsHandler());
 
-    const result = await getFamilyData(testFamilySlug);
+    const result = await getFamilyData(FAMILY_NEW_STUB.slug);
 
-    expect(result.errors.map((e) => e.message)).toEqual([]);
-    expect(result.data).not.toBeNull();
-    expect(result.data.family.import_id).toBe(testFamilyImportId);
+    expect([result.errors, result.data?.family.id]).toEqual([[], FAMILY_NEW_STUB.id]);
   });
 
-  it("returns null data when the family data-in fetch fails", async () => {
-    server.use(dataInFamilyHandler({ status: 500 }));
+  it("returns null data when the graph fetch fails", async () => {
+    server.use(documentGraphHandler(FAMILY_NEW_STUB.slug, { status: 500 }));
 
-    const result = await getFamilyData(testFamilySlug);
+    const result = await getFamilyData(FAMILY_NEW_STUB.slug);
+
+    expect([result.data, result.errors[0].message]).toEqual([null, "Failed to fetch family data"]);
+  });
+
+  it("returns null data when the slug is not found", async () => {
+    server.use(documentGraphHandler(FAMILY_NEW_STUB.slug, { status: 404 }));
+
+    const result = await getFamilyData(FAMILY_NEW_STUB.slug);
+
+    expect([result.data, result.errors]).toEqual([null, []]);
+  });
+
+  it("returns null data when the slug belongs to something other than a principal", async () => {
+    server.use(documentGraphHandler(FAMILY_NEW_STUB.slug, { body: { ...FAMILY_NEW_STUB, type: "collection" } }));
+
+    const result = await getFamilyData(FAMILY_NEW_STUB.slug);
 
     expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch family data");
   });
 
-  it("returns null data when the family data-in response fails schema validation", async () => {
-    server.use(dataInFamilyHandler({ body: { id: testFamilyImportId } }));
+  it("keeps the family's collections and documents from the graph", async () => {
+    server.use(documentGraphHandler(FAMILY_NEW_STUB.slug, { body: FAMILY_NEW_STUB }), searchDocumentsHandler());
 
-    const result = await getFamilyData(testFamilySlug);
+    const result = await getFamilyData(FAMILY_NEW_STUB.slug);
 
-    expect(result.data).toBeNull();
-    expect(result.errors.length).toBeGreaterThan(0);
-  });
-
-  it("fetches and validates a parent collection's data-in document", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "member_of",
-              value: {
-                id: testCollectionImportId,
-                title: "Test Collection",
-                description: null,
-                attributes: { deprecated_slug: "test-collection-slug" },
-                labels: [],
-              },
-            },
-          ],
-        },
-      }),
-      dataInCollectionHandler(),
-      searchDocumentsHandler()
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.collections).toHaveLength(1);
-    expect(result.data.collections[0].import_id).toBe(testCollectionImportId);
-  });
-
-  // @related LITIGATION_PLACEHOLDER
-  it("returns family data when a child document is a placeholder with no source item", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "has_member",
-              value: {
-                id: "document-placeholder",
-                title: "",
-                description: null,
-                attributes: { status: "published", deprecated_slug: "_placeholder" },
-                labels: [{ type: "category", value: { id: "category::litigation", type: "concept", value: "Litigation", labels: [] } }],
-                items: [{ type: "cdn", url: "https://cdn.example.com/navigator/None", content_type: null }],
-              },
-            },
-          ],
-        },
-      }),
-      searchDocumentsHandler()
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.errors.map((e) => e.message)).toEqual([]);
-    expect(result.data).not.toBeNull();
-    expect(result.data.family.documents).toHaveLength(1);
-    expect(result.data.family.documents[0].source_url).toBe("");
-  });
-
-  it("returns null data when a parent collection's data-in fetch fails", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "member_of",
-              value: {
-                id: testCollectionImportId,
-                title: "Test Collection",
-                description: null,
-                attributes: { deprecated_slug: "test-collection-slug" },
-                labels: [],
-              },
-            },
-          ],
-        },
-      }),
-      dataInCollectionHandler({ status: 500 })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch collections data");
-  });
-
-  it("keeps only the taxonomy branches the family's documents are tagged with", async () => {
-    server.use(
-      dataInFamilyHandler(),
-      searchDocumentsHandler(),
-      taxonomyHandler({
-        body: [
-          {
-            id: "concept::Q1",
-            type: "concept",
-            value: "root",
-            count: 0,
-            children: [
-              { id: "concept::Q10", type: "concept", value: "tagged", count: 2, children: [] },
-              { id: "concept::Q11", type: "concept", value: "untagged", count: 0, children: [] },
-            ],
-          },
-          { id: "concept::Q2", type: "concept", value: "untagged root", count: 0, children: [] },
-        ],
-      })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.familyTopics.topics.map((root) => [root.id, root.children.map((child) => child.id)])).toEqual([
-      ["concept::Q1", ["concept::Q10"]],
+    expect([result.data.family.parents.length, result.data.family.children.length]).toEqual([
+      FAMILY_NEW_STUB.parents.length,
+      FAMILY_NEW_STUB.children.length,
     ]);
-  });
-
-  it("returns no topics when nothing in the taxonomy is tagged", async () => {
-    server.use(
-      dataInFamilyHandler(),
-      searchDocumentsHandler(),
-      taxonomyHandler({ body: [{ id: "concept::Q1", type: "concept", value: "root", count: 0, children: [] }] })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.familyTopics.topics).toEqual([]);
   });
 });

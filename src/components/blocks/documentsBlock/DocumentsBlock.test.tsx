@@ -3,40 +3,44 @@ import { render, screen } from "@testing-library/react";
 import * as nextRouterMock from "next-router-mock";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { EnvConfigContext } from "@/context/EnvConfig";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { envConfig } from "@/mocks/envConfig";
-import { TFamilyAttribution, TFamilyDocumentPublic, TFamilyPublic, TSearchQueryGroup } from "@/types";
+import { TSearchQueryGroup } from "@/types";
 import { inflateFilters } from "@/utils/filters/deflate";
 
 import { DocumentsBlock } from "./DocumentsBlock";
 
 vi.mock("next/router", () => nextRouterMock);
 
-const family = {
-  attribution: {} as TFamilyAttribution,
-  collections: [],
-  concepts: [],
-  documents: [
-    {
-      cdn_object: "https://cdn.example.org/document.pdf",
-      document_status: "published",
-      events: [],
-      import_id: "CCLW.document.1.1",
-      slug: "a-roadmap",
-      title: "Roadmap for transitioning away from fossil fuels",
-    } as TFamilyDocumentPublic,
-  ],
+const document: TGraphDocument = {
+  id: "CCLW.document.1.1",
+  type: "document",
+  slug: "a-roadmap",
+  title: "Roadmap for transitioning away from fossil fuels",
+  description: null,
+  published_date: null,
+  last_updated_date: null,
+  source: { type: "cdn", url: "https://cdn.example.org/document.pdf" },
+  variant: null,
+  attributes: null,
+  attribution: null,
+  labels: [],
   events: [],
-  geographies: [],
-  import_id: "CCLW.family.1.0",
-  last_updated_date: "",
-  metadata: {},
-  published_date: "",
+  parents: null,
+  children: null,
+};
+
+const family: TGraphDocument = {
+  ...document,
+  id: "CCLW.family.1.0",
+  type: "principal",
   slug: "a-law",
-  summary: "",
   title: "A law",
-} as unknown as TFamilyPublic;
+  source: null,
+  children: [document],
+};
 
 const serpFilters: TSearchQueryGroup = {
   op: "and",

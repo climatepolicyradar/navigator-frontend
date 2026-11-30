@@ -5,11 +5,12 @@ import mockRouter from "next-router-mock";
 import * as nextRouterMock from "next-router-mock";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { TOPIC_HIGHLIGHT_COLOURS } from "@/constants/highlights";
 import { EnvConfigContext } from "@/context/EnvConfig";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { envConfig } from "@/mocks/envConfig";
-import { IPassageLabel, ISearchPassage, TFamilyDocumentPublic, TNestedSearchLabel, TSearchQueryGroup } from "@/types";
+import { IPassageLabel, ISearchPassage, TNestedSearchLabel, TSearchQueryGroup } from "@/types";
 import { deflateFilters } from "@/utils/filters/deflate";
 
 import { PassageSearch } from "./PassageSearch";
@@ -132,17 +133,17 @@ const buildPassage = (overrides: Partial<ISearchPassage> = {}): ISearchPassage =
 });
 
 const mainDocument = {
-  cdn_object: "https://cdn.example.org/document.pdf",
-  import_id: "CCLW.document.1.1",
+  source: { type: "cdn", url: "https://cdn.example.org/document.pdf" },
+  id: "CCLW.document.1.1",
   slug: "main-document",
   title: "Law for the expansion of renewable energies",
-} as TFamilyDocumentPublic;
+} as TGraphDocument;
 
 const principalDocuments = [
   mainDocument,
-  { import_id: "CCLW.document.1.2", slug: "an-amendment", title: "Amendment to the renewable energies law" },
-  { import_id: "CCLW.document.1.3", slug: "a-decree", title: "Decree on renewable energy sources" },
-] as TFamilyDocumentPublic[];
+  { id: "CCLW.document.1.2", slug: "an-amendment", title: "Amendment to the renewable energies law" },
+  { id: "CCLW.document.1.3", slug: "a-decree", title: "Decree on renewable energy sources" },
+] as TGraphDocument[];
 
 const renderWith = (ui: React.ReactElement) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -662,7 +663,9 @@ describe("PassageSearch", () => {
     });
 
     it("offers no preview when the document is not a PDF", async () => {
-      renderWith(<PassageSearch documents={[{ ...mainDocument, cdn_object: "https://cdn.example.org/document.html" }]} enablePreview />);
+      renderWith(
+        <PassageSearch documents={[{ ...mainDocument, source: { type: "external", url: "https://example.org/document.html" } }]} enablePreview />
+      );
 
       await screen.findByText("Search passages");
       expect(screen.queryByText(/^page:/)).not.toBeInTheDocument();

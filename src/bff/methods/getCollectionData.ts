@@ -1,40 +1,31 @@
-import { ApiClient } from "@/api/http-common";
-import { collectionTransformer } from "@/bff/transformers/collectionTransformer";
-import { TDataInDocument, validateDataInDocument } from "@/schemas";
-import { TApiItemResponse, TCollectionPresentationalResponse } from "@/types";
-
-import { getChildDocuments } from "./getRelations";
+import { fetchDocumentGraph, TGraphDocument } from "@/api/documentGraph";
+import { loadLegalConcepts } from "@/bff/methods/loadLegalConcepts";
+import { TCollectionPresentationalResponse } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 
 export const getCollectionData = async (slug: string): Promise<TCollectionPresentationalResponse> => {
-  /* Make API requests */
-
   const errors: Error[] = [];
-  const apiClient = new ApiClient(process.env.CONCEPTS_API_URL);
 
-  let collection: TDataInDocument;
+  let collection: TGraphDocument | null;
   try {
-    const { data: dataInCollectionResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/slug/${slug}`);
-    collection = validateDataInDocument(dataInCollectionResponse.data);
+    collection = await fetchDocumentGraph({
+      apiUrl: process.env.CONCEPTS_API_URL,
+      slug,
+      include: ["children", "children.children"],
+    });
   } catch (error) {
-    errors.push(new Error("Failed to fetch collection data", error));
+    errors.push(new Error("Failed to fetch collection data", { cause: error }));
     return { data: null, errors };
   }
 
-  let families: TDataInDocument[];
+  if (collection?.type !== "collection") return { data: null, errors };
+
+  let legalConcepts: TLegalConcepts = {};
   try {
-    const collectionFamilies = getChildDocuments(collection.documents);
-    families = await Promise.all<TDataInDocument>(
-      collectionFamilies.map(async ({ value: collectionFamily }) => {
-        const { data: dataInFamilyResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/${collectionFamily.id}`);
-        return validateDataInDocument(dataInFamilyResponse.data);
-      })
-    );
+    legalConcepts = await loadLegalConcepts(collection.children ?? []);
   } catch (error) {
-    errors.push(new Error("Failed to fetch families data", error));
-    return { data: null, errors };
+    errors.push(new Error("Failed to fetch collection legal concepts", { cause: error }));
   }
 
-  /* Transform API data for presentation */
-
-  return collectionTransformer({ collection, families }, errors);
+  return { data: { collection, legalConcepts }, errors };
 };

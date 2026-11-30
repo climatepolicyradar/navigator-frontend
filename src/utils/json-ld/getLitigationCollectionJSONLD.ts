@@ -1,6 +1,6 @@
 import { Legislation, WithContext } from "schema-dts";
 
-import { TCollectionPublicWithFamilies } from "@/types";
+import { TGraphDocument } from "@/api/documentGraph";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
 
 /**
@@ -16,8 +16,8 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationCollectionJSONLD = (collection: TCollectionPublicWithFamilies) => {
-  const { families } = collection;
+export const getLitigationCollectionJSONLD = (collection: TGraphDocument) => {
+  const families = collection.children ?? [];
 
   // There should be at least one family. Some data needs to be inferred from one of the families
   if (families.length === 0) return {};
@@ -40,7 +40,7 @@ export const getLitigationCollectionJSONLD = (collection: TCollectionPublicWithF
       .reverse()[0], // Newest
   };
 
-  if (families[0].attribution.provider && families[0].attribution.url) {
+  if (families[0].attribution?.provider && families[0].attribution?.url) {
     jsonLd.publisher = {
       "@type": "Organization",
       name: `${families[0].attribution.provider}`,
@@ -55,7 +55,7 @@ export const getLitigationCollectionJSONLD = (collection: TCollectionPublicWithF
     url: `${appUrl}/document/${family.slug}`,
     isAccessibleForFree: true,
     name: family.title,
-    description: `${family.summary}`,
+    description: `${family.description}`,
     legislationDate: `${family.published_date}`,
   }));
 

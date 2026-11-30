@@ -1,16 +1,19 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { ConceptHierarchy } from "@/components/molecules/conceptHierarchy/ConceptHierarchy";
 import { EN_DASH } from "@/constants/chars";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
-import { IMetadata, TCollectionPublicWithFamilies } from "@/types";
-import { buildConceptHierarchy } from "@/utils/buildConceptHierarchy";
+import { IMetadata } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { eventType, familyMetadata } from "@/utils/documentGraph";
 
-export const getCollectionMetadata = (collection: TCollectionPublicWithFamilies): IMetadata[] => {
+export const getCollectionMetadata = (collection: TGraphDocument, legalConcepts: TLegalConcepts): IMetadata[] => {
   const collectionMetadata: IMetadata[] = [];
+  const families = collection.children ?? [];
 
-  // Get all events from all families in the collection
-  const allEvents = collection.families.flatMap((family) => family.events);
-
-  const filingDates = allEvents.filter((event) => FILING_DATE_EVENT_TYPES.includes(event.event_type)).map((event) => new Date(event.date));
+  const filingDates = families
+    .flatMap((family) => [family, ...(family.children ?? [])])
+    .filter((doc) => doc.events[0]?.timestamp && FILING_DATE_EVENT_TYPES.includes(eventType(doc, doc.events[0])))
+    .map((doc) => new Date(doc.events[0].timestamp));
 
   if (filingDates.length > 0) {
     const earliestFilingDate = new Date(Math.min(...filingDates.map((date) => date.getTime())));
@@ -27,7 +30,7 @@ export const getCollectionMetadata = (collection: TCollectionPublicWithFamilies)
 
   collectionMetadata.push({
     label: "Status",
-    value: collection.families[0]?.metadata?.status?.join(", ") || EN_DASH,
+    value: (families[0] ? familyMetadata(families[0]).status?.join(", ") : null) || EN_DASH,
   });
 
   collectionMetadata.push({
@@ -36,9 +39,9 @@ export const getCollectionMetadata = (collection: TCollectionPublicWithFamilies)
   });
 
   // Each family within the collection shares the same case categories and principal laws
-  const hierarchy = buildConceptHierarchy(collection.families[0]?.concepts) || [];
+  const hierarchy = (families[0] && legalConcepts[families[0].id]) || [];
 
-  const caseCategories = hierarchy?.filter((concept) => concept.type === "legal_category");
+  const caseCategories = hierarchy.filter((concept) => concept.type === "case_category");
   collectionMetadata.push({
     label: "Case category",
     value: (
@@ -47,7 +50,7 @@ export const getCollectionMetadata = (collection: TCollectionPublicWithFamilies)
       </div>
     ),
   });
-  const principalLaws = hierarchy.filter((concept) => concept.type === "law");
+  const principalLaws = hierarchy.filter((concept) => concept.type === "principal_law");
   collectionMetadata.push({
     label: "Principal law",
     value: (

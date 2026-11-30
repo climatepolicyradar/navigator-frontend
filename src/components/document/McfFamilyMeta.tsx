@@ -1,7 +1,9 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { mapFamilyMetadata } from "@/helpers/mapFamilyMetadata";
-import { TFamilyMetadata, TFamilyPublic, TMCFFamilyMetadata } from "@/types";
+import { TFamilyMetadata, TMCFFamilyMetadata } from "@/types";
+import { geographies } from "@/utils/documentGraph";
 
 interface MetadataItemProps {
   label: string;
@@ -11,7 +13,7 @@ interface MetadataItemProps {
 type TFamilyMetadataUnion = TFamilyMetadata | TMCFFamilyMetadata;
 
 interface McfFamilyMetaProps {
-  family: TFamilyPublic;
+  family: TGraphDocument;
   metadata: TFamilyMetadataUnion;
 }
 
@@ -85,7 +87,7 @@ export const McfFamilyMeta = ({ family, metadata }: McfFamilyMetaProps) => {
           {item.label === "Geography" ? (
             <div className="flex items-center row pl-1 text-sm">
               <strong>Geographies</strong>
-              <Geographies geographyLabels={family.geographies} className="pl-1" />
+              <Geographies geographyLabels={geographies(family)} className="pl-1" />
             </div>
           ) : (
             <MetadataItem key={index} label={item.label} values={item.value} />

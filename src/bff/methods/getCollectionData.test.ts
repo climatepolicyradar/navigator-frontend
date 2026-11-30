@@ -1,79 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  dataInCollectionBySlugHandler,
-  dataInChildFamilyHandler,
-  testChildFamilyImportId,
-  testCollectionSlug,
-} from "@/tests/mocks/api/collectionDataHandlers";
+import { COLLECTION_STUB } from "@/stubs/collectionStub";
+import { documentGraphHandler } from "@/tests/mocks/api/documentGraphHandlers";
 import { server } from "@/tests/mocks/server";
 
 import { getCollectionData } from "./getCollectionData";
 
 describe("getCollectionData", () => {
-  it("returns collection data on the happy path", async () => {
-    server.use(dataInCollectionBySlugHandler());
+  it("returns the collection's graph on the happy path", async () => {
+    server.use(documentGraphHandler(COLLECTION_STUB.slug, { body: COLLECTION_STUB }));
 
-    const result = await getCollectionData(testCollectionSlug);
+    const result = await getCollectionData(COLLECTION_STUB.slug);
 
-    expect(result.data).not.toBeNull();
+    expect([result.errors, result.data?.collection.children.length]).toEqual([[], COLLECTION_STUB.children.length]);
   });
 
-  it("returns null data when the collection data-in fetch fails", async () => {
-    server.use(dataInCollectionBySlugHandler({ status: 500 }));
+  it("returns null data when the graph fetch fails", async () => {
+    server.use(documentGraphHandler(COLLECTION_STUB.slug, { status: 500 }));
 
-    const result = await getCollectionData(testCollectionSlug);
+    const result = await getCollectionData(COLLECTION_STUB.slug);
+
+    expect([result.data, result.errors[0].message]).toEqual([null, "Failed to fetch collection data"]);
+  });
+
+  it("returns null data when the slug belongs to something other than a collection", async () => {
+    server.use(documentGraphHandler(COLLECTION_STUB.slug, { body: { ...COLLECTION_STUB, type: "principal" } }));
+
+    const result = await getCollectionData(COLLECTION_STUB.slug);
 
     expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch collection data");
-  });
-
-  it("fetches and validates each child family's data-in document", async () => {
-    server.use(
-      dataInCollectionBySlugHandler({
-        body: {
-          id: "collection-1",
-          title: "Test Collection",
-          description: null,
-          attributes: { deprecated_slug: "test-collection-slug" },
-          labels: [],
-          items: [],
-          documents: [
-            { type: "has_member", value: { id: testChildFamilyImportId, title: "Child Family", description: null, attributes: {}, labels: [] } },
-          ],
-        },
-      }),
-      dataInChildFamilyHandler()
-    );
-
-    const result = await getCollectionData(testCollectionSlug);
-
-    expect(result.errors).toEqual([]);
-    expect(result.data.collection.families).toHaveLength(1);
-    expect(result.data.collection.families[0].import_id).toBe(testChildFamilyImportId);
-  });
-
-  it("returns null data when a child family's data-in fetch fails", async () => {
-    server.use(
-      dataInCollectionBySlugHandler({
-        body: {
-          id: "collection-1",
-          title: "Test Collection",
-          description: null,
-          attributes: { deprecated_slug: "test-collection-slug" },
-          labels: [],
-          items: [],
-          documents: [
-            { type: "has_member", value: { id: testChildFamilyImportId, title: "Child Family", description: null, attributes: {}, labels: [] } },
-          ],
-        },
-      }),
-      dataInChildFamilyHandler({ status: 500 })
-    );
-
-    const result = await getCollectionData(testCollectionSlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch families data");
   });
 });

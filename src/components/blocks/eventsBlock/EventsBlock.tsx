@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
-import { TFamilyPublic } from "@/types";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 import { getEventTableColumns, getEventTableRows, TEventTableColumnId, TEventTableRow } from "@/utils/eventTable";
 
 const MAX_ENTRIES_SHOWN = 8;
 
 interface IProps {
-  families: TFamilyPublic[];
+  families: TGraphDocument[];
+  legalConcepts: TLegalConcepts;
 }
 
-export const EventsBlock = ({ families }: IProps) => {
+export const EventsBlock = ({ families, legalConcepts }: IProps) => {
   const [showAllEntries, setShowAllEntries] = useState(false);
   const [updatedRowsWithLocalisedDates, setUpdatedRowsWithLocalisedDates] = useState<TEventTableRow[]>(null);
 
   const tableColumns = getEventTableColumns({ isLitigation: true, showFamilyColumns: true });
-  const tableRows = getEventTableRows({ families, isLitigation: true });
+  const tableRows = getEventTableRows({ families, isLitigation: true, legalConcepts });
   const entriesToHide = tableRows.length > MAX_ENTRIES_SHOWN;
 
   const toggleShowAll = () => {
@@ -27,8 +29,8 @@ export const EventsBlock = ({ families }: IProps) => {
     const language = navigator?.language;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families, language, isLitigation: true }));
-  }, [families]);
+    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families, language, isLitigation: true, legalConcepts }));
+  }, [families, legalConcepts]);
 
   return (
     <Section block="events" title="Procedural history" wide>

@@ -1,9 +1,9 @@
-import sortBy from "lodash/sortBy";
-
+import { TGraphDocument } from "@/api/documentGraph";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { ID_SEPARATOR } from "@/constants/chars";
 import { QUERY_PARAMS } from "@/constants/queryParams";
-import { IFamilyDocumentTopics, TFamilyPublic, TNestedSearchLabel, TTableColumn, TTableRow } from "@/types";
+import { IFamilyDocumentTopics, TNestedSearchLabel, TTableColumn, TTableRow } from "@/types";
+import { category, eventType } from "@/utils/documentGraph";
 import { deflateFilters } from "@/utils/filters/deflate";
 import { filterPathsToQueryGroup } from "@/utils/search/filterPathsToQueryGroup";
 import { firstCase } from "@/utils/text/firstCase";
@@ -23,7 +23,7 @@ const getTopicQuery = (topic: TNestedSearchLabel): Record<string, string> => {
 };
 
 export const getTopicDrawerDocumentTableRows = (
-  family: TFamilyPublic,
+  family: TGraphDocument,
   familyTopics: IFamilyDocumentTopics,
   topic: TNestedSearchLabel
 ): TTableRow<TDocumentMentionsTableColumnId>[] => {
@@ -35,12 +35,12 @@ export const getTopicDrawerDocumentTableRows = (
 
     const contextLines: string[] = [];
 
-    if (family.attribution.category === "Litigation") {
-      const documentFromFamily = family.documents.find((doc) => doc.import_id === document.importId);
-      const latestEvent = sortBy(documentFromFamily.events, "date")[0];
+    if (category(family) === "Litigation") {
+      const documentFromFamily = (family.children ?? []).find((doc) => doc.id === document.importId);
+      const event = documentFromFamily?.events[0];
 
-      if (latestEvent) {
-        contextLines.push(formatDateShort(new Date(latestEvent.date)), firstCase(latestEvent.event_type));
+      if (event?.timestamp) {
+        contextLines.push(formatDateShort(new Date(event.timestamp)), firstCase(eventType(documentFromFamily, event)));
       }
     }
 

@@ -2,11 +2,13 @@ import groupBy from "lodash/groupBy";
 import sortBy from "lodash/sortBy";
 import { useContext, useMemo } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { TBreadcrumbLink } from "@/components/breadcrumbs/Breadcrumbs";
 import { ID_SEPARATOR } from "@/constants/chars";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { useText } from "@/hooks/useText";
-import { IMetadata, TFamilyPublic } from "@/types";
+import { IMetadata } from "@/types";
+import { category, geographies } from "@/utils/documentGraph";
 import { getFamilyHeader } from "@/utils/family-header/getFamilyHeader";
 import { getGeographySlug } from "@/utils/geography";
 import { isSystemGeo } from "@/utils/isSystemGeo";
@@ -17,19 +19,20 @@ type FamilyPageHeaderData = {
   breadcrumbParentGeography: TBreadcrumbLink | null;
 };
 
-export const useFamilyPageHeaderData = (family: TFamilyPublic): FamilyPageHeaderData => {
+export const useFamilyPageHeaderData = (family: TGraphDocument): FamilyPageHeaderData => {
   const features = useContext(FeaturesContext);
   const { getCategoryTextLookup } = useText();
-  const getCategoryText = getCategoryTextLookup(family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(category(family));
 
   return useMemo(() => {
+    const familyGeographies = geographies(family);
     /* Geographies breadcrumbs */
 
     let breadcrumbGeography: TBreadcrumbLink = null;
     let breadcrumbParentGeography: TBreadcrumbLink = null;
 
-    if (family.geographies.length > 0) {
-      const groupedGeographies = groupBy(sortBy(family.geographies, "value"), "type");
+    if (familyGeographies.length > 0) {
+      const groupedGeographies = groupBy(sortBy(familyGeographies, "value"), "type");
 
       if (groupedGeographies.country?.length > 0) {
         // Must have at least a country to have breadcrumbs

@@ -4,6 +4,7 @@ import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState } fr
 import { usePostHog } from "posthog-js/react";
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { fetchSearchPassages } from "@/api/passages";
 import EmbeddedPDF from "@/components/EmbeddedPDF";
 import { Button } from "@/components/atoms/button/Button";
@@ -22,7 +23,8 @@ import { useEnvConfig } from "@/context/EnvConfig";
 import { posthogEventName } from "@/context/PostHogProvider";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { useTaxonomy } from "@/hooks/useTaxonomy";
-import { ISearchPassage, TFamilyDocumentPublic, TPassagesScope, TPrincipalDrawerTab, TSearchQueryGroup, TSortValue } from "@/types";
+import { ISearchPassage, TPassagesScope, TPrincipalDrawerTab, TSearchQueryGroup, TSortValue } from "@/types";
+import { isPdf } from "@/utils/documentGraph";
 import { parseAsDeflatedFilters } from "@/utils/filters/deflate";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { queryGroupToFilterPaths } from "@/utils/search/queryGroupToFilterPaths";
@@ -30,7 +32,7 @@ import { conceptFiltersOnly, flattenLevelToBaseQuery, levelParamKeys } from "@/u
 
 type TProps = {
   changeTab?: (tab: TPrincipalDrawerTab) => void;
-  documents: TFamilyDocumentPublic[];
+  documents: TGraphDocument[];
   documentsLabel?: string;
   // The principal the documents belong to. Scopes a principal-wide search on its own, so the
   // panel still searches the right principal when the principal reports no documents to enumerate.
@@ -105,7 +107,7 @@ const PassageResults = memo(({ onDocumentLinkClick, onPassageClick, passages, to
 PassageResults.displayName = "PassageResults";
 
 type TDocumentPreviewProps = {
-  document: TFamilyDocumentPublic;
+  document: TGraphDocument;
   pageNumber: number | null;
   passages: ISearchPassage[];
 };
@@ -149,7 +151,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   );
   const [documentsParam, setDocumentsParam] = useQueryState(paramKeys.documents, parseAsArrayOf(parseAsString).withDefault([]));
   const [pageNumber, setPageNumber] = useState<number | null>(null);
-  const documentIdsKey = documents.map((document) => document.import_id).join(DOCUMENT_IDS_SEPARATOR);
+  const documentIdsKey = documents.map((document) => document.id).join(DOCUMENT_IDS_SEPARATOR);
 
   // Only concept filters are offered here, and a level is seeded with only those, so anything else
   // in the parameter came from a hand-edited or shared URL and is not this search's to apply.
@@ -179,8 +181,8 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
     loaded: conceptsFetched,
   } = useTaxonomy({ patterns: ["**/concept::*"], filters: documentIdsFilter(documentIdsKey) }, { enabled: documentIdsKey.length > 0 });
 
-  const documentsById = useMemo(() => new Map(documents.map((document) => [document.import_id, document])), [documents]);
-  const allDocumentIds = useMemo(() => documents.map((document) => document.import_id), [documents]);
+  const documentsById = useMemo(() => new Map(documents.map((document) => [document.id, document])), [documents]);
+  const allDocumentIds = useMemo(() => documents.map((document) => document.id), [documents]);
 
   // An absent or stale parameter means every document, which is also the starting state.
   const selectedDocumentIds = useMemo(() => {
@@ -248,12 +250,12 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   // Enabling the preview for a multi-document scope would need this resolved from the
   // clicked passage instead of taken from the scope.
   const previewDocument = documents[0];
-  const canPreview = enablePreview && !!previewDocument?.cdn_object && previewDocument.cdn_object.toLowerCase().endsWith(".pdf");
+  const canPreview = enablePreview && !!previewDocument && isPdf(previewDocument);
 
   const filterableDocuments: TFilterableDocument[] = useMemo(
     () =>
       documents.map((document) => ({
-        importId: document.import_id,
+        importId: document.id,
         title: document.title,
       })),
     [documents]

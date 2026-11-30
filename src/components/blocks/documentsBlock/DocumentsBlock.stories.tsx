@@ -24,9 +24,9 @@ export const WithAPlaceholderDocument: TStory = {
     ...Default.args,
     family: {
       ...FAMILY_NEW_STUB,
-      documents: [
+      children: [
         {
-          ...FAMILY_NEW_STUB.documents[0],
+          ...FAMILY_NEW_STUB.children[0],
           events: [],
         },
       ],

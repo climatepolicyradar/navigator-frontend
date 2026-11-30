@@ -1,22 +1,23 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Section } from "@/components/molecules/section/Section";
 import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
-import { TCollectionPublicWithFamilies, TFamilyPublic } from "@/types";
 import { pluralise } from "@/utils/pluralise";
 
 interface IProps {
-  family: TFamilyPublic;
-  collections: TCollectionPublicWithFamilies[];
+  family: TGraphDocument;
+  collections: TGraphDocument[];
 }
 
 export const CollectionsBlock = ({ family, collections }: IProps) => {
   if (collections.length === 0) return null;
 
-  const renderCollection = (collection: TCollectionPublicWithFamilies) => {
-    const hasOtherDocuments = collection.families.some((collectionFamily) => collectionFamily.import_id !== family.import_id);
+  const renderCollection = (collection: TGraphDocument) => {
+    const families = collection.children ?? [];
+    const hasOtherDocuments = families.some((collectionFamily) => collectionFamily.id !== family.id);
 
     return (
-      <div key={collection.import_id}>
+      <div key={collection.id}>
         <h3 className="text-base text-text-primary font-medium leading-6">{collection.title}</h3>
         {collection.description && (
           <ViewMore context="family-collection-description" maxHeight={96} containerClasses="my-4">
@@ -27,8 +28,8 @@ export const CollectionsBlock = ({ family, collections }: IProps) => {
           <>
             <h3 className="mt-4 text-base text-text-primary font-medium leading-6">Other documents in this collection:</h3>
             <ul className="list-disc pl-4">
-              {collection.families.map((family) => (
-                <li key={family.import_id} className="my-2">
+              {families.map((family) => (
+                <li key={family.id} className="my-2">
                   <PageLink
                     href={`/document/${family.slug}`}
                     className="text-[#374151] underline underline-offset-4 decoration-[#d1d5db] hover:decoration-[#6b7280]"

@@ -1,5 +1,5 @@
 import { TLabelPattern } from "@/types";
-import { and, or } from "@/utils/data-in/labelConditions";
+import { and, or } from "@/utils/labels/labelConditions";
 
 export const COMMON_DOCUMENT_TYPE_LABELS: TLabelPattern[] = [
   {

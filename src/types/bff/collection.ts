@@ -1,17 +1,9 @@
-import { TDataInDocument } from "@/schemas";
-
-import { TCollectionPublicWithFamilies } from "../types";
-
-export type TCollectionApiData = {
-  collection: TDataInDocument;
-  families: TDataInDocument[];
-};
+import { TGraphDocument } from "@/api/documentGraph";
+import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 
 type TCollectionPresentationalData = {
-  collection: TCollectionPublicWithFamilies;
-  debug?: {
-    dataInDocument: TDataInDocument;
-  };
+  collection: TGraphDocument;
+  legalConcepts: TLegalConcepts;
 };
 
 export type TCollectionPresentationalResponse = {

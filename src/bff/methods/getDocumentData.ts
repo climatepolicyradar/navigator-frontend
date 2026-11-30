@@ -1,24 +1,27 @@
-import { ApiClient } from "@/api/http-common";
-import { documentTransformer } from "@/bff/transformers/documentTransformer";
-import { TDataInDocument, validateDataInDocument } from "@/schemas";
-import { TApiItemResponse, TDocumentPresentationalResponse } from "@/types";
+import { fetchDocumentGraph, TGraphDocument } from "@/api/documentGraph";
+import { TDocumentPresentationalResponse } from "@/types";
+import { themeCriteria } from "@/utils/documentGraph";
 
 export const getDocumentData = async (slug: string): Promise<TDocumentPresentationalResponse> => {
-  /* Make API requests */
-
   const errors: Error[] = [];
-  const apiClient = new ApiClient(process.env.CONCEPTS_API_URL);
 
-  let document: TDataInDocument;
+  let document: TGraphDocument | null;
   try {
-    const { data: dataInDocumentResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/slug/${slug}`);
-    document = validateDataInDocument(dataInDocumentResponse.data);
+    document = await fetchDocumentGraph({
+      apiUrl: process.env.CONCEPTS_API_URL,
+      slug,
+      include: ["parents", "parents.children"],
+    });
   } catch (error) {
-    errors.push(new Error("Failed to fetch document data", error));
+    errors.push(new Error("Failed to fetch document data", { cause: error }));
     return { data: null, errors };
   }
 
-  /* Transform API data for presentation */
+  const family = document?.parents?.find((parent) => parent.type === "principal");
+  if (document?.type !== "document" || !family) return { data: null, errors };
 
-  return documentTransformer({ document }, errors);
+  return {
+    data: { document, family, themeCriteria: themeCriteria(family) },
+    errors,
+  };
 };

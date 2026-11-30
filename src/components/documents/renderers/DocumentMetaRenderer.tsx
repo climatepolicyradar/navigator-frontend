@@ -1,27 +1,24 @@
+import { TGraphDocument } from "@/api/documentGraph";
 import { McfFamilyMeta } from "@/components/document/McfFamilyMeta";
 import { DocumentMeta } from "@/components/documents/DocumentMeta";
 import { getApprovedYearFromEvents } from "@/helpers/getApprovedYearFromEvents";
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { category, documentType, documentTypeLabel, familyMetadata, geographies } from "@/utils/documentGraph";
 
-export const DocumentMetaRenderer = ({ family, isMain, document }: { family: TFamilyPublic; isMain: boolean; document: TFamilyDocumentPublic }) => {
-  const {
-    attribution: { category, taxonomy: fund },
-    documents,
-    geographies,
-    metadata,
-  } = family || {};
-  const document_type = documents && documents.length > 0 ? documents[0].document_type : undefined;
+export const DocumentMetaRenderer = ({ family, isMain, document }: { family: TGraphDocument; isMain: boolean; document: TGraphDocument }) => {
+  const familyCategory = category(family);
+  const firstDocument = family.children?.[0];
+  const document_type = firstDocument ? documentType(firstDocument) : undefined;
 
   const mcfFamilyMetadata = {
-    geographies,
-    approval_date: getApprovedYearFromEvents(family.events),
-    ...metadata,
-    category,
+    geographies: geographies(family),
+    approval_date: getApprovedYearFromEvents(family),
+    ...familyMetadata(family),
+    category: familyCategory,
     document_type: [document_type],
-    fund,
+    fund: documentTypeLabel(family),
   };
 
-  if (category !== "Multilateral Climate Fund project") {
+  if (familyCategory !== "Multilateral Climate Fund project") {
     return <DocumentMeta family={family} isMain={isMain} document={document} document_type={document_type} />;
   }
 

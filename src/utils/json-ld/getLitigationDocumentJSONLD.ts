@@ -1,6 +1,7 @@
 import { Legislation, WithContext } from "schema-dts";
 
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { TGraphDocument } from "@/api/documentGraph";
+import { familyMetadata, geographies } from "@/utils/documentGraph";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
 
@@ -17,7 +18,7 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, family: TFamilyPublic) => {
+export const getLitigationDocumentJSONLD = (document: TGraphDocument, family: TGraphDocument) => {
   const appUrl = getAppUrlForJSONLD();
 
   // Default JSON-LD legislation structure
@@ -35,29 +36,29 @@ export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, fam
       url: `${appUrl}/document/${family.slug}`,
       isAccessibleForFree: true,
       name: `${family.title}`,
-      description: `${family.summary}`,
+      description: `${family.description}`,
       dateCreated: `${family.published_date}`,
       dateModified: `${family.last_updated_date}`,
     },
   };
 
-  if (family.attribution.provider && family.attribution.url) {
+  if (family.attribution?.provider && family.attribution?.url) {
     jsonLd.publisher = {
       "@type": "Organization",
-      name: `${family.attribution.provider}`,
-      url: `${family.attribution.url}`,
+      name: `${family.attribution?.provider}`,
+      url: `${family.attribution?.url}`,
     };
   }
 
   // Case metadata for JSON-LD
-  if (family.metadata?.case_number?.length) {
-    jsonLd.legislationIdentifier = family.metadata.case_number;
+  if (familyMetadata(family)?.case_number?.length) {
+    jsonLd.legislationIdentifier = familyMetadata(family).case_number;
   }
 
   // Geography related JSON-LD
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     const spatialCoverage: any[] = []; // TODO: improve typing using schema-dts
-    family.geographies.forEach((geo) => {
+    geographies(family).forEach((geo) => {
       const slug = getGeographySlug(geo);
       if (!slug) return;
 
