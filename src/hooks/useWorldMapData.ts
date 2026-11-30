@@ -1,0 +1,75 @@
+import { useQueries, type UseQueryResult } from "@tanstack/react-query";
+import { useCallback, useContext } from "react";
+
+import { configureDocumentsFilters, PRINCIPAL_DOCUMENTS_FILTER } from "@/api/search";
+import { ID_SEPARATOR } from "@/constants/chars";
+import { useEnvConfig } from "@/context/EnvConfig";
+import { FeaturesContext } from "@/context/FeaturesContext";
+import { ThemeContext } from "@/context/ThemeContext";
+import { taxonomyQueryOptions } from "@/hooks/useTaxonomy";
+import { TLabelCategoryValue, TNestedSearchLabel, TSearchQueryRule } from "@/types";
+
+type TWorldMapCountryData = {
+  label: TNestedSearchLabel;
+  counts: Partial<Record<TLabelCategoryValue, number>>;
+};
+
+interface TWorldMapData {
+  countries: Record<string, TWorldMapCountryData>;
+  loaded: boolean;
+}
+
+const getCategoryFilter = (category: TLabelCategoryValue): TSearchQueryRule => ({
+  field: "labels.value.id",
+  op: "contains",
+  value: ["category", category].join(ID_SEPARATOR),
+});
+
+const getInitialCountryCounts = (categories: TLabelCategoryValue[]): TWorldMapCountryData["counts"] =>
+  Object.fromEntries(categories.map((category) => [category, 0]));
+
+const buildCountries = (categories: TLabelCategoryValue[], results: TNestedSearchLabel[][]) => {
+  const countries: TWorldMapData["countries"] = {};
+
+  results.forEach((regions, resultsIndex) => {
+    regions
+      .flatMap((region) => region.children)
+      .forEach((country) => {
+        countries[country.id] ??= { label: country, counts: getInitialCountryCounts(categories) };
+        countries[country.id].counts[categories[resultsIndex]] = country.count ?? 0;
+      });
+  });
+
+  return countries;
+};
+
+export const useWorldMapData = (): TWorldMapData => {
+  const { API_URL } = useEnvConfig();
+  const features = useContext(FeaturesContext);
+  const { themeConfig } = useContext(ThemeContext);
+  const { searchCategories } = themeConfig;
+
+  const combine = useCallback(
+    (results: UseQueryResult<TNestedSearchLabel[]>[]): TWorldMapData => {
+      if (!results.every((result) => result.isFetched)) return { countries: {}, loaded: false };
+      return {
+        countries: buildCountries(
+          searchCategories,
+          results.map((result) => result.data ?? [])
+        ),
+        loaded: true,
+      };
+    },
+    [searchCategories]
+  );
+
+  return useQueries({
+    queries: searchCategories.map((category) =>
+      taxonomyQueryOptions(API_URL, {
+        patterns: ["region::*/country::*"],
+        filters: configureDocumentsFilters({ op: "and", filters: [PRINCIPAL_DOCUMENTS_FILTER, getCategoryFilter(category)] }, themeConfig, features),
+      })
+    ),
+    combine,
+  });
+};
