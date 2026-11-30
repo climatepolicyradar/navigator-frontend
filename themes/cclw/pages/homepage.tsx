@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import React from "react";
 
 import { Articles } from "@/cclw/components/Articles";

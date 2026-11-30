@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import Image from "next/image";
 
 import { FeatureDiscover } from "@/ccc/components/FeatureDiscover";
@@ -8,14 +7,10 @@ import { Hero } from "@/ccc/components/Hero";
 import { HomepageFaqs } from "@/ccc/components/HomepageFaqs";
 import { PoweredBy } from "@/ccc/components/PoweredBy";
 import Layout from "@/components/layouts/LandingPage";
+import { WorldMapWrapper as WorldMap } from "@/components/map/WorldMapWrapper";
 import { FullWidth } from "@/components/panels/FullWidth";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import { TTheme } from "@/types";
-
-const WorldMap = dynamic(() => import("@/components/map/WorldMap"), {
-  loading: () => <p>Loading world map...</p>,
-  ssr: false,
-});
 
 interface IProps {
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
@@ -37,9 +32,7 @@ const LandingPage = ({ handleSearchInput, searchInput, theme, exactMatch }: IPro
           <Image src="/images/ccc/water_ice_reflection.jpg" alt="Water reflection in ice" fill className="w-full object-cover" priority />
         </FullWidth>
       </main>
-      <SiteWidth extraClasses="hidden my-6 md:block">
-        <WorldMap showLitigation showCategorySelect={false} theme="ccc" />
-      </SiteWidth>
+      <WorldMap className="my-6" />
       <FeatureDiscover />
       <HomepageFaqs />
       <PoweredBy />

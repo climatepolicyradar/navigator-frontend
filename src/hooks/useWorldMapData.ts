@@ -7,17 +7,9 @@ import { useEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
 import { taxonomyQueryOptions } from "@/hooks/useTaxonomy";
-import { TLabelCategoryValue, TNestedSearchLabel, TSearchQueryRule } from "@/types";
+import { TLabelCategoryValue, TNestedSearchLabel, TSearchQueryRule, TWorldMapCountryData, TWorldMapData } from "@/types";
 
-type TWorldMapCountryData = {
-  label: TNestedSearchLabel;
-  counts: Partial<Record<TLabelCategoryValue, number>>;
-};
-
-interface TWorldMapData {
-  countries: Record<string, TWorldMapCountryData>;
-  loaded: boolean;
-}
+// TODO: Exclude EU, Western Sahara ESH, Antarctica?
 
 const getCategoryFilter = (category: TLabelCategoryValue): TSearchQueryRule => ({
   field: "labels.value.id",
@@ -43,6 +35,7 @@ const buildCountries = (categories: TLabelCategoryValue[], results: TNestedSearc
   return countries;
 };
 
+// Queries and packages up taxonomy data per category + country combination
 export const useWorldMapData = (): TWorldMapData => {
   const { API_URL } = useEnvConfig();
   const features = useContext(FeaturesContext);
@@ -51,6 +44,7 @@ export const useWorldMapData = (): TWorldMapData => {
 
   const combine = useCallback(
     (results: UseQueryResult<TNestedSearchLabel[]>[]): TWorldMapData => {
+      // Only aggregate counts data once all taxonomy API calls are resolved
       if (!results.every((result) => result.isFetched)) return { countries: {}, loaded: false };
       return {
         countries: buildCountries(

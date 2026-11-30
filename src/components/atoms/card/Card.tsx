@@ -10,7 +10,7 @@ interface CardClassArgs {
 
 type CardProps = CardClassArgs & React.ComponentProps<"div">;
 
-const getCardClasses = ({ className = "", color = "brand", variant = "solid" }: CardClassArgs) => {
+export const getCardClasses = ({ className = "", color = "brand", variant = "solid" }: CardClassArgs) => {
   const isSolid = variant === "solid";
   const baseClasses = "px-5 py-4 rounded-md";
 

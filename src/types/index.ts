@@ -8,6 +8,7 @@ export * from "./faq";
 export * from "./features";
 export * from "./label";
 export * from "./landingPage";
+export * from "./map";
 export * from "./passage/passages";
 export * from "./passage/search";
 export * from "./search/api";
