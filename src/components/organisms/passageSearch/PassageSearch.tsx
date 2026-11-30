@@ -177,7 +177,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
     labels: conceptLabels,
     labelNames: conceptNames,
     loaded: conceptsFetched,
-  } = useTaxonomy({ patterns: ["**/concept::*"], filters: documentIdsFilter(documentIdsKey), prune: true }, { enabled: documentIdsKey.length > 0 });
+  } = useTaxonomy({ patterns: ["**/concept::*"], filters: documentIdsFilter(documentIdsKey) }, { enabled: documentIdsKey.length > 0 });
 
   const documentsById = useMemo(() => new Map(documents.map((document) => [document.import_id, document])), [documents]);
   const allDocumentIds = useMemo(() => documents.map((document) => document.import_id), [documents]);
