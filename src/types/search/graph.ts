@@ -4,7 +4,8 @@ type TDirection = "parents" | "children";
 export type TIncludePath = Exclude<TDirection | `${TDirection}.${TDirection}`, "children.parents">;
 
 export type TGraphDocumentType = "collection" | "principal" | "document";
-export type TGraphSource = { type: "cdn"; url: string } | { type: "external"; url: string };
+export type TGraphExternalSource = { type: "external"; url: string; content_type: string | null };
+export type TGraphSource = { type: "cdn"; url: string; source: TGraphExternalSource } | TGraphExternalSource;
 
 export type TGraphAttributes =
   | { type: "project"; id: string; url: string; co_financing_usd: number; fund_spend_usd: number }

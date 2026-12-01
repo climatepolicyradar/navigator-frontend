@@ -73,9 +73,11 @@ const DocumentLink = ({ document, bold, search, children }: TDocumentLinkProps) 
     );
   }
 
-  if (document.source?.type === "external") {
+  const external = document.source?.type === "cdn" ? document.source.source : document.source;
+
+  if (external) {
     return (
-      <PageLink external href={document.source.url} className={className}>
+      <PageLink external href={external.url} className={className}>
         {document.title} (External page {ARROW_UP_RIGHT})
       </PageLink>
     );
