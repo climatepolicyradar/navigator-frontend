@@ -11,7 +11,7 @@ interface IProps {
   fallbackName?: string;
 }
 
-export const GeographyCard = ({ countryData, fallbackName }: IProps) => {
+export const MapCountryDetails = ({ countryData, fallbackName }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
 
   let cardContent: ReactNode = <p>No litigation data available</p>;

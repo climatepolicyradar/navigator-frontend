@@ -8,17 +8,19 @@ import { ComposableMap, Geographies, Geography, Graticule, Marker, Sphere, Zooma
 import { getCardClasses } from "@/components/atoms/card/Card";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
-import { MAP_MAX_ZOOM, MAP_MARKER_SIZE, MAP_MIN_ZOOM, MAP_EXCLUDE_COUNTRIES } from "@/constants/map";
+import { MAP_MAX_ZOOM, MAP_MARKER_SIZE, MAP_MIN_ZOOM, MAP_EXCLUDE_COUNTRIES, MAP_SELECT_ZOOM } from "@/constants/map";
 import { ThemeContext } from "@/context/ThemeContext";
 import { useWorldMapData } from "@/hooks/useWorldMapData";
-import { TLabelCategoryValue, TMapPoint, TMapPopover } from "@/types";
+import { TLabelCategoryValue, TMapPoint, TMapPopover, TWorldMapCountryData } from "@/types";
 import { getCountryCount } from "@/utils/map/getCountryCount";
 import { getMapGeoFill, getMapMarkerFill, getMapMarkerStroke } from "@/utils/map/getMapColors";
 import { getPointAnchor } from "@/utils/map/getPointAnchor";
 import { joinTailwindClasses } from "@/utils/tailwind";
 
-import { GeographyCard } from "./GeographyCard";
-import { ZoomControls } from "./ZoomControls";
+import { MapCategorySelect } from "./MapCategorySelect";
+import { MapCountryDetails } from "./MapCountryDetails";
+import { MapCountrySearch } from "./MapCountrySearch";
+import { MapZoomControls } from "./MapZoomControls";
 
 const geoUrl = "/data/map/world-countries-50m.json";
 
@@ -36,7 +38,7 @@ export const WorldMap = ({ className }: IProps) => {
   const [mapZoom, setMapZoom] = useState(1);
 
   const hasSingleCategory = themeConfig.searchCategories.length === 1;
-  const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(hasSingleCategory ? themeConfig.searchCategories[0] : null);
+  const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(themeConfig.searchCategories[0]);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   const maxCount = useMemo(
@@ -75,6 +77,19 @@ export const WorldMap = ({ className }: IProps) => {
     setGeoPopover(null);
   };
 
+  const handleCountrySelect = (country: TWorldMapCountryData) => {
+    if (!country?.coords) return;
+
+    setMapCenter(country.coords);
+    setMapZoom(MAP_SELECT_ZOOM);
+
+    const mapElement = mapRef.current;
+    if (mapElement) {
+      const mapRect = mapElement.getBoundingClientRect();
+      openToolTip([mapRect.left + mapRect.width / 2, mapRect.top + mapRect.height / 2], country.label.id);
+    }
+  };
+
   const openToolTip = (coords: [number, number], countryId: string, countryName?: string) => {
     setSelectedCountry(countryId);
     setGeoPopover({ coords, countryId, countryName });
@@ -88,39 +103,9 @@ export const WorldMap = ({ className }: IProps) => {
           <div className="flex justify-between items-center">
             <h2 className="text-2xl text-text-primary font-medium">Search the globe</h2>
             {!hasSingleCategory && (
-              <div>
-                <select
-                  className="border border-[#d1d5db] small rounded-full pl-4!"
-                  onChange={(event) => setSelectedCategory(event.currentTarget.value as TLabelCategoryValue)}
-                  value={selectedCategory}
-                  aria-label="Select a document type to display on the map"
-                  name="Document type selector"
-                >
-                  {themeConfig.searchCategories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <MapCategorySelect categories={themeConfig.searchCategories} category={selectedCategory} onSelectCategory={setSelectedCategory} />
             )}
-
-            {/* <div>
-              <div className="flex items-center gap-4">
-                <div className="relative w-[300px]" data-cy="geographies">
-                  <GeographySelect
-                    title="Search for a country or territory"
-                    list={mapData.geographies}
-                    keyField="display_value"
-                    keyFieldDisplay="display_value"
-                    filterType="geography"
-                    handleFilterChange={(_, value) => {
-                      handleGeographySelected(mapData.geographies[value]); //TODO: fix this because we are using the name as key
-                    }}
-                  />
-                </div>
-              </div>
-            </div> */}
+            <MapCountrySearch countries={countries} onSelectCountry={handleCountrySelect} />
           </div>
 
           {/* MAP AREA */}
@@ -221,17 +206,15 @@ export const WorldMap = ({ className }: IProps) => {
                     initialFocus={false}
                     className={joinTailwindClasses(getCardClasses({ color: "mono", variant: "outlined" }), "drop-shadow")}
                   >
-                    {geoPopover && <GeographyCard countryData={countries[geoPopover.countryId]} fallbackName={geoPopover.countryName} />}
+                    {geoPopover && <MapCountryDetails countryData={countries[geoPopover.countryId]} fallbackName={geoPopover.countryName} />}
                   </Popover.Popup>
                 </Popover.Positioner>
               </Popover.Portal>
             </Popover.Root>
 
-            {/* CONTROLS: ZOOM */}
-            <ZoomControls
+            {/* ZOOM CONTROLS */}
+            <MapZoomControls
               mapZoom={mapZoom}
-              maxZoom={MAP_MAX_ZOOM}
-              minZoom={MAP_MIN_ZOOM}
               handleZoomIn={() => setMapZoom((current) => current + 1)}
               handleZoomOut={() => setMapZoom((current) => current - 1)}
               handleReset={handleResetMapClick}

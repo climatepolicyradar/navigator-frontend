@@ -1,5 +1,6 @@
 export const MAP_MAX_ZOOM = 20;
 export const MAP_MIN_ZOOM = 1;
+export const MAP_SELECT_ZOOM = 5;
 export const MAP_MARKER_SIZE = 1.5;
 
 export const MAP_EXCLUDE_COUNTRIES = ["country::ATA", "country::EUR", "country::ESH"];
