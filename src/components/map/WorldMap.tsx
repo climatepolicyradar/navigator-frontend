@@ -39,7 +39,7 @@ export const WorldMap = ({ className, title }: IProps) => {
   const [mapZoom, setMapZoom] = useState(1);
 
   const hasSingleCategory = themeConfig.searchCategories.length === 1;
-  const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(themeConfig.searchCategories[0]);
+  const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(hasSingleCategory ? themeConfig.searchCategories[0] : null);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   const maxCount = useMemo(
@@ -211,7 +211,13 @@ export const WorldMap = ({ className, title }: IProps) => {
                     initialFocus={false}
                     className={joinTailwindClasses(getCardClasses({ color: "mono", variant: "outlined" }), "drop-shadow")}
                   >
-                    {geoPopover && <MapCountryDetails countryData={countries[geoPopover.countryId]} fallbackName={geoPopover.countryName} />}
+                    {geoPopover && (
+                      <MapCountryDetails
+                        countryData={countries[geoPopover.countryId]}
+                        fallbackName={geoPopover.countryName}
+                        selectedCategory={selectedCategory}
+                      />
+                    )}
                   </Popover.Popup>
                 </Popover.Positioner>
               </Popover.Portal>

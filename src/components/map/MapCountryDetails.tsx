@@ -3,15 +3,16 @@ import { ReactNode, useContext } from "react";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { MAP_EXCLUDE_COUNTRIES } from "@/constants/map";
 import { ThemeContext } from "@/context/ThemeContext";
-import { TWorldMapCountryData } from "@/types";
+import { TLabelCategoryValue, TWorldMapCountryData } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 
 interface IProps {
   countryData: TWorldMapCountryData;
   fallbackName?: string;
+  selectedCategory: TLabelCategoryValue;
 }
 
-export const MapCountryDetails = ({ countryData, fallbackName }: IProps) => {
+export const MapCountryDetails = ({ countryData, fallbackName, selectedCategory }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
 
   let cardContent: ReactNode = <p>No litigation data available</p>;
@@ -21,7 +22,7 @@ export const MapCountryDetails = ({ countryData, fallbackName }: IProps) => {
   } else {
     const categoriesWithCounts = themeConfig.searchCategories
       .map((category) => ({ category, count: countryData.counts[category] ?? 0 }))
-      .filter(({ count }) => count > 0);
+      .filter(({ category, count }) => count > 0 && (selectedCategory === null || selectedCategory === category));
 
     if (categoriesWithCounts.length > 0) {
       const slug = getGeographySlug(countryData.label);
