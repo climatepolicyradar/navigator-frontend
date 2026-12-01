@@ -11,15 +11,10 @@ import { Hero } from "@/cclw/components/Hero";
 import { Partners } from "@/cclw/components/Partners";
 import { PoweredBy } from "@/cclw/components/PoweredBy";
 import Layout from "@/components/layouts/LandingPage";
+import { WorldMapWrapper as WorldMap } from "@/components/map/WorldMapWrapper";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import { Heading } from "@/components/typography/Heading";
 import { TTheme } from "@/types";
-
-// TODO temporarily disabled: https://climate-policy-radar.slack.com/archives/C08Q8GD1CUT/p1745941756888349
-// const WorldMap = dynamic(() => import("@/components/map/WorldMap"), {
-//   loading: () => <p>Loading world map...</p>,
-//   ssr: false,
-// });
 
 interface IProps {
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
@@ -41,13 +36,7 @@ const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
         <SiteWidth extraClasses="my-12" data-cy="powered-by">
           <PoweredBy />
         </SiteWidth>
-        {/* TODO: reinstate when the world map API is back */}
-        {/* <FullWidth id="world-map" extraClasses="hidden pt-6 md:block">
-          <Heading level={2} extraClasses="text-center text-3xl xl:text-4xl">
-            Explore by country
-          </Heading>
-          <WorldMap />
-        </FullWidth> */}
+        <WorldMap />
         <SiteWidth extraClasses="my-12" data-cy="featured-content">
           <Heading level={2} extraClasses="text-center text-3xl xl:text-4xl">
             Featured content

@@ -40,7 +40,12 @@ export const WorldMap = ({ className }: IProps) => {
   const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(hasSingleCategory ? themeConfig.searchCategories[0] : null);
 
   const maxCount = useMemo(
-    () => Math.max(...Object.values(countries).map((country) => getCountryCount(country, selectedCategory))),
+    () =>
+      Math.max(
+        ...Object.values(countries)
+          .filter((country) => !MAP_EXCLUDE_COUNTRIES.includes(country.label.id))
+          .map((country) => getCountryCount(country, selectedCategory))
+      ),
     [selectedCategory, countries]
   );
 
@@ -148,6 +153,7 @@ export const WorldMap = ({ className }: IProps) => {
                     geographies.map((geo) => {
                       const country = countries[geo.id];
                       const geoId = String(geo.id);
+
                       return (
                         <Geography
                           key={geo.rsmKey}
@@ -155,7 +161,7 @@ export const WorldMap = ({ className }: IProps) => {
                           className="fill-(--fill) stroke-white stroke-[0.25] outline-none cursor-pointer hover:fill-bg-brand"
                           style={
                             {
-                              "--fill": getMapGeoFill(country?.counts[selectedCategory] || 0, maxCount, activeGeography === geoId),
+                              "--fill": getMapGeoFill(country ? getCountryCount(country, selectedCategory) : 0, maxCount, activeGeography === geoId),
                             } as React.CSSProperties
                           }
                           onClick={(event) => handleGeoClick(event, geoId)}
