@@ -60,6 +60,11 @@ describe("getDocumentSites against real theme configs", () => {
     expect(getSiteDecision(document, "cclw", "/document/x")).toEqual({ action: "redirect", destination: expect.stringContaining("/document/x") });
   });
 
+  it("an Under2 law appears on cpr only", () => {
+    const document = { categories: ["Law" as const], labelIds: ["agent::Under2"] };
+    expect(getDocumentSites(document).sort()).toEqual(["cpr"]);
+  });
+
   it("a Global Stocktake document is also a UN submission, which is what keeps it on cclw", () => {
     const document = { categories: ["Global Stocktake" as const, "UN submission" as const], labelIds: noLabels };
     expect(themes.cclw.searchCategories).not.toContain("Global Stocktake");
