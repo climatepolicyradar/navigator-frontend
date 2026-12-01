@@ -48,6 +48,18 @@ describe("getDocumentSites against real theme configs", () => {
     expect(getCanonicalSite(document)).toBe("cclw");
   });
 
+  it("a Nature4Climate law appears on cpr only", () => {
+    const document = { categories: ["Law" as const], labelIds: ["agent::Nature4Climate"] };
+    expect(getDocumentSites(document).sort()).toEqual(["cpr"]);
+    expect(getCanonicalSite(document)).toBe("cpr");
+  });
+
+  it("a UNCCD submission by a Party appears on cpr only, and redirects there from cclw", () => {
+    const document = { categories: ["UN submission" as const], labelIds: ["agent::UNCCD", "un_convention::UNCCD", "author_type::Party"] };
+    expect(getDocumentSites(document).sort()).toEqual(["cpr"]);
+    expect(getSiteDecision(document, "cclw", "/document/x")).toEqual({ action: "redirect", destination: expect.stringContaining("/document/x") });
+  });
+
   it("a Global Stocktake document is also a UN submission, which is what keeps it on cclw", () => {
     const document = { categories: ["Global Stocktake" as const, "UN submission" as const], labelIds: noLabels };
     expect(themes.cclw.searchCategories).not.toContain("Global Stocktake");
