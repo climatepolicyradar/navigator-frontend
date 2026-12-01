@@ -65,7 +65,6 @@ lint:
         - LICENSE.md
     - linters: [typos]
       paths:
-        - src/constants/mapCentres.ts
         - src/constants/stories.ts
 
   definitions:
