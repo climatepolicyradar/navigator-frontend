@@ -153,7 +153,13 @@ const config: TThemeConfig = {
     },
   ],
   searchCategories: ["UN submission", "Law", "Policy"],
-  searchExcludeLabels: [{ id: "author_type::Non-Party" }, { id: "un_convention::CBD" }, { id: "author_type::UNCCD" }],
+  searchExcludeLabels: [
+    { id: "author_type::Non-Party" },
+    { id: "un_convention::CBD" },
+    { id: "author_type::UNCCD" },
+    { id: "agent::UNCCD" },
+    { id: "agent::Nature4Climate" },
+  ],
   searchLabelPatterns: [...SHARED_LABEL_PATTERNS, "category::Law/**", "category::Policy/**", "category::UN submission/un_convention::UNFCCC/**"],
   downloadColumns: [
     "ID",
