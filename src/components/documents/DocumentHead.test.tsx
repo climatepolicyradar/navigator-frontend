@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 
 import { renderWithAppContext } from "@/mocks/renderWithAppContext";
-import { TGraphDocument, TGraphLabel, TPrincipalDocument } from "@/types";
+import { TGraphDocument, TGraphLabel, TChildDocument } from "@/types";
 
 import { DocumentHead } from "./DocumentHead";
 
@@ -35,12 +35,12 @@ const graphDocument = (overrides: Partial<TGraphDocument>): TGraphDocument => ({
   ...overrides,
 });
 
-const principalDocument = (familyLabels: TGraphLabel[], children: TGraphDocument[] = []): TPrincipalDocument => {
+const principalDocument = (familyLabels: TGraphLabel[], children: TGraphDocument[] = []): TChildDocument => {
   const family = graphDocument({ id: "CCLW.family.1.0", type: "principal", slug: "a-family", title: "A family", labels: familyLabels, children });
-  return graphDocument({ parents: [family] }) as TPrincipalDocument;
+  return graphDocument({ parents: [family] }) as TChildDocument;
 };
 
-const renderDocumentHead = (document: TPrincipalDocument) =>
+const renderDocumentHead = (document: TChildDocument) =>
   renderWithAppContext(DocumentHead, {
     pageProps: {
       document,

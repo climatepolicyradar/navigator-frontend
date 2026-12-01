@@ -1,5 +1,5 @@
 import { fetchDocumentGraph } from "@/api/documentGraph";
-import { isPrincipalDocument, TGraphDocument, TPrincipalDocument } from "@/types";
+import { isChildDocument, TGraphDocument, TChildDocument } from "@/types";
 
 const withoutTaxonomy = <T extends TGraphDocument>(document: T): T => ({
   ...document,
@@ -7,7 +7,7 @@ const withoutTaxonomy = <T extends TGraphDocument>(document: T): T => ({
   children: document.children?.map(withoutTaxonomy) ?? null,
 });
 
-export const getDocumentData = async (slug: string): Promise<TPrincipalDocument | null> => {
+export const getDocumentData = async (slug: string): Promise<TChildDocument | null> => {
   const document = await fetchDocumentGraph({
     include: ["parents", "parents.children"],
     apiUrl: process.env.CONCEPTS_API_URL,
@@ -15,6 +15,6 @@ export const getDocumentData = async (slug: string): Promise<TPrincipalDocument 
     slug,
   });
 
-  if (!document || !isPrincipalDocument(document)) return null;
+  if (!document || !isChildDocument(document)) return null;
   return { ...document, parents: [withoutTaxonomy(document.parents[0])] };
 };

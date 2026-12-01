@@ -1,13 +1,13 @@
 import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getLanguage } from "@/helpers/getLanguage";
-import { TPrincipalDocument } from "@/types";
+import { TChildDocument } from "@/types";
 import { labelValues } from "@/utils/labels/labelValues";
 import { getYear } from "@/utils/timedate";
 
 type TProps = {
   isMain: boolean;
-  document: TPrincipalDocument;
+  document: TChildDocument;
   document_type: string | null;
 };
 

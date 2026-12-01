@@ -2,7 +2,7 @@ import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getSumUSD } from "@/helpers/getSumUSD";
-import { isProject, TGraphDocument, TPrincipalDocument } from "@/types";
+import { isProject, TGraphDocument, TChildDocument } from "@/types";
 import { labelValues } from "@/utils/labels/labelValues";
 
 interface MetadataItemProps {
@@ -11,7 +11,7 @@ interface MetadataItemProps {
 }
 
 type TProps = {
-  document: TPrincipalDocument;
+  document: TChildDocument;
 };
 
 type TMetadataItem = {

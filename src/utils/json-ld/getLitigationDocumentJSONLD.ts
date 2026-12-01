@@ -1,6 +1,6 @@
 import { Legislation, WithContext } from "schema-dts";
 
-import { isLitigationCase, TPrincipalDocument } from "@/types";
+import { isLitigationCase, TChildDocument } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
 
@@ -17,7 +17,7 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationDocumentJSONLD = (document: TPrincipalDocument) => {
+export const getLitigationDocumentJSONLD = (document: TChildDocument) => {
   const [family] = document.parents;
   const appUrl = getAppUrlForJSONLD();
   const geographies = family.labels.filter((label) => label.relationship === "geography" && label.type !== "region");

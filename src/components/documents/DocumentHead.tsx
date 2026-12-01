@@ -11,12 +11,12 @@ import { Heading } from "@/components/typography/Heading";
 import { MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { getBreadcrumbGeographies } from "@/hooks/useFamilyPageHeaderData";
-import { TPrincipalDocument } from "@/types";
+import { TChildDocument } from "@/types";
 import { labelValues } from "@/utils/labels/labelValues";
 import { truncateString } from "@/utils/truncateString";
 
 interface IProps {
-  document: TPrincipalDocument;
+  document: TChildDocument;
   handleViewOtherDocsClick: (e: React.FormEvent<HTMLButtonElement>) => void;
   handleViewSourceClick: (e: React.FormEvent<HTMLButtonElement>) => void;
 }

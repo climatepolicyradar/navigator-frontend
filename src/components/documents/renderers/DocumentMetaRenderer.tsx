@@ -1,11 +1,11 @@
 import { McfFamilyMeta } from "@/components/document/McfFamilyMeta";
 import { DocumentMeta } from "@/components/documents/DocumentMeta";
-import { TPrincipalDocument } from "@/types";
+import { TChildDocument } from "@/types";
 import { labelValues } from "@/utils/labels/labelValues";
 
 type TProps = {
   isMain: boolean;
-  document: TPrincipalDocument;
+  document: TChildDocument;
 };
 
 export const DocumentMetaRenderer = ({ isMain, document }: TProps) => {

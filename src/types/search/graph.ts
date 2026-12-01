@@ -55,7 +55,7 @@ type TWithAttributes<T extends TGraphAttributes["type"]> = TGraphDocument & {
   attributes: Extract<TGraphAttributes, { type: T }>;
 };
 
-export type TPrincipalDocument = TGraphDocument & {
+export type TChildDocument = TGraphDocument & {
   parents: [TGraphDocument & { type: "principal"; children: TGraphDocument[] }];
   type: "document";
 };
@@ -64,7 +64,7 @@ export type TProject = TWithAttributes<"project">;
 export type TLitigationCase = TWithAttributes<"litigation_case">;
 export type TLitigationCaseDocument = TWithAttributes<"litigation_case_document">;
 
-export const isPrincipalDocument = (document: TGraphDocument): document is TPrincipalDocument => {
+export const isChildDocument = (document: TGraphDocument): document is TChildDocument => {
   return (
     document.type === "document" &&
     document.parents?.length === 1 &&
