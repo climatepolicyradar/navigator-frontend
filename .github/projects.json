@@ -82,5 +82,12 @@
     "work-dir": "infra/faro",
     "stack-name": "climatepolicyradar/frontend-faro/production",
     "environment": "production"
+  },
+  {
+    "project": "sandbox-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/sandbox",
+    "environment": "sandbox",
+    "aws-role": "ci/ci-frontend-cdn-sandbox"
   }
 ]

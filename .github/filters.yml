@@ -4,7 +4,7 @@
 # A filter name matches the `project` key of an entry in
 # .github/projects.json. Only the stacks whose filter matched are previewed.
 #
-# `frontend`, `platform`, `ecs-cluster` and `observability` are anchors, not
+# `frontend`, `platform`, `ecs-cluster`, `cdn` and `observability` are anchors, not
 # stacks: the program and dependencies shared by every environment's stack of
 # that project. They never appear in projects.json, so they are ignored.
 
@@ -24,6 +24,12 @@ ecs-cluster: &ecs-cluster
   - infra/ecs-cluster/__main__.py
   - infra/ecs-cluster/pyproject.toml
   - infra/ecs-cluster/uv.lock
+
+cdn: &cdn
+  - infra/cdn/Pulumi.yaml
+  - infra/cdn/__main__.py
+  - infra/cdn/pyproject.toml
+  - infra/cdn/uv.lock
 
 observability: &observability
   - infra/observability/Pulumi.yaml
@@ -58,6 +64,10 @@ staging-ecs-cluster:
 staging-observability:
   - infra/observability/Pulumi.staging.yaml
   - *observability
+
+sandbox-cdn:
+  - infra/cdn/Pulumi.sandbox.yaml
+  - *cdn
 
 production-frontend-cpr:
   - infra/Pulumi.cpr-production.yaml
