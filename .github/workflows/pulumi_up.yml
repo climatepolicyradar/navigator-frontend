@@ -10,6 +10,7 @@ on:
         options:
           - production
           - staging
+          - sandbox
         required: true
       working-directory:
         description: Directory containing the Pulumi project to deploy
