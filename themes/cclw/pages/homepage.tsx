@@ -36,7 +36,7 @@ const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
         <SiteWidth extraClasses="my-12" data-cy="powered-by">
           <PoweredBy />
         </SiteWidth>
-        <WorldMap />
+        <WorldMap title="Search the globe" />
         <SiteWidth extraClasses="my-12" data-cy="featured-content">
           <Heading level={2} extraClasses="text-center text-3xl xl:text-4xl">
             Featured content

@@ -32,7 +32,7 @@ const LandingPage = ({ handleSearchInput, searchInput, theme, exactMatch }: IPro
           <Image src="/images/ccc/water_ice_reflection.jpg" alt="Water reflection in ice" fill className="w-full object-cover" priority />
         </FullWidth>
       </main>
-      <WorldMap className="my-6" />
+      <WorldMap className="my-6" title="Search the globe" />
       <FeatureDiscover />
       <HomepageFaqs />
       <PoweredBy />

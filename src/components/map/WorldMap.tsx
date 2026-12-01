@@ -26,9 +26,10 @@ const geoUrl = "/data/map/world-countries-50m.json";
 
 interface IProps {
   className?: string;
+  title: string;
 }
 
-export const WorldMap = ({ className }: IProps) => {
+export const WorldMap = ({ className, title }: IProps) => {
   const { countries, loaded, error } = useWorldMapData();
   const { themeConfig } = useContext(ThemeContext);
 
@@ -100,12 +101,16 @@ export const WorldMap = ({ className }: IProps) => {
       <FiveColumns className={className}>
         <div className="col-start-1 -col-end-1 flex flex-col gap-4">
           {/* HEADER */}
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl text-text-primary font-medium">Search the globe</h2>
+          <div className="grid grid-cols-3 gap-4 items-center">
+            <h2 className="text-2xl text-text-primary font-medium">{title}</h2>
             {!hasSingleCategory && (
-              <MapCategorySelect categories={themeConfig.searchCategories} category={selectedCategory} onSelectCategory={setSelectedCategory} />
+              <div className="flex justify-center">
+                <MapCategorySelect categories={themeConfig.searchCategories} category={selectedCategory} onSelectCategory={setSelectedCategory} />
+              </div>
             )}
-            <MapCountrySearch countries={countries} onSelectCountry={handleCountrySelect} />
+            <div className="col-start-3 flex justify-end">
+              <MapCountrySearch countries={countries} onSelectCountry={handleCountrySelect} />
+            </div>
           </div>
 
           {/* MAP AREA */}
