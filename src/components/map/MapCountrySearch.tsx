@@ -1,4 +1,5 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import sortBy from "lodash/sortBy";
 import { LucideSearch } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -22,7 +23,14 @@ interface IProps {
 export const MapCountrySearch = ({ countries, onSelectCountry }: IProps) => {
   const [inputValue, setInputValue] = useState("");
 
-  const countryList = useMemo(() => Object.values(countries).filter((country) => !MAP_EXCLUDE_COUNTRIES.includes(country.label.id)), [countries]);
+  const countryList = useMemo(
+    () =>
+      sortBy(
+        Object.values(countries).filter((country) => !MAP_EXCLUDE_COUNTRIES.includes(country.label.id)),
+        "label.value"
+      ),
+    [countries]
+  );
 
   // Clear the input value when an option is selected - there is no benefit in a selected state
   const handleValueChange = (value: string, eventDetails: Autocomplete.Root.ChangeEventDetails) => {
