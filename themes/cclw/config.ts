@@ -159,6 +159,7 @@ const config: TThemeConfig = {
     { id: "author_type::UNCCD" },
     { id: "agent::UNCCD" },
     { id: "agent::Nature4Climate" },
+    { id: "agent::Under2" },
   ],
   searchLabelPatterns: [...SHARED_LABEL_PATTERNS, "category::Law/**", "category::Policy/**", "category::UN submission/un_convention::UNFCCC/**"],
   downloadColumns: [
