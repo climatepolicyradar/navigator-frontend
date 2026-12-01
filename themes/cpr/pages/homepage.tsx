@@ -3,18 +3,13 @@ import Image from "next/image";
 import Banner from "@/components/banner/FullHeight";
 import Footer from "@/components/footer/Footer";
 import Layout from "@/components/layouts/LandingPage";
+import { WorldMapWrapper as WorldMap } from "@/components/map/WorldMapWrapper";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import FeatureCards from "@/cpr/components/FeatureCards";
 import { Header } from "@/cpr/components/Header";
 import LandingPageLinks from "@/cpr/components/LandingPageLinks";
 import LandingSearchForm from "@/cpr/components/LandingSearchForm";
 import { TTheme } from "@/types";
-
-// TODO temporarily disabled: https://climate-policy-radar.slack.com/archives/C08Q8GD1CUT/p1745941756888349
-// const WorldMap = dynamic(() => import("@/components/map/WorldMap"), {
-//   loading: () => <p>Loading world map...</p>,
-//   ssr: false,
-// });
 
 interface IProps {
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
@@ -41,10 +36,7 @@ const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
             </SiteWidth>
           </section>
         </main>
-        {/* TODO: reinstate when the world map API is back */}
-        {/* <FullWidth extraClasses="hidden my-6 md:block">
-          <WorldMap showLitigation />
-        </FullWidth> */}
+        <WorldMap className="hidden my-6 md:block" title="Search the globe" />
         <FeatureCards />
         <Footer />
       </div>
