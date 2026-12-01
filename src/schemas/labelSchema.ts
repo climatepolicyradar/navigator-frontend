@@ -46,7 +46,6 @@ export type TDataInLabel = {
     attributes?: Record<string, string>;
   };
   timestamp?: string | null;
-  passages_id?: null; // TODO
   count?: null; // TODO
 };
 
@@ -60,6 +59,5 @@ export const LabelSchema: v.GenericSchema<TDataInLabel> = v.object({
     attributes: v.optional(v.any()),
   }),
   timestamp: v.optional(v.nullable(v.string())),
-  passages_id: v.optional(v.null()), // TODO
   count: v.optional(v.null()), // TODO
 });
