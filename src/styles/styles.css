@@ -615,43 +615,6 @@ ul li.selected {
   @apply scrollbar-thumb-gray-200 scrollbar-thin scrollbar-track-white scrollbar-thumb-rounded-full hover:scrollbar-thumb-gray-500;
 }
 
-.map-circles {
-  @apply flex gap-4 items-baseline;
-}
-.map-circles .scale-item .circle {
-  width: 8px;
-  height: 8px;
-  border-radius: 100%;
-  border: 1px solid #1d2939;
-  margin: 0 auto;
-}
-.map-circles .scale-item p {
-  text-align: center;
-}
-.map-circles .scale-item:nth-child(1) .circle {
-  background: hsl(200, 50%, 100%);
-}
-.map-circles .scale-item:nth-child(2) .circle {
-  width: 14px;
-  height: 14px;
-  background: hsl(200, 50%, 75%);
-}
-.map-circles .scale-item:nth-child(3) .circle {
-  width: 20px;
-  height: 20px;
-  background: hsl(200, 50%, 50%);
-}
-.map-circles .scale-item:nth-child(4) .circle {
-  width: 26px;
-  height: 26px;
-  background: hsl(200, 50%, 25%);
-}
-.map-circles .scale-item:nth-child(5) .circle {
-  width: 32px;
-  height: 32px;
-  background: hsl(200, 50%, 0%);
-}
-
 /* Base UI elements */
 [data-floating-ui-portal] {
   position: absolute;
