@@ -21,6 +21,7 @@ export const COLLECTION_STUB: TGraphDocument = {
       mention_count: null,
     },
   ],
+  taxonomy: null,
   events: [],
   parents: null,
   children: [
@@ -175,6 +176,7 @@ export const COLLECTION_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2015-01-01T00:00:00Z",
@@ -263,6 +265,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-04-19T00:00:00Z",
@@ -352,6 +355,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-04-19T00:00:00Z",
@@ -440,6 +444,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-02-27T00:00:00Z",
@@ -602,6 +607,7 @@ export const COLLECTION_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2015-01-01T00:00:00Z",
@@ -689,6 +695,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2018-11-08T00:00:00Z",
@@ -777,6 +784,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2018-10-18T00:00:00Z",
@@ -865,6 +873,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2018-10-17T00:00:00Z",
@@ -1027,6 +1036,7 @@ export const COLLECTION_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2015-01-01T00:00:00Z",
@@ -1115,6 +1125,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-07-12T00:00:00Z",
@@ -1203,6 +1214,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-07-08T00:00:00Z",
@@ -1292,6 +1304,7 @@ export const COLLECTION_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2024-06-28T00:00:00Z",

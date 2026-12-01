@@ -3,10 +3,9 @@ import { ConceptHierarchy } from "@/components/molecules/conceptHierarchy/Concep
 import { EN_DASH } from "@/constants/chars";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
 import { IMetadata } from "@/types";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
-import { eventType, familyMetadata } from "@/utils/documentGraph";
+import { eventType, familyMetadata, legalConcepts } from "@/utils/documentGraph";
 
-export const getCollectionMetadata = (collection: TGraphDocument, legalConcepts: TLegalConcepts): IMetadata[] => {
+export const getCollectionMetadata = (collection: TGraphDocument): IMetadata[] => {
   const collectionMetadata: IMetadata[] = [];
   const families = collection.children ?? [];
 
@@ -39,7 +38,7 @@ export const getCollectionMetadata = (collection: TGraphDocument, legalConcepts:
   });
 
   // Each family within the collection shares the same case categories and principal laws
-  const hierarchy = (families[0] && legalConcepts[families[0].id]) || [];
+  const hierarchy = families[0] ? legalConcepts(families[0]) : [];
 
   const caseCategories = hierarchy.filter((concept) => concept.type === "case_category");
   collectionMetadata.push({

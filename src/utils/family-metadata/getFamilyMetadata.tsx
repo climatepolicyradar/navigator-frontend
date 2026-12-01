@@ -1,6 +1,5 @@
 import { TGraphDocument } from "@/api/documentGraph";
 import { IFamilyDocumentTopics, IMetadata } from "@/types";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 import { category } from "@/utils/documentGraph";
 import { getLawsPolicyMetadata } from "@/utils/family-metadata/getLawsPolicyMetadata";
 import { getLitigationMetadata } from "@/utils/family-metadata/getLitigationMetadata";
@@ -9,12 +8,12 @@ import { getReportsMetadata } from "@/utils/family-metadata/getReportsMetadata";
 import { getUNFCCCMetadata } from "@/utils/family-metadata/getUNFCCCMetadata";
 
 // Format the family metadata into a shape suitable for the MetadataBlock component
-export const getFamilyMetadata = (family: TGraphDocument, familyTopics: IFamilyDocumentTopics | null, legalConcepts: TLegalConcepts): IMetadata[] => {
+export const getFamilyMetadata = (family: TGraphDocument, familyTopics: IFamilyDocumentTopics | null): IMetadata[] => {
   const familyMetadata = [];
 
   switch (category(family)) {
     case "Litigation":
-      familyMetadata.push(...getLitigationMetadata(family, familyTopics, legalConcepts));
+      familyMetadata.push(...getLitigationMetadata(family, familyTopics));
       break;
     case "Law":
       familyMetadata.push(...getLawsPolicyMetadata(family, familyTopics));

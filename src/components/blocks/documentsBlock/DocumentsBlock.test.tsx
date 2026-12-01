@@ -27,6 +27,7 @@ const document: TGraphDocument = {
   attributes: null,
   attribution: null,
   labels: [],
+  taxonomy: null,
   events: [],
   parents: null,
   children: null,

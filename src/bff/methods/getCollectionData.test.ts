@@ -12,22 +12,18 @@ describe("getCollectionData", () => {
 
     const result = await getCollectionData(COLLECTION_STUB.slug);
 
-    expect([result.errors, result.data?.collection.children.length]).toEqual([[], COLLECTION_STUB.children.length]);
+    expect(result?.children.length).toEqual(COLLECTION_STUB.children.length);
   });
 
-  it("returns null data when the graph fetch fails", async () => {
+  it("throws when the graph fetch fails", async () => {
     server.use(documentGraphHandler(COLLECTION_STUB.slug, { status: 500 }));
 
-    const result = await getCollectionData(COLLECTION_STUB.slug);
-
-    expect([result.data, result.errors[0].message]).toEqual([null, "Failed to fetch collection data"]);
+    await expect(getCollectionData(COLLECTION_STUB.slug)).rejects.toThrow("Search API error: 500");
   });
 
-  it("returns null data when the slug belongs to something other than a collection", async () => {
+  it("returns null when the slug belongs to something other than a collection", async () => {
     server.use(documentGraphHandler(COLLECTION_STUB.slug, { body: { ...COLLECTION_STUB, type: "principal" } }));
 
-    const result = await getCollectionData(COLLECTION_STUB.slug);
-
-    expect(result.data).toBeNull();
+    expect(await getCollectionData(COLLECTION_STUB.slug)).toBeNull();
   });
 });

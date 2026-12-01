@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TGraphDocument } from "@/api/documentGraph";
 import { EN_DASH } from "@/constants/chars";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
+import { TNestedSearchLabel } from "@/types";
 import { containsStringInReactNode } from "@/utils/test-utils/containsStringInReactNode";
 
 import { getCollectionMetadata } from "./getCollectionMetadata";
@@ -21,6 +21,7 @@ const graphDocument = (overrides: Partial<TGraphDocument>): TGraphDocument => ({
   attributes: null,
   attribution: null,
   labels: [],
+  taxonomy: null,
   events: [],
   parents: null,
   children: null,
@@ -40,30 +41,28 @@ const caseFamily = graphDocument({
 
 describe("getCollectionMetadata", () => {
   it("returns the earliest filing year across families and their documents", () => {
-    expect(getCollectionMetadata(collectionOf([caseFamily]), {})[0]).toEqual({ label: "Filing date", value: 2019 });
+    expect(getCollectionMetadata(collectionOf([caseFamily]))[0]).toEqual({ label: "Filing date", value: 2019 });
   });
 
   it("returns EN_DASH when nothing has a filing date", () => {
-    expect(getCollectionMetadata(collectionOf([graphDocument({})]), {})[0]).toEqual({ label: "Filing date", value: EN_DASH });
+    expect(getCollectionMetadata(collectionOf([graphDocument({})]))[0]).toEqual({ label: "Filing date", value: EN_DASH });
   });
 
   it("returns the first family's status", () => {
-    expect(getCollectionMetadata(collectionOf([caseFamily]), {})[1]).toEqual({ label: "Status", value: "Example status." });
+    expect(getCollectionMetadata(collectionOf([caseFamily]))[1]).toEqual({ label: "Status", value: "Example status." });
   });
 
   it("returns the collection description for 'At issue'", () => {
-    expect(getCollectionMetadata(collectionOf([caseFamily]), {})[2]).toEqual({ label: "At issue", value: "Test Description" });
+    expect(getCollectionMetadata(collectionOf([caseFamily]))[2]).toEqual({ label: "At issue", value: "Test Description" });
   });
 
   it("renders the first family's case categories and principal laws", () => {
-    const legalConcepts: TLegalConcepts = {
-      "family-1": [
-        { id: "case_category::Regulatory", type: "case_category", value: "Regulatory", children: [] },
-        { id: "principal_law::CEQA", type: "principal_law", value: "CEQA", children: [] },
-      ],
-    };
+    const taxonomy: TNestedSearchLabel[] = [
+      { id: "case_category::Regulatory", type: "case_category", value: "Regulatory", children: [] },
+      { id: "principal_law::CEQA", type: "principal_law", value: "CEQA", children: [] },
+    ];
 
-    const result = getCollectionMetadata(collectionOf([caseFamily]), legalConcepts);
+    const result = getCollectionMetadata(collectionOf([{ ...caseFamily, taxonomy }]));
     render(
       <>
         {result[3].value}
@@ -75,7 +74,7 @@ describe("getCollectionMetadata", () => {
   });
 
   it("handles a collection with no families", () => {
-    const result = getCollectionMetadata(collectionOf([]), {});
+    const result = getCollectionMetadata(collectionOf([]));
 
     expect(result.map((item) => containsStringInReactNode(item.value, EN_DASH))).toEqual([true, true, false, true, true]);
   });

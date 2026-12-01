@@ -1,6 +1,6 @@
 import { LucideFileText, LucideSearch } from "lucide-react";
 import Head from "next/head";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { TGraphDocument } from "@/api/documentGraph";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
@@ -22,9 +22,8 @@ import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
 import { useFamilyPageHeaderData } from "@/hooks/useFamilyPageHeaderData";
 import { useText } from "@/hooks/useText";
-import { IFamilyDocumentTopics, TFamilyPageBlock, TPrincipalDrawerTab, TTheme, TFeatures } from "@/types";
+import { TFamilyPageBlock, TPrincipalDrawerTab, TTheme, TFeatures } from "@/types";
 import { getFamilyBlocks } from "@/utils/blocks/getFamilyBlocks";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 import { category, documentTypeLabel, familyMetadata, geographies } from "@/utils/documentGraph";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
 import { getFamilyMetaDescription } from "@/utils/getFamilyMetaDescription";
@@ -33,19 +32,18 @@ import { pluralise } from "@/utils/pluralise";
 import { getPersistedPrincipalDrawerTab, persistPrincipalDrawerTab } from "@/utils/principal/principalTabs";
 import { firstCase } from "@/utils/text/firstCase";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
+import { getFamilyTopics } from "@/utils/topics/getFamilyTopics";
 
 interface IProps {
   canonicalUrl: string;
-  errors: string[];
   family: TGraphDocument;
-  familyTopics: IFamilyDocumentTopics | null;
   features: TFeatures;
-  legalConcepts: TLegalConcepts;
   theme: TTheme;
 }
 
-export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, features, legalConcepts, theme }: IProps) => {
+export const FamilyPage = ({ canonicalUrl, family, features, theme }: IProps) => {
   const collections = family.parents ?? [];
+  const familyTopics = useMemo(() => getFamilyTopics(family), [family]);
   const { themeConfig } = useContext(ThemeContext);
   const [activeTab, setActiveTab] = useState<TPrincipalDrawerTab>("about");
   const [noOfResults, setNumberOfResults] = useState<number>(0);
@@ -70,14 +68,13 @@ export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, feature
   const blocksToRender = getFamilyBlocks(themeConfig.pageBlocks.family, features);
   const blockDefinitions: TBlockDefinitions<TFamilyPageBlock> = {
     collections: {
-      render: () => <CollectionsBlock key="collections" collections={collections} family={family} />,
+      render: () => <CollectionsBlock key="collections" family={family} />,
       sideBarItem: { display: pluralise(collections.length, ["Collection", "Collections"]) },
     },
     debug: {
       render: () => (
         <Section key="debug" block="debug" title="Debug">
           <div className="col-start-1 -col-end-1 flex flex-col gap-2">
-            <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
             <Debug data={family} title="Family" />
             <Debug data={collections} title="Collections" />
           </div>
@@ -92,11 +89,11 @@ export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, feature
     },
     metadata: {
       render: useCallback(() => {
-        const metadata = getFamilyMetadata(family, familyTopics, legalConcepts);
+        const metadata = getFamilyMetadata(family, familyTopics);
         if (metadata.length === 0) return null;
 
         return <MetadataBlock key="metadata" block="metadata" title={`About this ${getCategoryText("familySingular")}`} metadata={metadata} />;
-      }, [family, familyTopics, getCategoryText, legalConcepts]),
+      }, [family, familyTopics, getCategoryText]),
       sideBarItem: { display: "About" },
     },
     note: {
@@ -173,6 +170,7 @@ export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, feature
                     <PassageSearch
                       changeTab={changeTab}
                       documents={family.children ?? []}
+                      taxonomy={family.taxonomy ?? []}
                       principalId={family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
@@ -193,7 +191,7 @@ export const FamilyPage = ({ canonicalUrl, errors, family, familyTopics, feature
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify(getLitigationCaseJSONLD(family, legalConcepts)),
+              __html: JSON.stringify(getLitigationCaseJSONLD(family)),
             }}
           />
         </Head>

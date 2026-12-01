@@ -13,7 +13,6 @@ const meta = {
   },
   argTypes: {
     family: { control: false },
-    collections: { control: false },
   },
   render: ({ ...props }) => (
     <FiveColumns>
@@ -71,21 +70,18 @@ const COLLECTION_ONE_DOCUMENT = {
 
 export const Collection: TStory = {
   args: {
-    family: FAMILY,
-    collections: [COLLECTION_NDCS],
+    family: { ...FAMILY, parents: [COLLECTION_NDCS] },
   },
 };
 
 export const Collections: TStory = {
   args: {
-    family: FAMILY,
-    collections: [COLLECTION_NDCS, COLLECTION_REPORTS],
+    family: { ...FAMILY, parents: [COLLECTION_NDCS, COLLECTION_REPORTS] },
   },
 };
 
 export const CollectionWithOneDocument: TStory = {
   args: {
-    family: FAMILY,
-    collections: [COLLECTION_ONE_DOCUMENT],
+    family: { ...FAMILY, parents: [COLLECTION_ONE_DOCUMENT] },
   },
 };

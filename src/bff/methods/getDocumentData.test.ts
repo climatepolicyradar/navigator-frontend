@@ -9,27 +9,23 @@ import { getDocumentData } from "./getDocumentData";
 const familyDocument = { ...FAMILY_NEW_STUB.children[0], slug: "test-document-slug", parents: [FAMILY_NEW_STUB] };
 
 describe("getDocumentData", () => {
-  it("returns the document and its family on the happy path", async () => {
+  it("returns the document's graph on the happy path", async () => {
     server.use(documentGraphHandler(familyDocument.slug, { body: familyDocument }));
 
     const result = await getDocumentData(familyDocument.slug);
 
-    expect([result.data?.document.id, result.data?.family.id]).toEqual([familyDocument.id, FAMILY_NEW_STUB.id]);
+    expect([result?.id, result?.parents?.[0].id]).toEqual([familyDocument.id, FAMILY_NEW_STUB.id]);
   });
 
-  it("returns null data when the graph fetch fails", async () => {
+  it("throws when the graph fetch fails", async () => {
     server.use(documentGraphHandler(familyDocument.slug, { status: 500 }));
 
-    const result = await getDocumentData(familyDocument.slug);
-
-    expect([result.data, result.errors[0].message]).toEqual([null, "Failed to fetch document data"]);
+    await expect(getDocumentData(familyDocument.slug)).rejects.toThrow("Search API error: 500");
   });
 
-  it("returns null data when the document has no family", async () => {
-    server.use(documentGraphHandler(familyDocument.slug, { body: { ...familyDocument, parents: [] } }));
+  it("returns null when the slug belongs to something other than a document", async () => {
+    server.use(documentGraphHandler(familyDocument.slug, { body: { ...familyDocument, type: "principal" } }));
 
-    const result = await getDocumentData(familyDocument.slug);
-
-    expect(result.data).toBeNull();
+    expect(await getDocumentData(familyDocument.slug)).toBeNull();
   });
 });

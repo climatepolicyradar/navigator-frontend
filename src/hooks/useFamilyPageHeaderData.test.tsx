@@ -21,6 +21,7 @@ const familyWith = (labels: TGraphLabel[]): TGraphDocument => ({
   attributes: null,
   attribution: null,
   labels: [label("category::Litigation", "category", "Litigation"), ...labels],
+  taxonomy: null,
   events: [],
   parents: [],
   children: [],

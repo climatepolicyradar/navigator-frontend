@@ -6,10 +6,10 @@ import { pluralise } from "@/utils/pluralise";
 
 interface IProps {
   family: TGraphDocument;
-  collections: TGraphDocument[];
 }
 
-export const CollectionsBlock = ({ family, collections }: IProps) => {
+export const CollectionsBlock = ({ family }: IProps) => {
+  const collections = family.parents ?? [];
   if (collections.length === 0) return null;
 
   const renderCollection = (collection: TGraphDocument) => {

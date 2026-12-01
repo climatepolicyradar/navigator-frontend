@@ -18,14 +18,14 @@ describe("getFamilyMetadata", () => {
   const authorLabels = [label("author::Timor-Leste", "author", "Timor-Leste"), label("author_type::Party", "author_type", "Party")];
 
   it("returns the same metadata for Global Stocktake as for UN submission", () => {
-    const stocktakeLabels = getFamilyMetadata(buildFamily("Global Stocktake", authorLabels), null, {}).map((item) => item.label);
+    const stocktakeLabels = getFamilyMetadata(buildFamily("Global Stocktake", authorLabels), null).map((item) => item.label);
 
-    expect(stocktakeLabels).toEqual(getFamilyMetadata(buildFamily("UN submission", authorLabels), null, {}).map((item) => item.label));
+    expect(stocktakeLabels).toEqual(getFamilyMetadata(buildFamily("UN submission", authorLabels), null).map((item) => item.label));
     expect(stocktakeLabels).toEqual(["Year", "Geography", "Type", "Author Type", "Author"]);
   });
 
   it("omits rows for Global Stocktake fields that have no data", () => {
-    const labels = getFamilyMetadata(buildFamily("Global Stocktake", []), null, {}).map((item) => item.label);
+    const labels = getFamilyMetadata(buildFamily("Global Stocktake", []), null).map((item) => item.label);
 
     expect(labels).not.toContain("Author");
     expect(labels).not.toContain("Author Type");

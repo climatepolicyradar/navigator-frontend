@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { LucideFileText, LucideExternalLink, LucideSearch } from "lucide-react";
-import { Fragment, ReactNode, useState } from "react";
+import { Fragment, ReactNode, useMemo, useState } from "react";
 
+import { TGraphDocument } from "@/api/documentGraph";
 import { Drawer, DrawerScrollArea } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Tabs } from "@/components/atoms/tabs/Tabs";
@@ -16,13 +17,14 @@ import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearc
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
 import { useText } from "@/hooks/useText";
-import { ISearchDocument, TFamilyPresentationalData, TPrincipalDrawerTab } from "@/types";
+import { ISearchDocument, TPrincipalDrawerTab } from "@/types";
 import { category } from "@/utils/documentGraph";
 import { getFamilyHeader } from "@/utils/family-header/getFamilyHeader";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
 import { firstCase } from "@/utils/text/firstCase";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
+import { getFamilyTopics } from "@/utils/topics/getFamilyTopics";
 
 function linkHref(doc: ISearchDocument): string | undefined {
   if (doc.attributes.deprecated_slug)
@@ -45,16 +47,15 @@ type TDocumentDrawerProps = {
 };
 
 type TDrawerContentProps = {
-  familyData: TFamilyPresentationalData;
+  family: TGraphDocument;
 };
 
-const DrawerContent = ({ familyData }: TDrawerContentProps) => {
-  const { family, familyTopics, legalConcepts } = familyData;
-  const collections = family.parents ?? [];
+const DrawerContent = ({ family }: TDrawerContentProps) => {
+  const familyTopics = useMemo(() => getFamilyTopics(family), [family]);
   const { getCategoryTextLookup } = useText();
   const getCategoryText = getCategoryTextLookup(category(family));
   const pageHeaderMetadata = getFamilyHeader({ family, getCategoryText });
-  const metadata = getFamilyMetadata(family, familyTopics, legalConcepts);
+  const metadata = getFamilyMetadata(family, familyTopics);
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -87,7 +88,7 @@ const DrawerContent = ({ familyData }: TDrawerContentProps) => {
         <TopicsBlock key="topics" family={family} familyTopics={familyTopics} getCategoryText={getCategoryText} />
       )}
       <div className="grid grid-cols-1">
-        <CollectionsBlock key="collections" collections={collections} family={family} />
+        <CollectionsBlock key="collections" family={family} />
       </div>
       <NoteBlock key="note" attribution={family.attribution} />
     </div>
@@ -100,18 +101,18 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
   // The drawer's own search, flattened onto the base params of whatever page a link leads to
   const [principalSearch] = useSearchLevelValues("principal");
 
-  const { data: familyData, isLoading } = useQuery<TFamilyPresentationalData | null>({
+  const { data: family, isLoading } = useQuery<TGraphDocument | null>({
     queryKey: ["family", slug],
     queryFn: () => fetch(`/api/document/${slug}`).then((res) => (res.ok ? res.json() : null)),
     enabled: !!slug,
   });
 
-  const getCategoryText = getCategoryTextLookup(familyData ? category(familyData.family) : undefined);
+  const getCategoryText = getCategoryTextLookup(family ? category(family) : undefined);
 
   const outboundQuery = flattenLevelToBaseQuery(principalSearch);
   // The clicked result names the drawer immediately; a drawer opened from a link waits for the fetch.
-  const titleHref = document ? linkHref(document) : familyData && `/document/${familyData.family.slug}`;
-  const titleContent: ReactNode = document ? <span dangerouslySetInnerHTML={{ __html: document.title }} /> : (familyData?.family.title ?? undefined);
+  const titleHref = document ? linkHref(document) : family && `/document/${family.slug}`;
+  const titleContent: ReactNode = document ? <span dangerouslySetInnerHTML={{ __html: document.title }} /> : (family?.title ?? undefined);
 
   return (
     <Drawer
@@ -149,7 +150,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
           <span className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-200 border-t-inky-blue" />
         </div>
       )}
-      {!isLoading && familyData && (
+      {!isLoading && family && (
         <SearchLevelContext value="principal">
           <Tabs<TPrincipalDrawerTab>
             analytics={{ context: "principal-drawer" }}
@@ -167,7 +168,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 ),
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
-                    <DrawerContent familyData={familyData} />
+                    <DrawerContent family={family} />
                   </DrawerScrollArea>
                 ),
               },
@@ -183,8 +184,9 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
                     <PassageSearch
-                      documents={familyData.family.children ?? []}
-                      principalId={familyData.family.id}
+                      documents={family.children ?? []}
+                      taxonomy={family.taxonomy ?? []}
+                      principalId={family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
                       changeTab={onTabChange}
@@ -204,7 +206,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
           />
         </SearchLevelContext>
       )}
-      {!isLoading && !familyData && <p className="px-4 md:px-8">Sorry, this document has failed to load.</p>}
+      {!isLoading && !family && <p className="px-4 md:px-8">Sorry, this document has failed to load.</p>}
     </Drawer>
   );
 }

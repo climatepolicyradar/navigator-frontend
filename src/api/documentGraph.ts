@@ -4,6 +4,8 @@
  * @see GET /search/documents/{slug}:graph
  */
 
+import { TNestedSearchLabel } from "@/types";
+
 type TDirection = "parents" | "children";
 export type TIncludePath = TDirection | `${TDirection}.${TDirection}`;
 
@@ -47,6 +49,7 @@ export type TGraphDocument = {
   attributes: TGraphAttributes | null;
   attribution: TGraphAttribution | null;
   labels: TGraphLabel[];
+  taxonomy: TNestedSearchLabel[] | null;
   events: TGraphEvent[];
   parents: TGraphDocument[] | null;
   children: TGraphDocument[] | null;
@@ -56,12 +59,14 @@ interface IFetchDocumentGraphParams {
   apiUrl: string;
   slug: string;
   include: TIncludePath[];
+  taxonomy: string[];
 }
 
 /** Fetch a document's graph, or null when no displayable document has that slug. */
-export const fetchDocumentGraph = async ({ apiUrl, slug, include }: IFetchDocumentGraphParams): Promise<TGraphDocument | null> => {
+export const fetchDocumentGraph = async ({ apiUrl, slug, include, taxonomy }: IFetchDocumentGraphParams): Promise<TGraphDocument | null> => {
   const url = new URL(`${apiUrl.replace(/\/$/, "")}/search/documents/${encodeURIComponent(slug)}:graph`);
   include.forEach((path) => url.searchParams.append("include", path));
+  taxonomy.forEach((pattern) => url.searchParams.append("taxonomy", pattern));
 
   const res = await fetch(url);
   if (res.status === 404) return null;

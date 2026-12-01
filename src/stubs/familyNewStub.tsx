@@ -151,6 +151,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
       mention_count: null,
     },
   ],
+  taxonomy: null,
   events: [
     {
       timestamp: "2015-01-01T00:00:00Z",
@@ -179,6 +180,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [],
       parents: null,
       children: [
@@ -333,6 +335,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2015-01-01T00:00:00Z",
@@ -493,6 +496,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2015-01-01T00:00:00Z",
@@ -653,6 +657,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
               mention_count: null,
             },
           ],
+          taxonomy: null,
           events: [
             {
               timestamp: "2015-01-01T00:00:00Z",
@@ -746,6 +751,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2024-04-19T00:00:00Z",
@@ -835,6 +841,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2024-04-19T00:00:00Z",
@@ -923,6 +930,7 @@ export const FAMILY_NEW_STUB: TGraphDocument = {
           mention_count: null,
         },
       ],
+      taxonomy: null,
       events: [
         {
           timestamp: "2024-02-27T00:00:00Z",

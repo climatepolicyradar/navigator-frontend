@@ -10,7 +10,7 @@ import { TOPIC_HIGHLIGHT_COLOURS } from "@/constants/highlights";
 import { EnvConfigContext } from "@/context/EnvConfig";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { envConfig } from "@/mocks/envConfig";
-import { IPassageLabel, ISearchPassage, TNestedSearchLabel, TSearchQueryGroup } from "@/types";
+import { IPassageLabel, ISearchPassage, TSearchQueryGroup } from "@/types";
 import { deflateFilters } from "@/utils/filters/deflate";
 
 import { PassageSearch } from "./PassageSearch";
@@ -30,7 +30,6 @@ vi.mock("posthog-js/react", () => ({ usePostHog: () => ({ capture: mockCapture }
 
 // The label lookup only populates the Topic filter's options, which belong to SearchControls.
 // Stubbed so the suite makes no network calls of its own.
-vi.mock("@/hooks/useTaxonomy", () => ({ useTaxonomy: () => ({ labels: [] as TNestedSearchLabel[], labelNames: {}, loaded: true }) }));
 
 /*
   The URL as the tests drive it. nuqs' own testing adapter backs this: `searchParams` is the
@@ -164,20 +163,26 @@ const renderWith = (ui: React.ReactElement) => {
 // The document page: one document, with the PDF preview alongside the results.
 const renderWithPreview = (initialParams: Record<string, unknown> = {}) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(<PassageSearch documents={[mainDocument]} enablePreview />);
+  return renderWith(<PassageSearch taxonomy={[]} documents={[mainDocument]} enablePreview />);
 };
 
 // The principal page: several documents, full width, no preview.
 const renderPrincipal = (initialParams: Record<string, unknown> = {}, documents = principalDocuments) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(<PassageSearch documents={documents} documentsLabel="Documents in this Law" subject="these documents" />);
+  return renderWith(<PassageSearch taxonomy={[]} documents={documents} documentsLabel="Documents in this Law" subject="these documents" />);
 };
 
 // The principal-scoped panel as it is actually mounted, with the principal id it belongs to.
 const renderWithPrincipalId = (initialParams: Record<string, unknown> = {}, documents = principalDocuments) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
   return renderWith(
-    <PassageSearch documents={documents} principalId="CCLW.family.1.0" documentsLabel="Documents in this Law" subject="these documents" />
+    <PassageSearch
+      taxonomy={[]}
+      documents={documents}
+      principalId="CCLW.family.1.0"
+      documentsLabel="Documents in this Law"
+      subject="these documents"
+    />
   );
 };
 
@@ -465,7 +470,7 @@ describe("PassageSearch", () => {
       Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
       return renderWith(
         <SearchLevelContext value="principal">
-          <PassageSearch documents={principalDocuments} subject="these documents" />
+          <PassageSearch taxonomy={[]} documents={principalDocuments} subject="these documents" />
         </SearchLevelContext>
       );
     };
@@ -664,7 +669,11 @@ describe("PassageSearch", () => {
 
     it("offers no preview when the document is not a PDF", async () => {
       renderWith(
-        <PassageSearch documents={[{ ...mainDocument, source: { type: "external", url: "https://example.org/document.html" } }]} enablePreview />
+        <PassageSearch
+          taxonomy={[]}
+          documents={[{ ...mainDocument, source: { type: "external", url: "https://example.org/document.html" } }]}
+          enablePreview
+        />
       );
 
       await screen.findByText("Search passages");

@@ -5,7 +5,6 @@ import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { ARROW_UP_RIGHT } from "@/constants/chars";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
 import { category } from "@/utils/documentGraph";
 import { getCaseNumbers, getCourts, getEventTableColumns, getEventTableRows, TEventTableColumnId, TEventTableRow } from "@/utils/eventTable";
 import { pluralise } from "@/utils/pluralise";
@@ -14,17 +13,16 @@ const MAX_ENTRIES_SHOWN = 4;
 
 interface IProps {
   family: TGraphDocument;
-  legalConcepts: TLegalConcepts;
 }
 
-export const FamilyBlock = ({ family, legalConcepts }: IProps) => {
+export const FamilyBlock = ({ family }: IProps) => {
   const [showAllEntries, setShowAllEntries] = useState(false);
   const [updatedRowsWithLocalisedDates, setUpdatedRowsWithLocalisedDates] = useState<TEventTableRow[]>(null);
 
   const isLitigation = category(family) === "Litigation";
 
   const tableColumns = useMemo(() => getEventTableColumns({ isLitigation }), [isLitigation]);
-  const tableRows = useMemo(() => getEventTableRows({ families: [family], isLitigation, legalConcepts }), [family, isLitigation, legalConcepts]);
+  const tableRows = useMemo(() => getEventTableRows({ families: [family], isLitigation }), [family, isLitigation]);
   const entriesToHide = tableRows.length > MAX_ENTRIES_SHOWN;
 
   const toggleShowAll = () => {
@@ -32,14 +30,14 @@ export const FamilyBlock = ({ family, legalConcepts }: IProps) => {
   };
 
   const caseNumbers = getCaseNumbers(family);
-  const courts = getCourts(family, legalConcepts);
+  const courts = getCourts(family);
 
   useEffect(() => {
     const language = navigator?.language;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families: [family], language, isLitigation, legalConcepts }));
-  }, [family, isLitigation, legalConcepts]);
+    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families: [family], language, isLitigation }));
+  }, [family, isLitigation]);
 
   return (
     <Section id={`section-${family.slug}`} wide>

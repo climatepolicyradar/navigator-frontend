@@ -6,19 +6,14 @@ import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH, ID_SEPARATOR } from "@/constants/chars";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
 import { IFamilyDocumentTopics, IMetadata } from "@/types";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
-import { eventType, familyMetadata, geographies } from "@/utils/documentGraph";
+import { eventType, familyMetadata, geographies, legalConcepts } from "@/utils/documentGraph";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
-export function getLitigationMetadata(
-  family: TGraphDocument,
-  familyTopics: IFamilyDocumentTopics | null,
-  legalConcepts: TLegalConcepts
-): IMetadata[] {
+export function getLitigationMetadata(family: TGraphDocument, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
   const metadata = [];
 
-  const hierarchy = legalConcepts[family.id] ?? [];
+  const hierarchy = legalConcepts(family);
 
   const isUSA = geographies(family).some((geo) => geo.id.split(ID_SEPARATOR)[1].toLowerCase() === "usa");
 

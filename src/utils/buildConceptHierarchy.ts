@@ -10,5 +10,3 @@ export const buildConceptHierarchy = (nodes: TNestedSearchLabel[]): TNestedSearc
 
 export const flattenConceptHierarchy = (nodes: TNestedSearchLabel[]): TNestedSearchLabel[] =>
   nodes.flatMap((node) => [node, ...flattenConceptHierarchy(node.children)]);
-
-export type TLegalConcepts = Record<string, TNestedSearchLabel[]>;

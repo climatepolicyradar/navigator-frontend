@@ -1,8 +1,8 @@
 import { Legislation, WithContext } from "schema-dts";
 
 import { TGraphDocument } from "@/api/documentGraph";
-import { flattenConceptHierarchy, TLegalConcepts } from "@/utils/buildConceptHierarchy";
-import { familyMetadata, geographies } from "@/utils/documentGraph";
+import { flattenConceptHierarchy } from "@/utils/buildConceptHierarchy";
+import { familyMetadata, geographies, legalConcepts } from "@/utils/documentGraph";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
 
@@ -21,8 +21,8 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationCaseJSONLD = (familyCase: TGraphDocument, legalConcepts: TLegalConcepts) => {
-  const concepts = flattenConceptHierarchy(legalConcepts[familyCase.id] ?? []);
+export const getLitigationCaseJSONLD = (familyCase: TGraphDocument) => {
+  const concepts = flattenConceptHierarchy(legalConcepts(familyCase));
   const appUrl = getAppUrlForJSONLD();
 
   // Default JSON-LD legislation structure

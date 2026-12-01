@@ -15,7 +15,7 @@ import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import themeConfig from "@/themes/config";
 import { TTheme } from "@/types";
-import { category, geographies } from "@/utils/documentGraph";
+import { category, geographies, parentFamily, themeCriteria } from "@/utils/documentGraph";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
@@ -29,7 +29,7 @@ import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocume
   - If the document is an HTML, the passages will be displayed in a list on the left side of the page but the document will not be displayed.
 */
 
-const DocumentPage = ({ canonicalUrl, document, errors, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+const DocumentPage = ({ canonicalUrl, document, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
 
   const handleViewSourceClick = (e: React.FormEvent<HTMLButtonElement>) => {
@@ -61,7 +61,7 @@ const DocumentPage = ({ canonicalUrl, document, errors, family, features, theme 
             handleViewOtherDocsClick={handleViewOtherDocsClick}
             handleViewSourceClick={handleViewSourceClick}
           />
-          <PassageSearch documents={[document]} enablePreview />
+          <PassageSearch documents={[document]} taxonomy={document.taxonomy ?? []} enablePreview />
         </section>
         {category(family) === "Litigation" && (
           <Head>
@@ -71,7 +71,6 @@ const DocumentPage = ({ canonicalUrl, document, errors, family, features, theme 
         {features.debug && (
           <FiveColumns>
             <Section key="debug" block="debug" title="Debug">
-              <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
               <Debug data={document} title="Document" />
             </Section>
           </FiveColumns>
@@ -95,14 +94,11 @@ export const getServerSideProps = (async (context) => {
   const featureFlags = getFeatureFlags(context.req.cookies);
   const features = getFeatures(themeConfig, featureFlags);
 
-  const { data: documentData, errors } = await getDocumentData(slug);
-  errors.forEach((err) => {
-    console.error(`[documents.getServerSideProps]: url: ${context.req.url}, params: ${context.params}`);
-    console.error(err);
-  });
-  if (documentData === null) return { notFound: true };
+  const document = await getDocumentData(slug);
+  const family = document && parentFamily(document);
+  if (!document || !family) return { notFound: true };
 
-  const siteDecision = getSiteDecision(documentData.themeCriteria, theme, `/documents/${slug}`);
+  const siteDecision = getSiteDecision(themeCriteria(family), theme, `/documents/${slug}`);
 
   if (siteDecision.action === "not_found") {
     return { notFound: true };
@@ -113,9 +109,9 @@ export const getServerSideProps = (async (context) => {
 
   return {
     props: withEnvConfig({
-      ...documentData,
+      document: { ...document, parents: null },
+      family,
       canonicalUrl: siteDecision.canonicalUrl,
-      errors: errors.map((error) => JSON.stringify(error, Object.getOwnPropertyNames(error))),
       features,
       theme,
     }),

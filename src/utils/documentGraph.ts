@@ -1,7 +1,16 @@
 import { TGraphDocument, TGraphEvent, TGraphLabel } from "@/api/documentGraph";
 import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { ID_SEPARATOR } from "@/constants/chars";
-import { API_FAMILY_METADATA_KEY, TApiFamilyMetadata, TApiFamilyMetadataKey, TAttributionCategory, TLabel, TThemeCriteria } from "@/types";
+import {
+  API_FAMILY_METADATA_KEY,
+  TApiFamilyMetadata,
+  TApiFamilyMetadataKey,
+  TAttributionCategory,
+  TLabel,
+  TNestedSearchLabel,
+  TThemeCriteria,
+} from "@/types";
+import { buildConceptHierarchy } from "@/utils/buildConceptHierarchy";
 
 export const labelType = (label: TGraphLabel): string => label.id.split(ID_SEPARATOR)[0];
 
@@ -82,3 +91,18 @@ export const familyMetadata = (doc: TGraphDocument): TApiFamilyMetadata => {
 export const eventType = (doc: TGraphDocument, event: TGraphEvent): string => documentType(doc) ?? event.value;
 
 export const isPdf = (doc: TGraphDocument): boolean => doc.source?.type === "cdn";
+
+export const legalConcepts = (doc: TGraphDocument): TNestedSearchLabel[] => buildConceptHierarchy(doc.taxonomy ?? []);
+
+export const parentFamily = (doc: TGraphDocument): TGraphDocument | undefined => doc.parents?.find((parent) => parent.type === "principal");
+
+const withoutTaxonomy = (doc: TGraphDocument): TGraphDocument => ({
+  ...doc,
+  taxonomy: null,
+  children: doc.children?.map(withoutTaxonomy) ?? null,
+});
+
+export const withoutParentTaxonomies = (doc: TGraphDocument): TGraphDocument => ({
+  ...doc,
+  parents: doc.parents?.map(withoutTaxonomy) ?? null,
+});

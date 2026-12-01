@@ -22,10 +22,10 @@ import { PASSAGE_SORT_OPTIONS, PASSAGE_SORT_VALUES } from "@/constants/sort";
 import { useEnvConfig } from "@/context/EnvConfig";
 import { posthogEventName } from "@/context/PostHogProvider";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
-import { useTaxonomy } from "@/hooks/useTaxonomy";
-import { ISearchPassage, TPassagesScope, TPrincipalDrawerTab, TSearchQueryGroup, TSortValue } from "@/types";
+import { ISearchPassage, TNestedSearchLabel, TPassagesScope, TPrincipalDrawerTab, TSortValue } from "@/types";
 import { isPdf } from "@/utils/documentGraph";
 import { parseAsDeflatedFilters } from "@/utils/filters/deflate";
+import { getSearchLabelValues } from "@/utils/filters/getSearchLabelValues";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { queryGroupToFilterPaths } from "@/utils/search/queryGroupToFilterPaths";
 import { conceptFiltersOnly, flattenLevelToBaseQuery, levelParamKeys } from "@/utils/search/searchLevels";
@@ -40,6 +40,7 @@ type TProps = {
   enablePreview?: boolean;
   onSearch?: (numberOfResults: number) => void;
   subject?: string;
+  taxonomy: TNestedSearchLabel[];
 };
 
 // The passages endpoint and the PassageBlock molecule name their fields differently. The
@@ -121,22 +122,7 @@ const DocumentPreview = memo(({ document, pageNumber, passages }: TDocumentPrevi
 ));
 DocumentPreview.displayName = "DocumentPreview";
 
-const DOCUMENT_IDS_SEPARATOR = "|";
-
-const documentIdsFilter = (documentIdsKey: string): TSearchQueryGroup => ({
-  op: "and",
-  filters: [
-    {
-      op: "or",
-      filters: documentIdsKey
-        .split(DOCUMENT_IDS_SEPARATOR)
-        .filter(Boolean)
-        .map((id) => ({ field: "id", op: "contains" as const, value: id })),
-    },
-  ],
-});
-
-export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePreview = false, onSearch, principalId, subject }: TProps) => {
+export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePreview = false, onSearch, principalId, subject, taxonomy }: TProps) => {
   const router = useRouter();
   const posthog = usePostHog();
   const { API_URL } = useEnvConfig();
@@ -151,7 +137,6 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   );
   const [documentsParam, setDocumentsParam] = useQueryState(paramKeys.documents, parseAsArrayOf(parseAsString).withDefault([]));
   const [pageNumber, setPageNumber] = useState<number | null>(null);
-  const documentIdsKey = documents.map((document) => document.id).join(DOCUMENT_IDS_SEPARATOR);
 
   // Only concept filters are offered here, and a level is seeded with only those, so anything else
   // in the parameter came from a hand-edited or shared URL and is not this search's to apply.
@@ -175,11 +160,8 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
     setHasNavigatedForSearch(false);
   }
 
-  const {
-    labels: conceptLabels,
-    labelNames: conceptNames,
-    loaded: conceptsFetched,
-  } = useTaxonomy({ patterns: ["**/concept::*"], filters: documentIdsFilter(documentIdsKey) }, { enabled: documentIdsKey.length > 0 });
+  const conceptLabels = useMemo(() => taxonomy.filter((label) => label.type === "concept"), [taxonomy]);
+  const conceptNames = useMemo(() => getSearchLabelValues(conceptLabels), [conceptLabels]);
 
   const documentsById = useMemo(() => new Map(documents.map((document) => [document.id, document])), [documents]);
   const allDocumentIds = useMemo(() => documents.map((document) => document.id), [documents]);
@@ -293,7 +275,6 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   );
 
   // Only offer concept filters the scope actually has passages for
-  const conceptsLoaded = !documentIdsKey || conceptsFetched;
   const conceptFilters = useMemo(() => flattenCountedLabels(conceptLabels), [conceptLabels]);
 
   const handleClear = () => {
@@ -364,7 +345,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
         )
       }
       labels={conceptFilters}
-      labelsLoaded={conceptsLoaded}
+      labelsLoaded
       labelNames={conceptNames}
       pageParamKey={paramKeys.pageToken}
       queryParamKey={paramKeys.query}

@@ -10,8 +10,7 @@ import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
 import { getLanguage } from "@/helpers/getLanguage";
 import { getMainDocuments } from "@/helpers/getMainDocuments";
 import { IFamilyDocumentTopics, TTableColumn, TTableRow } from "@/types";
-import { TLegalConcepts } from "@/utils/buildConceptHierarchy";
-import { documentType, eventType, familyMetadata, isPdf, languages, role } from "@/utils/documentGraph";
+import { documentType, eventType, familyMetadata, isPdf, languages, legalConcepts, role } from "@/utils/documentGraph";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 
 import { getMostSpecificCourts } from "./getMostSpecificCourts";
@@ -78,8 +77,8 @@ const isFilingEvent = ({ event, owner }: TOwnedEvent): boolean => FILING_DATE_EV
 
 export const getCaseNumbers = (family: TGraphDocument): string | null => familyMetadata(family).case_number?.join(", ") || null;
 
-export const getCourts = (family: TGraphDocument, legalConcepts: TLegalConcepts): string | null =>
-  getMostSpecificCourts(legalConcepts[family.id] ?? [])
+export const getCourts = (family: TGraphDocument): string | null =>
+  getMostSpecificCourts(legalConcepts(family))
     .map((concept) => concept.value)
     .join(", ") || null;
 
@@ -194,7 +193,6 @@ const getDocumentCell = (
 export const getEventTableRows = ({
   families,
   familyTopics,
-  legalConcepts = {},
   documentEventsOnly = false,
   documentRowClick,
   language,
@@ -203,7 +201,6 @@ export const getEventTableRows = ({
 }: {
   families: TGraphDocument[];
   familyTopics?: IFamilyDocumentTopics | null;
-  legalConcepts?: TLegalConcepts;
   documentEventsOnly?: boolean;
   documentRowClick?: (rowId: string) => void;
   language?: string;
@@ -260,7 +257,7 @@ export const getEventTableRows = ({
       cells: {
         caseNumber: getCaseNumbers(family),
         caseTitle: family.title,
-        court: getCourts(family, legalConcepts),
+        court: getCourts(family),
         date: date
           ? {
               label: formatDateShort(date, language),

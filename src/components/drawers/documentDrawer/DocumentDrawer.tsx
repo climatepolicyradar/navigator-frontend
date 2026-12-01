@@ -115,7 +115,7 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
       wide
     >
       <SearchLevelContext value="document">
-        <PassageSearch documents={[document]} subject="this document" />
+        <PassageSearch documents={[document]} taxonomy={document.taxonomy ?? []} subject="this document" />
       </SearchLevelContext>
     </Drawer>
   );

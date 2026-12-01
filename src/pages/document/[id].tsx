@@ -6,6 +6,7 @@ import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/ro
 import { withEnvConfig } from "@/context/EnvConfig";
 import themeConfig from "@/themes/config";
 import { TTheme } from "@/types";
+import { themeCriteria } from "@/utils/documentGraph";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
@@ -35,14 +36,10 @@ export const getServerSideProps = (async (context) => {
   const featureFlags = getFeatureFlags(context.req.cookies);
   const features = getFeatures(themeConfig, featureFlags);
 
-  const { data: familyData, errors } = await getFamilyData(slug);
-  errors.forEach((err) => {
-    console.error(`[document.getServerSideProps]: url: ${context.req.url}, params: ${context.params}`);
-    console.error(err);
-  });
-  if (familyData === null) return { notFound: true };
+  const family = await getFamilyData(slug);
+  if (family === null) return { notFound: true };
 
-  const siteDecision = getSiteDecision(familyData.themeCriteria, theme, `/document/${slug}`);
+  const siteDecision = getSiteDecision(themeCriteria(family), theme, `/document/${slug}`);
 
   if (siteDecision.action === "not_found") {
     return { notFound: true };
@@ -53,9 +50,8 @@ export const getServerSideProps = (async (context) => {
 
   return {
     props: withEnvConfig({
-      ...familyData,
+      family,
       canonicalUrl: siteDecision.canonicalUrl,
-      errors: errors.map((error) => JSON.stringify(error, Object.getOwnPropertyNames(error))),
       features,
       theme,
     }),

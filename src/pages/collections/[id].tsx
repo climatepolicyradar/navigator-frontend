@@ -29,7 +29,7 @@ import { getLitigationCollectionJSONLD } from "@/utils/json-ld/getLitigationColl
 type TCollectionTabId = "about" | "cases" | "procedural history"; // Don't rename, add a label instead (else analytics break)
 const COLLECTION_TABS: TToggleGroupToggle<TCollectionTabId>[] = [{ id: "cases" }, { id: "procedural history" }, { id: "about" }];
 
-const CollectionPage = ({ collection, errors, legalConcepts, theme, features }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+const CollectionPage = ({ collection, theme, features }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const [currentTab, setCurrentTab] = useState<TCollectionTabId>("cases");
   const onTabChange = (tab: TCollectionTabId) => setCurrentTab(tab);
 
@@ -38,7 +38,7 @@ const CollectionPage = ({ collection, errors, legalConcepts, theme, features }: 
   const sideBarItems: ISideBarItem<string>[] = sortedFamilies.map((family) => ({
     id: family.slug,
     display: family.title,
-    context: [getCaseNumbers(family), getCourts(family, legalConcepts)].filter((part) => part),
+    context: [getCaseNumbers(family), getCourts(family)].filter((part) => part),
   }));
 
   return (
@@ -52,13 +52,13 @@ const CollectionPage = ({ collection, errors, legalConcepts, theme, features }: 
               <ContentsSideBar items={sideBarItems} stickyClasses="cols-3:!top-26 cols-3:max-h-[calc(100vh-72px)]" />
               <main className="pb-8 grid grid-cols-subgrid gap-y-8 col-start-1 -col-end-1 cols-4:col-start-3">
                 {sortedFamilies.map((family) => (
-                  <FamilyBlock key={family.slug} family={family} legalConcepts={legalConcepts} />
+                  <FamilyBlock key={family.slug} family={family} />
                 ))}
               </main>
             </>
           )}
 
-          {currentTab === "procedural history" && <EventsBlock families={sortedFamilies} legalConcepts={legalConcepts} />}
+          {currentTab === "procedural history" && <EventsBlock families={sortedFamilies} />}
 
           {currentTab === "about" && (
             <>
@@ -67,10 +67,9 @@ const CollectionPage = ({ collection, errors, legalConcepts, theme, features }: 
                 <TextBlock context="summary-block" block="summary" title="Summary">
                   <div className="text-content" dangerouslySetInnerHTML={{ __html: collection.description }} />
                 </TextBlock>
-                <MetadataBlock block="metadata" metadata={getCollectionMetadata(collection, legalConcepts)} />
+                <MetadataBlock block="metadata" metadata={getCollectionMetadata(collection)} />
                 {features.debug && (
                   <Section block="debug" title="Debug">
-                    <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
                     <Debug data={collection} title="Collection" />
                   </Section>
                 )}
@@ -107,17 +106,12 @@ export const getServerSideProps = (async (context) => {
     return { notFound: true };
   }
 
-  const { data: collectionData, errors } = await getCollectionData(slug);
-  errors.forEach((err) => {
-    console.error(`[collections.getServerSideProps]: url: ${context.req.url}, params: ${context.params}`);
-    console.error(err);
-  });
-  if (collectionData === null) return { notFound: true };
+  const collection = await getCollectionData(slug);
+  if (collection === null) return { notFound: true };
 
   return {
     props: withEnvConfig({
-      ...collectionData,
-      errors: errors.map((error) => JSON.stringify(error, Object.getOwnPropertyNames(error))),
+      collection,
       theme,
       features,
     }),
