@@ -32,12 +32,12 @@ export const WorldMap = ({ className }: IProps) => {
 
   const mapRef = useRef(null);
   const [geoPopover, setGeoPopover] = useState<TMapPopover | null>(null);
-  const [activeGeography, setActiveGeography] = useState<string | null>(null);
   const [mapCenter, setMapCenter] = useState<TMapPoint>([0, 0]);
   const [mapZoom, setMapZoom] = useState(1);
 
   const hasSingleCategory = themeConfig.searchCategories.length === 1;
   const [selectedCategory, setSelectedCategory] = useState<TLabelCategoryValue | null>(hasSingleCategory ? themeConfig.searchCategories[0] : null);
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   const maxCount = useMemo(
     () =>
@@ -52,9 +52,9 @@ export const WorldMap = ({ className }: IProps) => {
   if (!loaded) return <p>Loading data for the map...</p>;
   if (error) return <p>There was an error loading the data for the map.</p>;
 
-  const handleGeoClick = (e: React.MouseEvent<SVGPathElement>, countryId: string) => {
-    setActiveGeography(countryId);
-    openToolTip([e.clientX, e.clientY], countryId);
+  const handleGeoClick = (e: React.MouseEvent<SVGPathElement>, countryId: string, countryName?: string) => {
+    setSelectedCountry(countryId);
+    openToolTip([e.clientX, e.clientY], countryId, countryName);
   };
 
   const handleMarkerClick = (event: React.MouseEvent<SVGGElement>, countryId: string) => {
@@ -63,21 +63,21 @@ export const WorldMap = ({ className }: IProps) => {
     openToolTip([event.clientX, event.clientY], countryId);
   };
 
-  const handleGeoHover = (e: React.MouseEvent<SVGGElement>, countryId: string) => {
-    setActiveGeography(null);
-    openToolTip([e.clientX, e.clientY], countryId);
+  const handleGeoHover = (e: React.MouseEvent<SVGGElement>, countryId: string, countryName?: string) => {
+    setSelectedCountry(null);
+    openToolTip([e.clientX, e.clientY], countryId, countryName);
   };
 
   const handleResetMapClick = () => {
     setMapCenter([0, 0]);
     setMapZoom(1);
-    setActiveGeography("");
+    setSelectedCountry(null);
     setGeoPopover(null);
   };
 
-  const openToolTip = (coords: [number, number], countryId: string) => {
-    setActiveGeography(countryId);
-    setGeoPopover({ coords, countryId });
+  const openToolTip = (coords: [number, number], countryId: string, countryName?: string) => {
+    setSelectedCountry(countryId);
+    setGeoPopover({ coords, countryId, countryName });
   };
 
   return (
@@ -137,7 +137,7 @@ export const WorldMap = ({ className }: IProps) => {
                 ]}
                 onMoveStart={() => {
                   setGeoPopover(null);
-                  setActiveGeography("");
+                  setSelectedCountry(null);
                 }}
                 onMoveEnd={(e) => {
                   setMapZoom(e.zoom);
@@ -161,11 +161,11 @@ export const WorldMap = ({ className }: IProps) => {
                           className="fill-(--fill) stroke-white stroke-[0.25] outline-none cursor-pointer hover:fill-bg-brand"
                           style={
                             {
-                              "--fill": getMapGeoFill(country ? getCountryCount(country, selectedCategory) : 0, maxCount, activeGeography === geoId),
+                              "--fill": getMapGeoFill(country ? getCountryCount(country, selectedCategory) : 0, maxCount, selectedCountry === geoId),
                             } as React.CSSProperties
                           }
-                          onClick={(event) => handleGeoClick(event, geoId)}
-                          onMouseOver={(event) => handleGeoHover(event, geoId)}
+                          onClick={(event) => handleGeoClick(event, geoId, geo.properties.name)}
+                          onMouseOver={(event) => handleGeoHover(event, geoId, geo.properties.name)}
                         />
                       );
                     })
@@ -176,7 +176,7 @@ export const WorldMap = ({ className }: IProps) => {
                 {Object.values(countries).map((country) => {
                   if (!country.coords) return null;
                   if (MAP_EXCLUDE_COUNTRIES.includes(country.label.id)) return null;
-                  const isActive = activeGeography === country.label.id;
+                  const isActive = selectedCountry === country.label.id;
 
                   return (
                     <Marker
@@ -205,7 +205,7 @@ export const WorldMap = ({ className }: IProps) => {
               onOpenChange={(open) => {
                 if (!open) {
                   setGeoPopover(null);
-                  setActiveGeography(null);
+                  setSelectedCountry(null);
                 }
               }}
             >
@@ -221,7 +221,7 @@ export const WorldMap = ({ className }: IProps) => {
                     initialFocus={false}
                     className={joinTailwindClasses(getCardClasses({ color: "mono", variant: "outlined" }), "drop-shadow")}
                   >
-                    {geoPopover && <GeographyCard countryData={countries[geoPopover.countryId]} />}
+                    {geoPopover && <GeographyCard countryData={countries[geoPopover.countryId]} fallbackName={geoPopover.countryName} />}
                   </Popover.Popup>
                 </Popover.Positioner>
               </Popover.Portal>

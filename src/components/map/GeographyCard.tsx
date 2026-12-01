@@ -8,9 +8,10 @@ import { getGeographySlug } from "@/utils/geography";
 
 interface IProps {
   countryData: TWorldMapCountryData;
+  fallbackName?: string;
 }
 
-export const GeographyCard = ({ countryData }: IProps) => {
+export const GeographyCard = ({ countryData, fallbackName }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
 
   let cardContent: ReactNode = <p>No litigation data available</p>;
@@ -51,7 +52,7 @@ export const GeographyCard = ({ countryData }: IProps) => {
 
   return (
     <div className="text-sm text-text-secondary leading-5">
-      {countryData && <p className="text-text-primary font-medium">{countryData.label.value}</p>}
+      {(countryData || fallbackName) && <p className="text-text-primary font-medium">{countryData?.label.value ?? fallbackName}</p>}
       {cardContent}
     </div>
   );

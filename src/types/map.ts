@@ -3,7 +3,11 @@ import { TLabelCategoryValue } from "./themeConfig";
 
 export type TMapPoint = [number, number];
 
-export type TMapPopover = { coords: TMapPoint; countryId: string };
+export type TMapPopover = {
+  coords: TMapPoint;
+  countryId: string;
+  countryName?: string;
+};
 
 export type TWorldMapCountryData = {
   label: TNestedSearchLabel;
