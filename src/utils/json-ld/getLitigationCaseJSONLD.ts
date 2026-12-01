@@ -1,8 +1,10 @@
 import { Legislation, WithContext } from "schema-dts";
 
-import { TFamilyPublic } from "@/types";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
+import { isLitigationCase, TPrincipal } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
+import { geographies, labels } from "@/utils/labels";
 
 /**
  * Generates JSON-LD structured data for a litigation case.
@@ -19,8 +21,9 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationCaseJSONLD = (familyCase: TFamilyPublic) => {
+export const getLitigationCaseJSONLD = (familyCase: TPrincipal) => {
   const appUrl = getAppUrlForJSONLD();
+  const concepts = labels(familyCase, "legal_concept");
 
   // Default JSON-LD legislation structure
   const jsonLd: WithContext<Legislation> = {
@@ -30,12 +33,12 @@ export const getLitigationCaseJSONLD = (familyCase: TFamilyPublic) => {
     url: `${appUrl}/document/${familyCase.slug}`,
     isAccessibleForFree: true,
     name: `${familyCase.title}`,
-    description: `${familyCase.summary}`,
+    description: `${familyCase.description}`,
     dateCreated: `${familyCase.published_date}`,
     dateModified: `${familyCase.last_updated_date}`,
   };
 
-  if (familyCase.attribution.provider && familyCase.attribution.url) {
+  if (familyCase.attribution?.provider && familyCase.attribution.url) {
     jsonLd.publisher = {
       "@type": "Organization",
       name: `${familyCase.attribution.provider}`,
@@ -44,14 +47,14 @@ export const getLitigationCaseJSONLD = (familyCase: TFamilyPublic) => {
   }
 
   // Case metadata for JSON-LD
-  if (familyCase.metadata?.case_number?.length) {
-    jsonLd.legislationIdentifier = familyCase.metadata.case_number;
+  if (isLitigationCase(familyCase) && familyCase.attributes.case_number) {
+    jsonLd.legislationIdentifier = [familyCase.attributes.case_number];
   }
 
   // Geography related JSON-LD
-  if (familyCase.geographies.length > 0) {
+  if (geographies(familyCase).length > 0) {
     const spatialCoverage: any[] = []; // TODO: improve typing using schema-dts
-    familyCase.geographies.forEach((geo) => {
+    geographies(familyCase).forEach((geo) => {
       const slug = getGeographySlug(geo);
       if (!slug) return;
 
@@ -67,40 +70,40 @@ export const getLitigationCaseJSONLD = (familyCase: TFamilyPublic) => {
   }
 
   // Translating concepts into JSON-LD attributes
-  if (familyCase.concepts.length > 0) {
+  if (concepts.length > 0) {
     // Add any concepts of principal laws as keywords
-    const keywords = familyCase.concepts.filter((concept) => concept.type === "law");
-    jsonLd.keywords = keywords.map((keyword) => keyword.preferred_label);
+    const keywords = concepts.filter((concept) => concept.type === "principal_law");
+    jsonLd.keywords = keywords.map((keyword) => keyword.value);
 
     // Add legal entities as jurisdictions
-    const jurisdictions = familyCase.concepts.filter((concept) => concept.type === "legal_entity");
+    const jurisdictions = concepts.filter((concept) => concept.type === "jurisdiction");
     if (jurisdictions.length > 0) {
       jsonLd.jurisdiction = jurisdictions.map((jurisdiction) => ({
         "@type": "AdministrativeArea",
-        name: jurisdiction.preferred_label,
+        name: jurisdiction.value,
       }));
     }
 
     // Add legal categories as about
-    const legalCategories = familyCase.concepts.filter((concept) => concept.type === "legal_category");
+    const legalCategories = concepts.filter((concept) => concept.type === "case_category");
     if (legalCategories.length > 0) {
       jsonLd.about = legalCategories.map((category) => ({
         "@type": "Thing",
-        name: category.preferred_label,
+        name: category.value,
       }));
     }
   }
 
   // Documents as work examples
-  if (familyCase.documents && familyCase.documents.length > 0) {
-    jsonLd.workExample = familyCase.documents.map((doc) => ({
+  if (familyCase.children.length > 0) {
+    jsonLd.workExample = familyCase.children.map((doc) => ({
       "@type": "Legislation",
       "@id": `${appUrl}/documents/${doc.slug}`,
       url: `${appUrl}/documents/${doc.slug}`,
       isAccessibleForFree: true,
-      name: doc.title,
-      description: doc.events[0]?.metadata?.description || "",
-      legislationDate: doc.events[0]?.date,
+      name: doc.title || DEFAULT_DOCUMENT_TITLE,
+      description: doc.description || "",
+      legislationDate: doc.events[0]?.timestamp,
     }));
   }
 

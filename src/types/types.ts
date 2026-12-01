@@ -1,5 +1,4 @@
 import { TSingularAndPlural } from "./display";
-import { TLabel } from "./label";
 
 export const THEMES = ["cpr", "cclw", "mcf", "ccc"] as const;
 
@@ -48,61 +47,6 @@ export type TAttributionCategory =
   | "Report"
   | "UN submission";
 
-type TEvent = {
-  title: string;
-  date: string;
-  event_type: string;
-  status: string;
-};
-
-export type TDocumentContentType = "application/pdf" | "text/html" | "application/octet-stream";
-
-type TMetadata<Key extends string> = {
-  [K in Key]?: string[];
-};
-
-export type TFamilyMetadata = TMetadata<
-  | "author_type"
-  | "author"
-  | "document_type"
-  | "framework"
-  | "hazard"
-  | "id"
-  | "instrument"
-  | "keyword"
-  | "sector"
-  | "topic"
-  // Litigation specific
-  | "case_number"
-  | "concept_preferred_label"
-  | "core_object"
-  | "original_case_name"
-  | "status"
-  // MCF specific
-  | "focal_area"
-  | "implementing_agency"
-  | "project_value_fund_spend"
-  | "project_value_co_financing"
-  | "project_url"
-  | "theme"
-  | "result_area"
->;
-
-export type TMCFFamilyMetadata = {
-  approval_date?: string;
-  category?: TAttributionCategory;
-  fund?: string;
-  theme?: string[];
-  geographies?: string[];
-  sector?: string[];
-  implementing_agency?: string[];
-  project_value_fund_spend?: string[];
-  project_value_co_financing?: string[];
-  result_area?: string[];
-  status?: string[];
-  project_url?: string[];
-};
-
 export type TLatestItem = {
   title: string;
   date: string;
@@ -144,102 +88,6 @@ interface IDictionary<T> {
 }
 
 export type TCorpusTypeDictionary = IDictionary<TCorpusType>;
-
-export type TFamilyConcept = {
-  id: string;
-  ids: string[];
-  type: string;
-  relation: string;
-  preferred_label: string;
-  subconcept_of_labels: string[];
-};
-
-/* /families API response types */
-
-export type TCollectionPublic = {
-  description: string;
-  import_id: string;
-  metadata: TMetadata<"event_type" | "description" | "datetime_event_name" | "id">;
-  slug: string;
-  title: string;
-};
-
-export type TCollectionPublicWithFamilies = TCollectionPublic & {
-  families: TFamilyPublic[];
-};
-
-type TCorpusPublic = {
-  corpus_type_name: string;
-  import_id: string;
-  organisation: {
-    id: number;
-    name: string;
-  };
-  title: string;
-  attribution_url: string | null;
-};
-
-export type TFamilyEventPublic = TEvent & {
-  import_id: string;
-  metadata: TMetadata<
-    | "action_taken"
-    | "case_number"
-    | "concept_preferred_label"
-    | "core_object"
-    | "datetime_event_name"
-    | "description"
-    | "event_type"
-    | "id"
-    | "original_case_name"
-    | "status"
-  >;
-};
-
-export type TFamilyDocumentPublic = {
-  cdn_object: string;
-  content_type: TDocumentContentType | null;
-  document_role: string | null;
-  document_type: string | null;
-  events: TFamilyEventPublic[];
-  import_id: string;
-  language: string | null;
-  languages: string[];
-  md5_sum: string | null;
-  slug: string | null;
-  source_url: string | null;
-  title: string;
-  valid_metadata: TMetadata<"id">;
-  variant_name: string | null;
-  variant: string | null;
-  document_status: string | null;
-};
-
-export type TFamilyAttribution = {
-  category: TAttributionCategory;
-  corpusImage?: string;
-  corpusImageAlt: string;
-  corpusNote: string;
-  provider: string;
-  taxonomy: string;
-  url?: string;
-};
-
-export type TFamilyPublic = {
-  attribution: TFamilyAttribution;
-  collections: TCollectionPublic[];
-  concepts: TFamilyConcept[];
-  corpus?: TCorpusPublic;
-  documents: TFamilyDocumentPublic[];
-  events: TFamilyEventPublic[];
-  geographies: TLabel[];
-  import_id: string;
-  last_updated_date: string | null;
-  metadata: TFamilyMetadata;
-  published_date: string | null;
-  slug: string;
-  summary: string;
-  title: string;
-};
 
 export type TCategorySummary = {
   id: string;

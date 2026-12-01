@@ -3,7 +3,8 @@ import orderBy from "lodash/orderBy";
 import { LabelButton } from "@/components/atoms/labelButton/LabelButton";
 import { ID_SEPARATOR } from "@/constants/chars";
 import { ORDERED_ROOT_TOPIC_IDS } from "@/constants/topics";
-import { IFamilyDocumentTopics, TNestedSearchLabel, TTableColumn, TTableRow } from "@/types";
+import { TNestedSearchLabel, TPrincipal, TTableColumn, TTableRow } from "@/types";
+import { childMentions } from "@/utils/labels";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { firstCase } from "@/utils/text/firstCase";
 
@@ -24,19 +25,19 @@ const findLabel = (labels: TNestedSearchLabel[], id: string): TNestedSearchLabel
   }
 };
 
-export const getTopicTableRows = (familyTopics: IFamilyDocumentTopics, onClickTopic: (wikibaseId: string) => void): TTopicTableRow[] => {
+export const getTopicTableRows = (family: TPrincipal, onClickTopic: (wikibaseId: string) => void): TTopicTableRow[] => {
   const rows: TTopicTableRow[] = [];
   const shownTopicIds = new Set<string>();
 
   ORDERED_ROOT_TOPIC_IDS.forEach((rootTopicId) => {
-    const rootTopic = findLabel(familyTopics.topics, `concept${ID_SEPARATOR}${rootTopicId}`);
+    const rootTopic = findLabel(family.taxonomy ?? [], `concept${ID_SEPARATOR}${rootTopicId}`);
     if (!rootTopic) return;
 
     const groupTopics = flattenCountedLabels([rootTopic]).filter((topic) => !shownTopicIds.has(topic.id));
     if (groupTopics.length === 0) return;
     groupTopics.forEach((topic) => shownTopicIds.add(topic.id));
 
-    const sortedTopics = orderBy(groupTopics, [(topic) => familyTopics.conceptCounts[topic.id.split(ID_SEPARATOR)[1]] || 0], ["desc"]);
+    const sortedTopics = orderBy(groupTopics, [(topic) => childMentions(family, topic.id)], ["desc"]);
 
     rows.push({
       id: rootTopic.id,

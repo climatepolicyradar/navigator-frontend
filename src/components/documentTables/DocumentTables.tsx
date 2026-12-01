@@ -8,7 +8,7 @@ import { ARROW_UP_RIGHT } from "@/constants/chars";
 import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { getLanguage } from "@/helpers/getLanguage";
 import { TGraphDocument, TLitigationCase, TLitigationCollection, TTableColumn, TTableRow } from "@/types";
-import { languageIsoCodes } from "@/utils/labels";
+import { documentType, languageIsoCodes } from "@/utils/labels";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { getCourts } from "@/utils/litigationCase";
 import { firstCase } from "@/utils/text/firstCase";
@@ -136,18 +136,19 @@ const CASE_EVENTS_COLUMNS: TTableColumn<TCaseEventsColumnId>[] = [
 
 type TCaseEventsTableProps = {
   caseDocument: TLitigationCase;
+  includeCaseEvents?: boolean;
   maxRows?: number;
   onDocumentClick?: (document: TGraphDocument) => void;
   search?: TQueryOverrides;
 };
 
-export const CaseEventsTable = ({ caseDocument, maxRows, onDocumentClick, search }: TCaseEventsTableProps) => {
+export const CaseEventsTable = ({ caseDocument, includeCaseEvents = true, maxRows, onDocumentClick, search }: TCaseEventsTableProps) => {
   const documents = caseDocument.children ?? [];
   const columns = documents.every((document) => topics(document).length === 0)
     ? CASE_EVENTS_COLUMNS.filter((column) => column.id !== "topics")
     : CASE_EVENTS_COLUMNS;
 
-  const caseEventRows = caseDocument.events.map(
+  const caseEventRows = (includeCaseEvents ? caseDocument.events : []).map(
     (event, index): TTableRow<TCaseEventsColumnId> => ({
       id: `${caseDocument.id}:${index}`,
       cells: { date: dateCell(event.timestamp), document: null, type: event.value, topics: null },
@@ -160,7 +161,7 @@ export const CaseEventsTable = ({ caseDocument, maxRows, onDocumentClick, search
     cells: {
       date: dateCell(document.events[0]?.timestamp),
       document: { label: <EventDocumentCell document={document} search={search} />, value: "" },
-      type: labelValue(document, "entity_type"),
+      type: documentType(document),
       topics: { label: <TopicsCell document={document} />, value: "" },
     },
   }));
@@ -210,7 +211,7 @@ export const CollectionEventsTable = ({ collection, maxRows }: TCollectionEvents
       cells: {
         date: dateCell(document.events[0]?.timestamp),
         document: { label: <EventDocumentCell document={document} />, value: "" },
-        type: labelValue(document, "entity_type"),
+        type: documentType(document),
         ...caseCells,
       },
     }));
@@ -244,7 +245,7 @@ type TDocumentCellProps = {
 
 const DocumentCell = ({ document, search }: TDocumentCellProps) => {
   const role = labelValue(document, "role")?.toLowerCase();
-  const type = labelValue(document, "entity_type");
+  const type = documentType(document);
   const language = languageIsoCodes(document)[0];
   const isMain = !!role?.includes("main");
 
