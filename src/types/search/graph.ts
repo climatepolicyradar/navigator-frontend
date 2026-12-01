@@ -68,3 +68,11 @@ export const isLitigationCase = (document: TGraphDocument): document is TLitigat
 export const isLitigationCaseDocument = (document: TGraphDocument): document is TLitigationCaseDocument => {
   return document.attributes?.type === "litigation_case_document";
 };
+
+export type TLitigationCollection = Omit<TGraphDocument, "children"> & {
+  children: TLitigationCase[];
+};
+
+export const isLitigationCollection = (document: TGraphDocument): document is TLitigationCollection => {
+  return document.type === "collection" && !!document.children?.length && document.children.every(isLitigationCase);
+};
