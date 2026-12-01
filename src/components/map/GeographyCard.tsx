@@ -1,12 +1,10 @@
 import { ReactNode, useContext } from "react";
 
-import { Card } from "@/components/atoms/card/Card";
+import { PageLink } from "@/components/atoms/pageLink/PageLink";
+import { MAP_EXCLUDE_COUNTRIES } from "@/constants/map";
 import { ThemeContext } from "@/context/ThemeContext";
 import { TWorldMapCountryData } from "@/types";
-
-import { PageLink } from "../atoms/pageLink/PageLink";
-
-const NO_DATA_COUNTRIES = ["country::ATA", "country::ESH"];
+import { getGeographySlug } from "@/utils/geography";
 
 interface IProps {
   countryData: TWorldMapCountryData;
@@ -14,21 +12,22 @@ interface IProps {
 
 export const GeographyCard = ({ countryData }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
-  const { label, counts } = countryData;
 
   let cardContent: ReactNode = <p>No litigation data available</p>;
 
-  if (NO_DATA_COUNTRIES.includes(label.id)) {
+  if (!countryData || MAP_EXCLUDE_COUNTRIES.includes(countryData.label?.id)) {
     cardContent = <p>We do not have any information for this area yet.</p>;
   } else {
     const categoriesWithCounts = themeConfig.searchCategories
-      .map((category) => ({ category, count: counts[category] ?? 0 }))
+      .map((category) => ({ category, count: countryData.counts[category] ?? 0 }))
       .filter(({ count }) => count > 0);
 
     if (categoriesWithCounts.length > 0) {
+      const slug = getGeographySlug(countryData.label);
+
       cardContent = (
         <>
-          <div className="my-2">
+          <div className="my-1">
             {categoriesWithCounts.map(({ category, count }) => (
               <p key={category}>
                 {category}: {count}
@@ -37,10 +36,10 @@ export const GeographyCard = ({ countryData }: IProps) => {
           </div>
           <p>
             <PageLink
-              href={`/geographies/TODO`}
+              href={`/geographies/${slug}`}
               className="text-text-brand hover:underline"
               data-ph-capture-attribute-link-purpose="map-view-more"
-              data-ph-capture-attribute-country="SLUG TODO"
+              data-ph-capture-attribute-country={slug}
             >
               View more
             </PageLink>
@@ -51,8 +50,8 @@ export const GeographyCard = ({ countryData }: IProps) => {
   }
 
   return (
-    <div className="text-base text-text-secondary leading-6">
-      <p className="text-text-primary font-medium">{label.value}</p>
+    <div className="text-sm text-text-secondary leading-5">
+      {countryData && <p className="text-text-primary font-medium">{countryData.label.value}</p>}
       {cardContent}
     </div>
   );

@@ -3,6 +3,7 @@ import { useCallback, useContext } from "react";
 
 import { configureDocumentsFilters, PRINCIPAL_DOCUMENTS_FILTER } from "@/api/search";
 import { ID_SEPARATOR } from "@/constants/chars";
+import { MAP_GEO_CENTER_POINTS } from "@/constants/map";
 import { useEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
@@ -27,7 +28,11 @@ const buildCountries = (categories: TLabelCategoryValue[], results: TNestedSearc
     regions
       .flatMap((region) => region.children)
       .forEach((country) => {
-        countries[country.id] ??= { label: country, counts: getInitialCountryCounts(categories) };
+        countries[country.id] ??= {
+          label: country,
+          counts: getInitialCountryCounts(categories),
+          coords: MAP_GEO_CENTER_POINTS[country.id],
+        };
         countries[country.id].counts[categories[resultsIndex]] = country.count ?? 0;
       });
   });
@@ -45,13 +50,14 @@ export const useWorldMapData = (): TWorldMapData => {
   const combine = useCallback(
     (results: UseQueryResult<TNestedSearchLabel[]>[]): TWorldMapData => {
       // Only aggregate counts data once all taxonomy API calls are resolved
-      if (!results.every((result) => result.isFetched)) return { countries: {}, loaded: false };
+      if (!results.every((result) => result.isFetched)) return { countries: {}, loaded: false, error: false };
       return {
         countries: buildCountries(
           searchCategories,
           results.map((result) => result.data ?? [])
         ),
         loaded: true,
+        error: results.some((result) => result.isError),
       };
     },
     [searchCategories]
