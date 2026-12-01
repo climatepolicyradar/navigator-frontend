@@ -10,7 +10,7 @@ export const getMapGeoFill = (count: number, max: number, isActive: boolean) => 
   return isActive ? "var(--color-bg-brand)" : `hsl(206, 14%, ${fillLightness}%)`;
 };
 
-export const getMapMarkerFill = (isActive: boolean) => isActive ? "var(--color-bg-brand)" : "#fff";
+export const getMapMarkerFill = (isActive: boolean) => (isActive ? "var(--color-bg-brand)" : "#fff");
 
 export const getMapMarkerStroke = (isActive: boolean) => {
   return isActive ? "#fff" : "#1D2939";
