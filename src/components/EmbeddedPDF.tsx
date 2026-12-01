@@ -3,11 +3,11 @@ import { useRef, useMemo, useEffect, useContext } from "react";
 
 import { Loading } from "@/components/atoms/loading/Loading";
 import { AdobeContext } from "@/context/AdobeContext";
-import usePDFPreview, { TViewerPassage } from "@/hooks/usePDFPreview";
-import { TFamilyDocumentPublic, TLoadingStatus } from "@/types";
+import usePDFPreview, { TPreviewDocument, TViewerPassage } from "@/hooks/usePDFPreview";
+import { TLoadingStatus } from "@/types";
 
 interface IProps {
-  document: TFamilyDocumentPublic;
+  document: TPreviewDocument;
   // Accepts passages from either the legacy Vespa search or the v2 passages endpoint.
   documentPassageMatches?: TViewerPassage[];
   pageNumber?: number;
@@ -43,7 +43,7 @@ const EmbeddedPDF = ({ document, documentPassageMatches = [], pageNumber = null,
           <Loading />
         </div>
       ) : (
-        <div ref={containerRef} id="pdf-div" className="h-full" data-analytics-document={document.content_type}></div>
+        <div ref={containerRef} id="pdf-div" className="h-full" data-analytics-document={document.contentType}></div>
       )}
     </>
   );

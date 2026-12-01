@@ -13,12 +13,14 @@ import { getDocumentDescription } from "@/constants/metaDescriptions";
 import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/robots";
 import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
+import { TPreviewDocument } from "@/hooks/usePDFPreview";
 import themeConfig from "@/themes/config";
-import { TTheme } from "@/types";
+import { TGraphDocument, TGraphSource, TTheme, TThemeCriteria } from "@/types";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
+import { labelValues } from "@/utils/labels/labelValues";
 
 /*
   # DEV NOTES
@@ -28,12 +30,38 @@ import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocume
   - If the document is an HTML, the passages will be displayed in a list on the left side of the page but the document will not be displayed.
 */
 
-const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+const themeCriteria = (family: TGraphDocument): TThemeCriteria => ({
+  categories: labelValues(family, "category"),
+  labelIds: family.labels.map((label) => label.id),
+});
+
+const geographyNames = (family: TGraphDocument): string =>
+  family.labels
+    .filter((label) => label.relationship === "geography" && label.type !== "region")
+    .map((label) => label.value)
+    .join(",");
+
+const sourceUrl = (source: TGraphSource | null): string | null => {
+  if (source?.type === "cdn") return source.source.content_type === "application/pdf" ? source.url : source.source.url;
+  return source?.url ?? null;
+};
+
+const sourceContentType = (source: TGraphSource | null): string | null => {
+  return (source?.type === "cdn" ? source.source.content_type : source?.content_type) ?? null;
+};
+
+const previewDocument = (document: TGraphDocument): TPreviewDocument | null =>
+  document.source?.type === "cdn"
+    ? { id: document.id, title: document.title, url: document.source.url, contentType: document.source.source.content_type }
+    : null;
+
+const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
+  const [family] = document.parents;
 
   const handleViewSourceClick = (e: React.FormEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const url = document.content_type === "application/pdf" ? document.cdn_object : document.source_url;
+    const url = sourceUrl(document.source);
     if (!url) return;
     window.open(url);
   };
@@ -49,29 +77,22 @@ const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features,
         <section
           className="pb-8 flex-1 flex flex-col"
           data-analytics-date={family.published_date}
-          data-analytics-geography={family.geographies?.map((geo) => geo.value).join(",")}
+          data-analytics-geography={geographyNames(family)}
           data-analytics-variant={document.variant}
-          data-analytics-type={document.content_type}
+          data-analytics-type={sourceContentType(document.source)}
         >
-          <DocumentHead
-            document={document}
-            family={family}
-            handleViewOtherDocsClick={handleViewOtherDocsClick}
-            handleViewSourceClick={handleViewSourceClick}
-          />
-          <PassageSearch documents={[document]} enablePreview />
+          <DocumentHead document={document} handleViewOtherDocsClick={handleViewOtherDocsClick} handleViewSourceClick={handleViewSourceClick} />
+          <PassageSearch documents={[document]} taxonomy={document.taxonomy} labelsLoaded preview={previewDocument(document)} enablePreview />
         </section>
-        {family.attribution.category === "Litigation" && (
+        {labelValues(family, "category").includes("Litigation") && (
           <Head>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getLitigationDocumentJSONLD(document, family)) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getLitigationDocumentJSONLD(document)) }} />
           </Head>
         )}
         {features.debug && (
           <FiveColumns>
             <Section key="debug" block="debug" title="Debug">
-              <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
               <Debug data={document} title="Document" />
-              {debug?.dataInDocument && <Debug data={debug.dataInDocument} title="Data-in API document response" />}
             </Section>
           </FiveColumns>
         )}
@@ -94,14 +115,10 @@ export const getServerSideProps = (async (context) => {
   const featureFlags = getFeatureFlags(context.req.cookies);
   const features = getFeatures(themeConfig, featureFlags);
 
-  const { data: documentData, errors } = await getDocumentData(slug);
-  errors.forEach((err) => {
-    console.error(`[documents.getServerSideProps]: url: ${context.req.url}, params: ${context.params}`);
-    console.error(err);
-  });
-  if (documentData === null) return { notFound: true };
+  const document = await getDocumentData(slug);
+  if (!document) return { notFound: true };
 
-  const siteDecision = getSiteDecision(documentData.themeCriteria, theme, `/documents/${slug}`);
+  const siteDecision = getSiteDecision(themeCriteria(document.parents[0]), theme, `/documents/${slug}`);
 
   if (siteDecision.action === "not_found") {
     return { notFound: true };
@@ -112,9 +129,8 @@ export const getServerSideProps = (async (context) => {
 
   return {
     props: withEnvConfig({
-      ...documentData,
+      document,
       canonicalUrl: siteDecision.canonicalUrl,
-      errors: errors.map((error) => JSON.stringify(error, Object.getOwnPropertyNames(error))),
       features,
       theme,
     }),

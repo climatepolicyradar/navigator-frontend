@@ -21,7 +21,8 @@ export type TGraphAttribution = {
 
 export type TGraphLabel = {
   id: string;
-  value: string | null;
+  type: string;
+  value: string;
   relationship: string;
   mention_count: number | null;
 };
@@ -35,7 +36,7 @@ export type TGraphDocument = {
   id: string;
   type: TGraphDocumentType;
   slug: string | null;
-  title: string | null;
+  title: string;
   description: string | null;
   published_date: string | null;
   last_updated_date: string | null;
@@ -54,9 +55,23 @@ type TWithAttributes<T extends TGraphAttributes["type"]> = TGraphDocument & {
   attributes: Extract<TGraphAttributes, { type: T }>;
 };
 
+export type TPrincipalDocument = TGraphDocument & {
+  parents: [TGraphDocument & { type: "principal"; children: TGraphDocument[] }];
+  type: "document";
+};
+
 export type TProject = TWithAttributes<"project">;
 export type TLitigationCase = TWithAttributes<"litigation_case">;
 export type TLitigationCaseDocument = TWithAttributes<"litigation_case_document">;
+
+export const isPrincipalDocument = (document: TGraphDocument): document is TPrincipalDocument => {
+  return (
+    document.type === "document" &&
+    document.parents?.length === 1 &&
+    document.parents[0].type === "principal" &&
+    document.parents[0].children !== null
+  );
+};
 
 export const isProject = (document: TGraphDocument): document is TProject => {
   return document.attributes?.type === "project";

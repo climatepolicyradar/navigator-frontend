@@ -1,29 +1,21 @@
 import { McfFamilyMeta } from "@/components/document/McfFamilyMeta";
 import { DocumentMeta } from "@/components/documents/DocumentMeta";
-import { getApprovedYearFromEvents } from "@/helpers/getApprovedYearFromEvents";
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { TPrincipalDocument } from "@/types";
+import { labelValues } from "@/utils/labels/labelValues";
 
-export const DocumentMetaRenderer = ({ family, isMain, document }: { family: TFamilyPublic; isMain: boolean; document: TFamilyDocumentPublic }) => {
-  const {
-    attribution: { category, taxonomy: fund },
-    documents,
-    geographies,
-    metadata,
-  } = family || {};
-  const document_type = documents && documents.length > 0 ? documents[0].document_type : undefined;
+type TProps = {
+  isMain: boolean;
+  document: TPrincipalDocument;
+};
 
-  const mcfFamilyMetadata = {
-    geographies,
-    approval_date: getApprovedYearFromEvents(family.events),
-    ...metadata,
-    category,
-    document_type: [document_type],
-    fund,
-  };
+export const DocumentMetaRenderer = ({ isMain, document }: TProps) => {
+  const [family] = document.parents;
+  const category = labelValues(family, "category")[0];
+  const document_type = document.labels.find((label) => label.type === "entity_type")?.value ?? null;
 
   if (category !== "Multilateral Climate Fund project") {
-    return <DocumentMeta family={family} isMain={isMain} document={document} document_type={document_type} />;
+    return <DocumentMeta isMain={isMain} document={document} document_type={document_type} />;
   }
 
-  return <McfFamilyMeta family={family} metadata={mcfFamilyMetadata} />;
+  return <McfFamilyMeta document={document} />;
 };
