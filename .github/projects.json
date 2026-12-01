@@ -89,5 +89,12 @@
     "stack-name": "climatepolicyradar/frontend-cdn/sandbox",
     "environment": "sandbox",
     "aws-role": "ci/ci-frontend-cdn-sandbox"
+  },
+  {
+    "project": "staging-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/staging",
+    "environment": "staging",
+    "aws-role": "ci/ci-frontend-cdn-staging"
   }
 ]
