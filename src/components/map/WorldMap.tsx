@@ -7,6 +7,7 @@ import { ComposableMap, Geographies, Geography, Graticule, Marker, Sphere, Zooma
 
 import { getCardClasses } from "@/components/atoms/card/Card";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
+import { Loading } from "@/components/atoms/loading/Loading";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { MAP_MAX_ZOOM, MAP_MARKER_SIZE, MAP_MIN_ZOOM, MAP_EXCLUDE_COUNTRIES, MAP_SELECT_ZOOM } from "@/constants/map";
 import { ThemeContext } from "@/context/ThemeContext";
@@ -52,7 +53,7 @@ export const WorldMap = ({ className, title }: IProps) => {
     [selectedCategory, countries]
   );
 
-  if (!loaded) return <p>Loading data for the map...</p>;
+  if (!loaded) return <Loading />;
   if (error) return <p>There was an error loading the data for the map.</p>;
 
   const handleGeoClick = (e: React.MouseEvent<SVGPathElement>, countryId: string, countryName?: string) => {
