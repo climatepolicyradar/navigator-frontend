@@ -20,7 +20,7 @@ import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
-import { labelValues } from "@/utils/labels/labelValues";
+import { geographies, labelValues } from "@/utils/labels";
 
 /*
   # DEV NOTES
@@ -36,8 +36,7 @@ const themeCriteria = (family: TGraphDocument): TThemeCriteria => ({
 });
 
 const geographyNames = (family: TGraphDocument): string =>
-  family.labels
-    .filter((label) => label.relationship === "geography" && label.type !== "region")
+  geographies(family)
     .map((label) => label.value)
     .join(",");
 

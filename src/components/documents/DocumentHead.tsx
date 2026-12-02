@@ -12,7 +12,7 @@ import { MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { getBreadcrumbGeographies } from "@/hooks/useFamilyPageHeaderData";
 import { TChildDocument } from "@/types";
-import { labelValues } from "@/utils/labels/labelValues";
+import { geographies, labelValues } from "@/utils/labels";
 import { truncateString } from "@/utils/truncateString";
 
 interface IProps {
@@ -32,8 +32,7 @@ export const DocumentHead = ({ document, handleViewOtherDocsClick, handleViewSou
   const features = useContext(FeaturesContext);
 
   const [family] = document.parents;
-  const geographies = family.labels.filter((label) => label.relationship === "geography" && label.type !== "region");
-  const { breadcrumbGeography, breadcrumbParentGeography } = getBreadcrumbGeographies(geographies, features.subdivisions);
+  const { breadcrumbGeography, breadcrumbParentGeography } = getBreadcrumbGeographies(geographies(family), features.subdivisions);
   const role = labelValues(document, "role")[0]?.toLowerCase() ?? "";
   const languages = labelValues(document, "language");
   const familyDocumentCount = family.children.length;

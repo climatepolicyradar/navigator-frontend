@@ -3,6 +3,7 @@ import { Legislation, WithContext } from "schema-dts";
 import { isLitigationCase, TChildDocument } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
+import { geographies } from "@/utils/labels";
 
 /**
  * Generates JSON-LD structured data for a litigation collection.
@@ -20,7 +21,7 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
 export const getLitigationDocumentJSONLD = (document: TChildDocument) => {
   const [family] = document.parents;
   const appUrl = getAppUrlForJSONLD();
-  const geographies = family.labels.filter((label) => label.relationship === "geography" && label.type !== "region");
+  const geographyLabels = geographies(family);
   const caseNumber = isLitigationCase(family) ? family.attributes.case_number : null;
 
   // Default JSON-LD legislation structure
@@ -58,9 +59,9 @@ export const getLitigationDocumentJSONLD = (document: TChildDocument) => {
   }
 
   // Geography related JSON-LD
-  if (geographies.length > 0) {
+  if (geographyLabels.length > 0) {
     const spatialCoverage: any[] = []; // TODO: improve typing using schema-dts
-    geographies.forEach((geo) => {
+    geographyLabels.forEach((geo) => {
       const slug = getGeographySlug(geo);
       if (!slug) return;
 

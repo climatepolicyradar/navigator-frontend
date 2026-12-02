@@ -3,7 +3,7 @@ import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getSumUSD } from "@/helpers/getSumUSD";
 import { isProject, TGraphDocument, TChildDocument } from "@/types";
-import { labelValues } from "@/utils/labels/labelValues";
+import { documentType, geographies, labelValues } from "@/utils/labels";
 
 interface MetadataItemProps {
   label: string;
@@ -84,7 +84,7 @@ const approvalYear = (family: TGraphDocument): string | null => {
   return approval?.timestamp ? String(new Date(approval.timestamp).getUTCFullYear()) : null;
 };
 
-const getMetadataItems = (family: TGraphDocument, documentType: string | null): TMetadataItem[] => {
+const getMetadataItems = (family: TGraphDocument, type: string | null): TMetadataItem[] => {
   const project = isProject(family) ? family.attributes : null;
   const year = approvalYear(family);
   const fund = getDocumentTypeLabel(family.labels);
@@ -101,7 +101,7 @@ const getMetadataItems = (family: TGraphDocument, documentType: string | null): 
     { label: "Fund Spend", values: project?.fund_spend_usd ? [getSumUSD([String(project.fund_spend_usd)])] : [] },
     { label: "Co-financing", values: project?.co_financing_usd ? [getSumUSD([String(project.co_financing_usd)])] : [] },
     { label: "Category", values: ["Projects"] },
-    { label: "Type", values: documentType ? [documentType] : [] },
+    { label: "Type", values: type ? [type] : [] },
     { label: "Fund", values: fund ? [fund] : [] },
   ];
   return items.filter((item) => item.values.length > 0);
@@ -109,16 +109,14 @@ const getMetadataItems = (family: TGraphDocument, documentType: string | null): 
 
 export const McfFamilyMeta = ({ document }: TProps) => {
   const [family] = document.parents;
-  const documentType = document.labels.find((label) => label.type === "entity_type")?.value ?? null;
-  const geographies = family.labels.filter((label) => label.relationship === "geography" && label.type !== "region");
-  const items = getMetadataItems(family, documentType);
+  const items = getMetadataItems(family, documentType(document));
 
   return (
     <div className="w-full bg-white py-4 flex flex-col gap-2">
       <div className="flex flex-wrap gap-1">
         <div className="flex items-center row pl-1 text-sm">
           <strong>Geographies</strong>
-          <Geographies geographyLabels={geographies} className="pl-1" />
+          <Geographies geographyLabels={geographies(family)} className="pl-1" />
         </div>
       </div>
       {items.map((item) => (

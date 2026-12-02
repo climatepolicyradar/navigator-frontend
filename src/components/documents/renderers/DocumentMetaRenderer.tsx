@@ -1,7 +1,7 @@
 import { McfFamilyMeta } from "@/components/document/McfFamilyMeta";
 import { DocumentMeta } from "@/components/documents/DocumentMeta";
 import { TChildDocument } from "@/types";
-import { labelValues } from "@/utils/labels/labelValues";
+import { category } from "@/utils/labels";
 
 type TProps = {
   isMain: boolean;
@@ -10,11 +10,9 @@ type TProps = {
 
 export const DocumentMetaRenderer = ({ isMain, document }: TProps) => {
   const [family] = document.parents;
-  const category = labelValues(family, "category")[0];
-  const document_type = document.labels.find((label) => label.type === "entity_type")?.value ?? null;
 
-  if (category !== "Multilateral Climate Fund project") {
-    return <DocumentMeta isMain={isMain} document={document} document_type={document_type} />;
+  if (category(family) !== "Multilateral Climate Fund project") {
+    return <DocumentMeta isMain={isMain} document={document} />;
   }
 
   return <McfFamilyMeta document={document} />;
