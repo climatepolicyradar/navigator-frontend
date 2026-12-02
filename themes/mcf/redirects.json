@@ -18345,6 +18345,11 @@
     "permanent": true
   },
   {
+    "source": "/documents/city-of-hoboken-v-chevron-corp-petition-for-rehearing_0208",
+    "destination": "/documents/city-of-hoboken-v-chevron-corp-order_edf8",
+    "permanent": true
+  },
+  {
     "source": "/documents/city-of-hoboken-v-chevron-corp-petition-for-rehearing_c67b",
     "destination": "/documents/city-of-hoboken-v-chevron-corp-order_edf8",
     "permanent": true
@@ -19106,6 +19111,11 @@
   },
   {
     "source": "/documents/conservation-law-foundation-v-shell-oil-co-reply_2f0f",
+    "destination": "/documents/conservation-law-foundation-v-shell-oil-co-order_5c48",
+    "permanent": true
+  },
+  {
+    "source": "/documents/conservation-law-foundation-v-shell-oil-co-reply_ae2d",
     "destination": "/documents/conservation-law-foundation-v-shell-oil-co-order_5c48",
     "permanent": true
   },
@@ -20186,6 +20196,11 @@
   },
   {
     "source": "/documents/earthlife-africa-and-groundwork-v-the-department-of-forestry-fisheries-and-the-environment-of-the-republic-of-south-africa-appeal_2a8f",
+    "destination": "/documents/earthlife-africa-and-groundwork-v-the-department-of-forestry-fisheries-and-the-environment-of-the-republic-of-south-africa-appeal_44ce",
+    "permanent": true
+  },
+  {
+    "source": "/documents/earthlife-africa-and-groundwork-v-the-department-of-forestry-fisheries-and-the-environment-of-the-republic-of-south-africa-appeal_89a0",
     "destination": "/documents/earthlife-africa-and-groundwork-v-the-department-of-forestry-fisheries-and-the-environment-of-the-republic-of-south-africa-appeal_44ce",
     "permanent": true
   },
@@ -23290,6 +23305,11 @@
     "permanent": true
   },
   {
+    "source": "/documents/igas-holdings-inc-v-epa-order_898d",
+    "destination": "/documents/d-c-circuit-denied-rehearing-on-aim-act-rule-implementing-hfc-phasedown_a775",
+    "permanent": true
+  },
+  {
     "source": "/documents/igst-submission-negotiator-briefing-a-needs-based-approach-to-assessment-and-stocktaking-key-messages-from-the-workshop-enabling-a-needs-based-and-equitable-climate-regime_ba4b",
     "destination": "/documents/igst-submission-negotiator-briefing-a-needs-based-approach-to-assessment-and-stocktaking-key-messages-from-the-workshop-aeuroeenabling-a-needs-based-and-equitable-climate-regimeaeur_8be3",
     "permanent": true
@@ -23626,6 +23646,11 @@
   },
   {
     "source": "/documents/interfaith-center-on-corporate-responsibility-v-paxton-motion_c3c7",
+    "destination": "/documents/interfaith-center-on-corporate-responsibility-v-paxton-motion_ba29",
+    "permanent": true
+  },
+  {
+    "source": "/documents/interfaith-center-on-corporate-responsibility-v-paxton-opposition_624a",
     "destination": "/documents/interfaith-center-on-corporate-responsibility-v-paxton-motion_ba29",
     "permanent": true
   },
@@ -24226,6 +24251,11 @@
   },
   {
     "source": "/documents/juliana-v-united-states-reply_eef4",
+    "destination": "/documents/juliana-v-united-states-reply_1c45",
+    "permanent": true
+  },
+  {
+    "source": "/documents/juliana-v-united-states-reply_f1cf",
     "destination": "/documents/juliana-v-united-states-reply_1c45",
     "permanent": true
   },
@@ -25646,6 +25676,11 @@
   },
   {
     "source": "/documents/maules-creek-community-council-inc-v-environment-protection-authority-summons_af88",
+    "destination": "/documents/maules-creek-community-council-inc-v-environment-protection-authority-judgment_db40",
+    "permanent": true
+  },
+  {
+    "source": "/documents/maules-creek-community-council-inc-v-environment-protection-authority-summons_dcb1",
     "destination": "/documents/maules-creek-community-council-inc-v-environment-protection-authority-judgment_db40",
     "permanent": true
   },
@@ -31350,6 +31385,11 @@
     "permanent": true
   },
   {
+    "source": "/documents/supreme-court-denied-certiorari-in-states-challenge-to-biden-administration-social-costs-of-carbon_5ede",
+    "destination": "/documents/missouri-v-biden-opposition_2d0d",
+    "permanent": true
+  },
+  {
     "source": "/documents/supreme-court-denied-certiorari-in-states-challenge-to-biden-administration-social-costs-of-carbon_733b",
     "destination": "/documents/missouri-v-biden-opposition_2d0d",
     "permanent": true
@@ -32370,6 +32410,11 @@
     "permanent": true
   },
   {
+    "source": "/documents/united-states-v-u-s-district-court-for-the-district-of-oregon-application_6f2d",
+    "destination": "/documents/united-states-v-u-s-district-court-for-the-district-of-oregon-application_4818",
+    "permanent": true
+  },
+  {
     "source": "/documents/united-states-v-u-s-district-court-for-the-district-of-oregon-application_9cd1",
     "destination": "/documents/united-states-v-u-s-district-court-for-the-district-of-oregon-application_4818",
     "permanent": true
@@ -32606,6 +32651,11 @@
   },
   {
     "source": "/documents/vermont-v-exxon-mobil-corp-response_496a",
+    "destination": "/documents/vermont-v-exxon-mobil-corp-notice_3b72",
+    "permanent": true
+  },
+  {
+    "source": "/documents/vermont-v-exxon-mobil-corp-response_e3e0",
     "destination": "/documents/vermont-v-exxon-mobil-corp-notice_3b72",
     "permanent": true
   },
@@ -33111,6 +33161,11 @@
   },
   {
     "source": "/documents/ziadeh-v-pennsylvania-legislative-reference-bureau-notice-of-appeal_823a",
+    "destination": "/documents/temporary-block-on-publication-of-pennsylvania-rggi-regulations-expired_14e3",
+    "permanent": true
+  },
+  {
+    "source": "/documents/ziadeh-v-pennsylvania-legislative-reference-bureau-notice-of-appeal_b00e",
     "destination": "/documents/temporary-block-on-publication-of-pennsylvania-rggi-regulations-expired_14e3",
     "permanent": true
   },
