@@ -43,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         theme: ${{ fromJSON(needs.changed-theme.outputs.themes) }}
     env:
