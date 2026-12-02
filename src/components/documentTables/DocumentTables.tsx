@@ -260,6 +260,7 @@ const DocumentCell = ({ document, isMain, search }: TDocumentCellProps) => {
   const role = labelValue(document, "role")?.toLowerCase();
   const type = documentType(document);
   const language = languageIsoCodes(document)[0];
+  const hasMainRole = !!role?.includes("main");
 
   return (
     <div className="flex flex-col gap-2">
@@ -273,7 +274,7 @@ const DocumentCell = ({ document, isMain, search }: TDocumentCellProps) => {
           if you can help us find it)
         </span>
       </DocumentLink>
-      {role && <span className={isMain ? "font-medium" : ""}>{firstCase(role) + (isMain ? " document" : "")}</span>}
+      {role && <span className={hasMainRole ? "font-medium" : ""}>{firstCase(role) + (hasMainRole ? " document" : "")}</span>}
       {type && <div className="italic">{type}</div>}
       {language && (
         <div>
