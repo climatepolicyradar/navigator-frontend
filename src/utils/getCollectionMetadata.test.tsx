@@ -99,6 +99,16 @@ describe("getCollectionMetadata", () => {
     expect(screen.getByText("Law X")).toBeInTheDocument();
   });
 
+  it("leaves out case categories the case is not labelled with", () => {
+    const shared = { ...node("case_category::Industry", "case_category", "Industry Lawsuits"), count: 1 };
+    const federal = { ...node("case_category::Federal", "case_category", "Federal Claims"), count: 1, children: [shared] };
+    const state = { ...node("case_category::State", "case_category", "State Claims"), count: 0, children: [shared] };
+    const result = getCollectionMetadata(collectionOf([litigationCase({ taxonomy: [federal, state] })]));
+    render(<>{result[3].value}</>);
+    expect(screen.getByText("Federal Claims → Industry Lawsuits")).toBeInTheDocument();
+    expect(screen.queryByText(/State Claims/)).not.toBeInTheDocument();
+  });
+
   it("renders EN_DASH if no case categories or laws", () => {
     const result = getCollectionMetadata(collectionOf([litigationCase()]));
     expect(containsStringInReactNode(result[3].value, EN_DASH)).toBe(true);
