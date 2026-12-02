@@ -1,19 +1,5 @@
-type TApiDataNode<T> = {
-  node: T;
-  children: TApiDataNode<T>[];
-};
-
 export type TApiItemResponse<T = unknown> = {
   data: T;
-};
-
-type TApiGeography = {
-  id: number;
-  display_value: string;
-  value: string;
-  type: string;
-  parent_id: number | null;
-  slug: string;
 };
 
 type TApiMetadata<Key extends string> = {
@@ -51,49 +37,6 @@ export type TApiFamilyMetadataKey = (typeof API_FAMILY_METADATA_KEY)[number];
 export type TApiFamilyMetadata = TApiMetadata<TApiFamilyMetadataKey>;
 
 export type TApiLoadingStatus = "idle" | "loading" | "success" | "error";
-
-type TApiLanguages = {
-  [key: string]: string;
-};
-
-type TApiCorpusWithStats = {
-  corpus_import_id: string;
-  title: string;
-  description: string;
-  image_url: string;
-  text: string;
-  organisation_name: string;
-  organisation_id: number;
-  total: number;
-  count_by_category: {
-    [key: string]: number;
-  };
-};
-
-type TApiCorpusType = {
-  corpus_type_name: string;
-  corpus_type_description: string;
-  taxonomy: {
-    [key: string]: {
-      allow_any: boolean;
-      allow_blanks: boolean;
-      allowed_values: string[];
-    };
-  };
-  corpora: TApiCorpusWithStats[];
-};
-
-interface IApiDictionary<T> {
-  [Key: string]: T;
-}
-
-type TApiCorpusTypeDictionary = IApiDictionary<TApiCorpusType>;
-
-export type TApiConfig = {
-  geographies: TApiDataNode<TApiGeography>[];
-  corpus_types: TApiCorpusTypeDictionary;
-  languages: TApiLanguages;
-};
 
 export type TApiFamilyConcept = {
   id: string;
