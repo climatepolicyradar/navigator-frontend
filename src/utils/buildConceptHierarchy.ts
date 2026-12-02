@@ -1,4 +1,4 @@
-import { TFamilyConcept } from "@/types";
+import { TFamilyConcept, TNestedSearchLabel } from "@/types";
 
 export type TFamilyConceptTreeNode = TFamilyConcept & {
   children: TFamilyConceptTreeNode[];
@@ -47,3 +47,10 @@ export function buildConceptHierarchy(concepts?: TFamilyConcept[]): TFamilyConce
   // Build the tree for each root
   return roots.map((root) => buildTree(root, concepts || [], new Set()));
 }
+
+export const toNestedSearchLabel = (node: TFamilyConceptTreeNode): TNestedSearchLabel => ({
+  id: node.id,
+  type: node.type,
+  value: node.preferred_label,
+  children: node.children.map(toNestedSearchLabel),
+});

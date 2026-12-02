@@ -1,79 +1,46 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  dataInCollectionBySlugHandler,
-  dataInChildFamilyHandler,
-  testChildFamilyImportId,
-  testCollectionSlug,
-} from "@/tests/mocks/api/collectionDataHandlers";
+import { COLLECTION_STUB } from "@/stubs/collectionStub";
+import { documentGraphHandler } from "@/tests/mocks/api/documentGraphHandlers";
 import { server } from "@/tests/mocks/server";
+import { TGraphDocument } from "@/types";
 
 import { getCollectionData } from "./getCollectionData";
 
+const slug = COLLECTION_STUB.slug;
+
 describe("getCollectionData", () => {
-  it("returns collection data on the happy path", async () => {
-    server.use(dataInCollectionBySlugHandler());
+  it("returns a litigation collection", async () => {
+    server.use(documentGraphHandler(slug, { body: COLLECTION_STUB }));
 
-    const result = await getCollectionData(testCollectionSlug);
+    const collection = await getCollectionData(slug);
 
-    expect(result.data).not.toBeNull();
+    expect(collection?.children).toHaveLength(1);
+    expect(collection?.children[0].attributes.case_number).toBe("18-36082");
   });
 
-  it("returns null data when the collection data-in fetch fails", async () => {
-    server.use(dataInCollectionBySlugHandler({ status: 500 }));
+  it("returns null when no document has the slug", async () => {
+    server.use(documentGraphHandler(slug, { status: 404 }));
 
-    const result = await getCollectionData(testCollectionSlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch collection data");
+    expect(await getCollectionData(slug)).toBeNull();
   });
 
-  it("fetches and validates each child family's data-in document", async () => {
-    server.use(
-      dataInCollectionBySlugHandler({
-        body: {
-          id: "collection-1",
-          title: "Test Collection",
-          description: null,
-          attributes: { deprecated_slug: "test-collection-slug" },
-          labels: [],
-          items: [],
-          documents: [
-            { type: "has_member", value: { id: testChildFamilyImportId, title: "Child Family", description: null, attributes: {}, labels: [] } },
-          ],
-        },
-      }),
-      dataInChildFamilyHandler()
-    );
+  it("returns null when the slug is not a collection", async () => {
+    server.use(documentGraphHandler(slug, { body: { ...COLLECTION_STUB, type: "principal" } }));
 
-    const result = await getCollectionData(testCollectionSlug);
-
-    expect(result.errors).toEqual([]);
-    expect(result.data.collection.families).toHaveLength(1);
-    expect(result.data.collection.families[0].import_id).toBe(testChildFamilyImportId);
+    expect(await getCollectionData(slug)).toBeNull();
   });
 
-  it("returns null data when a child family's data-in fetch fails", async () => {
-    server.use(
-      dataInCollectionBySlugHandler({
-        body: {
-          id: "collection-1",
-          title: "Test Collection",
-          description: null,
-          attributes: { deprecated_slug: "test-collection-slug" },
-          labels: [],
-          items: [],
-          documents: [
-            { type: "has_member", value: { id: testChildFamilyImportId, title: "Child Family", description: null, attributes: {}, labels: [] } },
-          ],
-        },
-      }),
-      dataInChildFamilyHandler({ status: 500 })
-    );
+  it("returns null when the collection has no litigation cases", async () => {
+    const policy: TGraphDocument = { ...COLLECTION_STUB.children[0], attributes: null };
+    server.use(documentGraphHandler(slug, { body: { ...COLLECTION_STUB, children: [policy] } }));
 
-    const result = await getCollectionData(testCollectionSlug);
+    expect(await getCollectionData(slug)).toBeNull();
+  });
 
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch families data");
+  it("throws when the search API fails", async () => {
+    server.use(documentGraphHandler(slug, { status: 500 }));
+
+    await expect(getCollectionData(slug)).rejects.toThrow("Search API error: 500");
   });
 });
