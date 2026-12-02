@@ -1,3 +1,4 @@
+import { ID_SEPARATOR } from "@/constants/chars";
 import { TAttributionCategory, TGraphDocument, TGraphLabel } from "@/types";
 
 export const labels = (document: TGraphDocument, relationship: string): TGraphLabel[] => {
@@ -14,6 +15,10 @@ export const category = (document: TGraphDocument): TAttributionCategory => {
 
 export const geographies = (document: TGraphDocument): TGraphLabel[] => {
   return labels(document, "geography").filter((label) => label.type !== "region");
+};
+
+export const languageIsoCodes = (document: TGraphDocument): string[] => {
+  return labels(document, "language").map((label) => label.id.split(ID_SEPARATOR)[1]);
 };
 
 export const documentType = (document: TGraphDocument): string | null => {

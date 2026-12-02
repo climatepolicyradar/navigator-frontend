@@ -14,6 +14,7 @@ import { DocumentsFilter, TFilterableDocument } from "@/components/molecules/doc
 import { PassageBlock, TPassage as TPassageBlock } from "@/components/molecules/passageBlock/PassageBlock";
 import { SearchControls } from "@/components/organisms/searchControls/SearchControls";
 import { ZeroStatePassages } from "@/components/organisms/zeroStates/ZeroStatePassages";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { PASSAGE_FILTER_GROUPS } from "@/constants/filters";
 import { TOPIC_HIGHLIGHT_COLOURS } from "@/constants/highlights";
 import { RESULTS_PER_PAGE } from "@/constants/paging";
@@ -253,7 +254,10 @@ export const PassageSearch = ({
   const searchPassages = useMemo(() => (hasSearch ? (data?.pages ?? []).flatMap((page) => page.results) : []), [data, hasSearch]);
 
   const passages = useMemo(
-    () => searchPassages.map((passage) => toPassageBlock(passage, documentsById.get(passage.document_id)?.title ?? documents[0]?.title ?? "")),
+    () =>
+      searchPassages.map((passage) =>
+        toPassageBlock(passage, (documentsById.get(passage.document_id) ?? documents[0])?.title || DEFAULT_DOCUMENT_TITLE)
+      ),
     [searchPassages, documentsById, documents]
   );
 

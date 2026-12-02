@@ -2,7 +2,7 @@ import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getLanguage } from "@/helpers/getLanguage";
 import { TChildDocument } from "@/types";
-import { documentType, geographies, labelValues } from "@/utils/labels";
+import { documentType, geographies, labelValues, languageIsoCodes } from "@/utils/labels";
 import { getYear } from "@/utils/timedate";
 
 type TProps = {
@@ -16,7 +16,7 @@ export const DocumentMeta = ({ isMain, document }: TProps) => {
   const isReport = labelValues(family, "category").includes("Report");
   const authors = labelValues(family, "author");
   const role = labelValues(document, "role")[0]?.toLowerCase();
-  const language = labelValues(document, "language")[0];
+  const language = languageIsoCodes(document)[0];
   const type = documentType(document);
 
   return (

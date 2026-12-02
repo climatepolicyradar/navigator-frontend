@@ -36,7 +36,7 @@ export type TGraphDocument = {
   id: string;
   type: TGraphDocumentType;
   slug: string | null;
-  title: string;
+  title: string | null;
   description: string | null;
   published_date: string | null;
   last_updated_date: string | null;

@@ -2,10 +2,11 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
 
 import { Checkbox } from "@/components/atoms/checkbox/Checkbox";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 
 export type TFilterableDocument = {
   id: string;
-  title: string;
+  title: string | null;
 };
 
 type TProps = {
@@ -43,7 +44,7 @@ export const DocumentsFilter = ({ documents, label, onSelectionChange, selectedI
                     disabled={isLastSelected(document.id)}
                     onCheckedChange={(value) => handleCheckedChange(document.id, value === true)}
                   >
-                    {document.title}
+                    {document.title || DEFAULT_DOCUMENT_TITLE}
                   </Checkbox>
                 </li>
               ))}

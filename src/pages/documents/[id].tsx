@@ -9,6 +9,7 @@ import { DocumentHead } from "@/components/documents/DocumentHead";
 import Layout from "@/components/layouts/Main";
 import { Section } from "@/components/molecules/section/Section";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { getDocumentDescription } from "@/constants/metaDescriptions";
 import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/robots";
 import { withEnvConfig } from "@/context/EnvConfig";
@@ -57,6 +58,7 @@ const previewDocument = (document: TGraphDocument): TPreviewDocument | null =>
 const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
   const [family] = document.parents;
+  const title = document.title || DEFAULT_DOCUMENT_TITLE;
 
   const handleViewSourceClick = (e: React.FormEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -72,7 +74,7 @@ const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServe
 
   return (
     <FeaturesContext.Provider value={features}>
-      <Layout title={`${document.title}`} description={getDocumentDescription(document.title)} theme={theme} canonicalUrl={canonicalUrl}>
+      <Layout title={title} description={getDocumentDescription(title)} theme={theme} canonicalUrl={canonicalUrl}>
         <section
           className="pb-8 flex-1 flex flex-col"
           data-analytics-date={family.published_date}

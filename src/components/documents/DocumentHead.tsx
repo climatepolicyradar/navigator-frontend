@@ -8,11 +8,11 @@ import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
 import { BreadCrumbs } from "@/components/breadcrumbs/Breadcrumbs";
 import { DocumentMetaRenderer } from "@/components/documents/renderers/DocumentMetaRenderer";
 import { Heading } from "@/components/typography/Heading";
-import { MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
+import { DEFAULT_DOCUMENT_TITLE, MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { getBreadcrumbGeographies } from "@/hooks/useFamilyPageHeaderData";
 import { TChildDocument } from "@/types";
-import { geographies, labelValues } from "@/utils/labels";
+import { geographies, labelValues, languageIsoCodes } from "@/utils/labels";
 import { truncateString } from "@/utils/truncateString";
 
 interface IProps {
@@ -32,9 +32,10 @@ export const DocumentHead = ({ document, handleViewOtherDocsClick, handleViewSou
   const features = useContext(FeaturesContext);
 
   const [family] = document.parents;
+  const title = document.title || DEFAULT_DOCUMENT_TITLE;
   const { breadcrumbGeography, breadcrumbParentGeography } = getBreadcrumbGeographies(geographies(family), features.subdivisions);
   const role = labelValues(document, "role")[0]?.toLowerCase() ?? "";
-  const languages = labelValues(document, "language");
+  const languages = languageIsoCodes(document);
   const familyDocumentCount = family.children.length;
   const isMain = role.includes("main");
   const breadcrumbFamily = {
@@ -62,12 +63,12 @@ export const DocumentHead = ({ document, handleViewOtherDocsClick, handleViewSou
         geography={breadcrumbGeography}
         parentGeography={breadcrumbParentGeography}
         family={breadcrumbFamily}
-        label={breadcrumbLabel ? <span className="capitalize">{breadcrumbLabel}</span> : document.title}
+        label={breadcrumbLabel ? <span className="capitalize">{breadcrumbLabel}</span> : title}
       />
       <FiveColumns>
         <div className="col-start-1 -col-end-1 flex flex-col justify-between gap-x-10 lg:flex-row flex-wrap">
           <div className="flex-1 my-4">
-            <Heading level={1}>{document.title}</Heading>
+            <Heading level={1}>{title}</Heading>
             <DocumentMetaRenderer isMain={isMain} document={document} />
 
             <div className="text-content" dangerouslySetInnerHTML={{ __html: summary.replace(/\r?\n/g, "<br/>") }} />

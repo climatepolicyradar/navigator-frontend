@@ -1,5 +1,6 @@
 import { Legislation, WithContext } from "schema-dts";
 
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { isLitigationCase, TChildDocument } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
@@ -31,7 +32,7 @@ export const getLitigationDocumentJSONLD = (document: TChildDocument) => {
     "@id": `${appUrl}/documents/${document.slug}`,
     url: `${appUrl}/documents/${document.slug}`,
     isAccessibleForFree: true,
-    name: `${document.title}`,
+    name: document.title || DEFAULT_DOCUMENT_TITLE,
     // Work example of parent case
     exampleOfWork: {
       "@type": "Legislation",
