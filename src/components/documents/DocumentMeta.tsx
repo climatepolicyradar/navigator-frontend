@@ -1,40 +1,41 @@
+import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { getLanguage } from "@/helpers/getLanguage";
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { TChildDocument } from "@/types";
+import { documentType, geographies, labelValues, languageIsoCodes } from "@/utils/labels";
 import { getYear } from "@/utils/timedate";
 
-export const DocumentMeta = ({
-  family,
-  isMain,
-  document,
-  document_type,
-}: {
-  family: TFamilyPublic;
+type TProps = {
   isMain: boolean;
-  document: TFamilyDocumentPublic;
-  document_type: string;
-}) => {
+  document: TChildDocument;
+};
+
+export const DocumentMeta = ({ isMain, document }: TProps) => {
+  const [family] = document.parents;
   const year = getYear(family.published_date);
+  const isReport = labelValues(family, "category").includes("Report");
+  const authors = labelValues(family, "author");
+  const role = labelValues(document, "role")[0]?.toLowerCase();
+  const language = languageIsoCodes(document)[0];
+  const type = documentType(document);
 
   return (
     <div className="py-4 my-4 md:my-2 md:flex justify-between items-center">
       <div className="flex flex-col text-sm gap-2">
         <div className="flex items-center gap-2 middot-between flex-wrap">
-          <Geographies geographyLabels={family.geographies} />
-          {family.attribution.category === "Report" && year !== null && <span>{year}</span>}
-          {!isMain && document.document_role && <span className="capitalize">{document.document_role.toLowerCase()}</span>}
-          {family.attribution.category === "Report" && family.metadata.author && family.metadata.author.length > 0 && (
-            <span className="capitalize">{family.metadata.author.join(", ")}</span>
-          )}
-          <span className="capitalize">{family.attribution.taxonomy}</span>
-          {document_type && (
+          <Geographies geographyLabels={geographies(family)} />
+          {isReport && year !== null && <span>{year}</span>}
+          {!isMain && role && <span className="capitalize">{role}</span>}
+          {isReport && authors.length > 0 && <span className="capitalize">{authors.join(", ")}</span>}
+          <span className="capitalize">{getDocumentTypeLabel(family.labels)}</span>
+          {type && (
             <span className="capitalize" data-cy="family-metadata-document_type">
-              {document_type}
+              {type}
             </span>
           )}
-          {!!document.language && (
+          {!!language && (
             <span>
-              {getLanguage(document.language)}
+              {getLanguage(language)}
               {!!document.variant && ` (${document.variant})`}
             </span>
           )}

@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/organisms/pageHeader/PageHeader";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
+import { useDocumentConcepts } from "@/hooks/useDocumentConcepts";
 import { useFamilyPageHeaderData } from "@/hooks/useFamilyPageHeaderData";
 import { useText } from "@/hooks/useText";
 import { TDataInDocument } from "@/schemas";
@@ -72,6 +73,7 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
   };
 
   const { pageHeaderMetadata, breadcrumbGeography, breadcrumbParentGeography } = useFamilyPageHeaderData(family);
+  const concepts = useDocumentConcepts(family.documents.map((doc) => doc.import_id));
 
   /* Blocks */
 
@@ -179,7 +181,9 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
                   <main className="pb-8 col-start-1 -col-end-1 cols-4:col-start-3 cols-4:col-end-10">
                     <PassageSearch
                       changeTab={changeTab}
-                      documents={family.documents}
+                      documents={family.documents.map(({ import_id, title, slug }) => ({ id: import_id, title, slug }))}
+                      taxonomy={concepts.labels}
+                      labelsLoaded={concepts.loaded}
                       principalId={family.import_id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"

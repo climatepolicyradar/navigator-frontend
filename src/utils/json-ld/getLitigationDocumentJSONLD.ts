@@ -1,8 +1,10 @@
 import { Legislation, WithContext } from "schema-dts";
 
-import { TFamilyDocumentPublic, TFamilyPublic } from "@/types";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
+import { isLitigationCase, TChildDocument } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
+import { geographies } from "@/utils/labels";
 
 /**
  * Generates JSON-LD structured data for a litigation collection.
@@ -17,8 +19,11 @@ import { getAppUrlForJSONLD } from "@/utils/json-ld/helpers";
  * The schema can be validated here: https://validator.schema.org/
  */
 
-export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, family: TFamilyPublic) => {
+export const getLitigationDocumentJSONLD = (document: TChildDocument) => {
+  const [family] = document.parents;
   const appUrl = getAppUrlForJSONLD();
+  const geographyLabels = geographies(family);
+  const caseNumber = isLitigationCase(family) ? family.attributes.case_number : null;
 
   // Default JSON-LD legislation structure
   const jsonLd: WithContext<Legislation> = {
@@ -27,7 +32,7 @@ export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, fam
     "@id": `${appUrl}/documents/${document.slug}`,
     url: `${appUrl}/documents/${document.slug}`,
     isAccessibleForFree: true,
-    name: `${document.title}`,
+    name: document.title || DEFAULT_DOCUMENT_TITLE,
     // Work example of parent case
     exampleOfWork: {
       "@type": "Legislation",
@@ -35,13 +40,13 @@ export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, fam
       url: `${appUrl}/document/${family.slug}`,
       isAccessibleForFree: true,
       name: `${family.title}`,
-      description: `${family.summary}`,
+      description: `${family.description}`,
       dateCreated: `${family.published_date}`,
       dateModified: `${family.last_updated_date}`,
     },
   };
 
-  if (family.attribution.provider && family.attribution.url) {
+  if (family.attribution?.provider && family.attribution.url) {
     jsonLd.publisher = {
       "@type": "Organization",
       name: `${family.attribution.provider}`,
@@ -50,14 +55,14 @@ export const getLitigationDocumentJSONLD = (document: TFamilyDocumentPublic, fam
   }
 
   // Case metadata for JSON-LD
-  if (family.metadata?.case_number?.length) {
-    jsonLd.legislationIdentifier = family.metadata.case_number;
+  if (caseNumber) {
+    jsonLd.legislationIdentifier = [caseNumber];
   }
 
   // Geography related JSON-LD
-  if (family.geographies.length > 0) {
+  if (geographyLabels.length > 0) {
     const spatialCoverage: any[] = []; // TODO: improve typing using schema-dts
-    family.geographies.forEach((geo) => {
+    geographyLabels.forEach((geo) => {
       const slug = getGeographySlug(geo);
       if (!slug) return;
 

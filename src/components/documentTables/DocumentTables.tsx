@@ -4,10 +4,11 @@ import { ReactNode, useSyncExternalStore } from "react";
 import { PageLink, TQueryOverrides } from "@/components/atoms/pageLink/PageLink";
 import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
-import { ARROW_UP_RIGHT, ID_SEPARATOR } from "@/constants/chars";
+import { ARROW_UP_RIGHT } from "@/constants/chars";
 import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { getLanguage } from "@/helpers/getLanguage";
 import { TGraphDocument, TLitigationCase, TLitigationCollection, TTableColumn, TTableRow } from "@/types";
+import { languageIsoCodes } from "@/utils/labels";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { getCourts } from "@/utils/litigationCase";
 import { firstCase } from "@/utils/text/firstCase";
@@ -78,7 +79,7 @@ const DocumentLink = ({ document, bold, search, children }: TDocumentLinkProps) 
   if (external) {
     return (
       <PageLink external href={external.url} className={className}>
-        {document.title} (External page {ARROW_UP_RIGHT})
+        {document.title || DEFAULT_DOCUMENT_TITLE} (External page {ARROW_UP_RIGHT})
       </PageLink>
     );
   }
@@ -111,7 +112,7 @@ type TEventDocumentCellProps = {
 const EventDocumentCell = ({ document, search }: TEventDocumentCellProps) => (
   <div className="flex flex-col gap-2">
     <DocumentLink document={document} bold search={search}>
-      {document.title}
+      {document.title || DEFAULT_DOCUMENT_TITLE}
     </DocumentLink>
     {document.attributes?.type === "litigation_case_document" && <div className="italic">{document.attributes.action_taken}</div>}
     {document.description && (
@@ -244,13 +245,13 @@ type TDocumentCellProps = {
 const DocumentCell = ({ document, search }: TDocumentCellProps) => {
   const role = labelValue(document, "role")?.toLowerCase();
   const type = labelValue(document, "entity_type");
-  const language = document.labels.find((label) => label.relationship === "language");
+  const language = languageIsoCodes(document)[0];
   const isMain = !!role?.includes("main");
 
   return (
     <div className="flex flex-col gap-2">
       <DocumentLink document={document} bold={isMain} search={search}>
-        {document.title} <br />
+        {document.title || DEFAULT_DOCUMENT_TITLE} <br />
         <span className="text-sm">
           (We do not have this document in our database.{" "}
           <PageLink href="/contact" className="underline hover:text-[#0038a9]">
@@ -263,7 +264,7 @@ const DocumentCell = ({ document, search }: TDocumentCellProps) => {
       {type && <div className="italic">{type}</div>}
       {language && (
         <div>
-          {getLanguage(language.id.split(ID_SEPARATOR)[1])} {document.variant && `(${document.variant})`}
+          {getLanguage(language)} {document.variant && `(${document.variant})`}
         </div>
       )}
     </div>

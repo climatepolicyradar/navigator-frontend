@@ -1,6 +1,5 @@
 export * from "./adobe";
 export * from "./api";
-export * from "./bff/document";
 export * from "./bff/family";
 export * from "./display";
 export * from "./faq";

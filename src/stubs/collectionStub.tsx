@@ -31,7 +31,7 @@ const filedDocument = (id: string, title: string, entityType: string, timestamp:
       source: { type: "external", url: `https://example.org/${id}.pdf`, content_type: "application/pdf" },
     },
     attributes: actionTaken ? { type: "litigation_case_document", action_taken: actionTaken } : null,
-    labels: [{ id: `entity_type::${entityType}`, value: entityType, relationship: "entity_type", mention_count: null }],
+    labels: [{ id: `entity_type::${entityType}`, type: "entity_type", value: entityType, relationship: "entity_type", mention_count: null }],
     events: [{ timestamp, value: "Filed" }],
   });
 

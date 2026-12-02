@@ -6,6 +6,7 @@ import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { getLanguage } from "@/helpers/getLanguage";
+import { useDocumentConcepts } from "@/hooks/useDocumentConcepts";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
 import { IMetadata, TFamilyDocumentPublic, TFamilyEventPublic, TFamilyPublic } from "@/types";
 import { getEventTableRowsData } from "@/utils/eventTable";
@@ -40,6 +41,8 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
   } else {
     document = family.documents.find((doc) => doc.slug === documentSlug);
   }
+
+  const concepts = useDocumentConcepts(document ? [document.import_id] : []);
 
   /* Return an empty drawer if there is no matching document */
   if (!document) {
@@ -120,7 +123,12 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
       wide
     >
       <SearchLevelContext value="document">
-        <PassageSearch documents={[document]} subject="this document" />
+        <PassageSearch
+          documents={[{ id: document.import_id, title: document.title, slug: document.slug }]}
+          taxonomy={concepts.labels}
+          labelsLoaded={concepts.loaded}
+          subject="this document"
+        />
       </SearchLevelContext>
     </Drawer>
   );

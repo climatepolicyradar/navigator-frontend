@@ -14,6 +14,7 @@ import { TopicsBlock } from "@/components/blocks/topicsBlock/TopicsBlock";
 import { IconHighlights } from "@/components/fragments/icons/IconHighlights";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
+import { useDocumentConcepts } from "@/hooks/useDocumentConcepts";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
 import { useText } from "@/hooks/useText";
 import { ISearchDocument, TFamilyPresentationalData, TPrincipalDrawerTab } from "@/types";
@@ -104,6 +105,8 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
     enabled: !!slug,
   });
 
+  const concepts = useDocumentConcepts(familyData?.family.documents.map((doc) => doc.import_id) ?? []);
+
   const getCategoryText = getCategoryTextLookup(familyData?.family.attribution.category);
 
   const outboundQuery = flattenLevelToBaseQuery(principalSearch);
@@ -181,7 +184,9 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
                     <PassageSearch
-                      documents={familyData.family.documents}
+                      documents={familyData.family.documents.map(({ import_id, title, slug }) => ({ id: import_id, title, slug }))}
+                      taxonomy={concepts.labels}
+                      labelsLoaded={concepts.loaded}
                       principalId={familyData.family.import_id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"

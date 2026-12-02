@@ -14,6 +14,7 @@ import { DocumentsFilter, TFilterableDocument } from "@/components/molecules/doc
 import { PassageBlock, TPassage as TPassageBlock } from "@/components/molecules/passageBlock/PassageBlock";
 import { SearchControls } from "@/components/organisms/searchControls/SearchControls";
 import { ZeroStatePassages } from "@/components/organisms/zeroStates/ZeroStatePassages";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { PASSAGE_FILTER_GROUPS } from "@/constants/filters";
 import { TOPIC_HIGHLIGHT_COLOURS } from "@/constants/highlights";
 import { RESULTS_PER_PAGE } from "@/constants/paging";
@@ -21,23 +22,31 @@ import { PASSAGE_SORT_OPTIONS, PASSAGE_SORT_VALUES } from "@/constants/sort";
 import { useEnvConfig } from "@/context/EnvConfig";
 import { posthogEventName } from "@/context/PostHogProvider";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
-import { useTaxonomy } from "@/hooks/useTaxonomy";
-import { ISearchPassage, TFamilyDocumentPublic, TPassagesScope, TPrincipalDrawerTab, TSearchQueryGroup, TSortValue } from "@/types";
+import { TPreviewDocument } from "@/hooks/usePDFPreview";
+import { ISearchPassage, TNestedSearchLabel, TPassagesScope, TPrincipalDrawerTab, TSortValue } from "@/types";
 import { parseAsDeflatedFilters } from "@/utils/filters/deflate";
+import { getSearchLabelValues } from "@/utils/filters/getSearchLabelValues";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { queryGroupToFilterPaths } from "@/utils/search/queryGroupToFilterPaths";
 import { conceptFiltersOnly, flattenLevelToBaseQuery, levelParamKeys } from "@/utils/search/searchLevels";
 
+type TPassageSearchDocument = TFilterableDocument & {
+  slug: string | null;
+};
+
 type TProps = {
   changeTab?: (tab: TPrincipalDrawerTab) => void;
-  documents: TFamilyDocumentPublic[];
+  documents: TPassageSearchDocument[];
   documentsLabel?: string;
   // The principal the documents belong to. Scopes a principal-wide search on its own, so the
   // panel still searches the right principal when the principal reports no documents to enumerate.
   principalId?: string;
   enablePreview?: boolean;
+  labelsLoaded: boolean;
+  preview?: TPreviewDocument | null;
   onSearch?: (numberOfResults: number) => void;
   subject?: string;
+  taxonomy: TNestedSearchLabel[];
 };
 
 // The passages endpoint and the PassageBlock molecule name their fields differently. The
@@ -105,7 +114,7 @@ const PassageResults = memo(({ onDocumentLinkClick, onPassageClick, passages, to
 PassageResults.displayName = "PassageResults";
 
 type TDocumentPreviewProps = {
-  document: TFamilyDocumentPublic;
+  document: TPreviewDocument;
   pageNumber: number | null;
   passages: ISearchPassage[];
 };
@@ -119,22 +128,18 @@ const DocumentPreview = memo(({ document, pageNumber, passages }: TDocumentPrevi
 ));
 DocumentPreview.displayName = "DocumentPreview";
 
-const DOCUMENT_IDS_SEPARATOR = "|";
-
-const documentIdsFilter = (documentIdsKey: string): TSearchQueryGroup => ({
-  op: "and",
-  filters: [
-    {
-      op: "or",
-      filters: documentIdsKey
-        .split(DOCUMENT_IDS_SEPARATOR)
-        .filter(Boolean)
-        .map((id) => ({ field: "id", op: "contains" as const, value: id })),
-    },
-  ],
-});
-
-export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePreview = false, onSearch, principalId, subject }: TProps) => {
+export const PassageSearch = ({
+  changeTab,
+  documents,
+  documentsLabel,
+  enablePreview = false,
+  labelsLoaded,
+  onSearch,
+  preview,
+  principalId,
+  subject,
+  taxonomy,
+}: TProps) => {
   const router = useRouter();
   const posthog = usePostHog();
   const { API_URL } = useEnvConfig();
@@ -149,7 +154,6 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   );
   const [documentsParam, setDocumentsParam] = useQueryState(paramKeys.documents, parseAsArrayOf(parseAsString).withDefault([]));
   const [pageNumber, setPageNumber] = useState<number | null>(null);
-  const documentIdsKey = documents.map((document) => document.import_id).join(DOCUMENT_IDS_SEPARATOR);
 
   // Only concept filters are offered here, and a level is seeded with only those, so anything else
   // in the parameter came from a hand-edited or shared URL and is not this search's to apply.
@@ -173,14 +177,10 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
     setHasNavigatedForSearch(false);
   }
 
-  const {
-    labels: conceptLabels,
-    labelNames: conceptNames,
-    loaded: conceptsFetched,
-  } = useTaxonomy({ patterns: ["**/concept::*"], filters: documentIdsFilter(documentIdsKey) }, { enabled: documentIdsKey.length > 0 });
+  const conceptNames = useMemo(() => getSearchLabelValues(taxonomy), [taxonomy]);
 
-  const documentsById = useMemo(() => new Map(documents.map((document) => [document.import_id, document])), [documents]);
-  const allDocumentIds = useMemo(() => documents.map((document) => document.import_id), [documents]);
+  const documentsById = useMemo(() => new Map(documents.map((document) => [document.id, document])), [documents]);
+  const allDocumentIds = useMemo(() => documents.map((document) => document.id), [documents]);
 
   // An absent or stale parameter means every document, which is also the starting state.
   const selectedDocumentIds = useMemo(() => {
@@ -247,24 +247,17 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
 
   // Enabling the preview for a multi-document scope would need this resolved from the
   // clicked passage instead of taken from the scope.
-  const previewDocument = documents[0];
-  const canPreview = enablePreview && !!previewDocument?.cdn_object && previewDocument.cdn_object.toLowerCase().endsWith(".pdf");
-
-  const filterableDocuments: TFilterableDocument[] = useMemo(
-    () =>
-      documents.map((document) => ({
-        importId: document.import_id,
-        title: document.title,
-      })),
-    [documents]
-  );
+  const canPreview = enablePreview && !!preview;
 
   const totalMatches = hasSearch ? (data?.pages[0]?.total_size ?? 0) : 0;
 
   const searchPassages = useMemo(() => (hasSearch ? (data?.pages ?? []).flatMap((page) => page.results) : []), [data, hasSearch]);
 
   const passages = useMemo(
-    () => searchPassages.map((passage) => toPassageBlock(passage, documentsById.get(passage.document_id)?.title ?? documents[0]?.title ?? "")),
+    () =>
+      searchPassages.map((passage) =>
+        toPassageBlock(passage, (documentsById.get(passage.document_id) ?? documents[0])?.title || DEFAULT_DOCUMENT_TITLE)
+      ),
     [searchPassages, documentsById, documents]
   );
 
@@ -291,8 +284,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
   );
 
   // Only offer concept filters the scope actually has passages for
-  const conceptsLoaded = !documentIdsKey || conceptsFetched;
-  const conceptFilters = useMemo(() => flattenCountedLabels(conceptLabels), [conceptLabels]);
+  const conceptFilters = useMemo(() => flattenCountedLabels(taxonomy), [taxonomy]);
 
   const handleClear = () => {
     setQueryParam("");
@@ -354,7 +346,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
       filtersSlot={
         documents.length > 1 && (
           <DocumentsFilter
-            documents={filterableDocuments}
+            documents={documents}
             label={documentsLabel ?? "Documents"}
             onSelectionChange={handleSelectionChange}
             selectedImportIds={selectedDocumentIds}
@@ -362,7 +354,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
         )
       }
       labels={conceptFilters}
-      labelsLoaded={conceptsLoaded}
+      labelsLoaded={labelsLoaded}
       labelNames={conceptNames}
       pageParamKey={paramKeys.pageToken}
       queryParamKey={paramKeys.query}
@@ -444,7 +436,7 @@ export const PassageSearch = ({ changeTab, documents, documentsLabel, enablePrev
           {results}
         </div>
         <div id="document-preview" className="w-full h-[600px] border-t border-border-light lg:w-1/2 lg:h-full lg:border-t-0 lg:border-l">
-          {canPreview ? <DocumentPreview document={previewDocument} pageNumber={pageNumber} passages={searchPassages} /> : <EmptyDocument />}
+          {canPreview ? <DocumentPreview document={preview} pageNumber={pageNumber} passages={searchPassages} /> : <EmptyDocument />}
         </div>
       </div>
     </section>

@@ -1,24 +1,20 @@
-import { ApiClient } from "@/api/http-common";
-import { documentTransformer } from "@/bff/transformers/documentTransformer";
-import { TDataInDocument, validateDataInDocument } from "@/schemas";
-import { TApiItemResponse, TDocumentPresentationalResponse } from "@/types";
+import { fetchDocumentGraph } from "@/api/documentGraph";
+import { isChildDocument, TGraphDocument, TChildDocument } from "@/types";
 
-export const getDocumentData = async (slug: string): Promise<TDocumentPresentationalResponse> => {
-  /* Make API requests */
+const withoutTaxonomy = <T extends TGraphDocument>(document: T): T => ({
+  ...document,
+  taxonomy: null,
+  children: document.children?.map(withoutTaxonomy) ?? null,
+});
 
-  const errors: Error[] = [];
-  const apiClient = new ApiClient(process.env.CONCEPTS_API_URL);
+export const getDocumentData = async (slug: string): Promise<TChildDocument | null> => {
+  const document = await fetchDocumentGraph({
+    include: ["parents", "parents.children"],
+    apiUrl: process.env.CONCEPTS_API_URL,
+    taxonomy: ["concept::*/**"],
+    slug,
+  });
 
-  let document: TDataInDocument;
-  try {
-    const { data: dataInDocumentResponse } = await apiClient.get<TApiItemResponse>(`/data-in/documents/slug/${slug}`);
-    document = validateDataInDocument(dataInDocumentResponse.data);
-  } catch (error) {
-    errors.push(new Error("Failed to fetch document data", error));
-    return { data: null, errors };
-  }
-
-  /* Transform API data for presentation */
-
-  return documentTransformer({ document }, errors);
+  if (!document || !isChildDocument(document)) return null;
+  return { ...document, parents: [withoutTaxonomy(document.parents[0])] };
 };
