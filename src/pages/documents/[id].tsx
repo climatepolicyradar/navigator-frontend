@@ -23,6 +23,7 @@ import { getSiteDecision, toThemeCriteria } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
 import { geographies, labelValues } from "@/utils/labels";
 import { previewDocument } from "@/utils/previewDocument";
+import { sourceContentType } from "@/utils/sourceContentType";
 
 /*
   # DEV NOTES
@@ -40,10 +41,6 @@ const geographyNames = (family: TGraphDocument): string =>
 const sourceUrl = (source: TGraphSource | null): string | null => {
   if (source?.type === "cdn") return source.source.content_type === "application/pdf" ? source.url : source.source.url;
   return source?.url ?? null;
-};
-
-const sourceContentType = (source: TGraphSource | null): string | null => {
-  return (source?.type === "cdn" ? source.source.content_type : source?.content_type) ?? null;
 };
 
 const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
