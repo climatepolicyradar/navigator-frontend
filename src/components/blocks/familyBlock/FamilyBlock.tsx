@@ -1,45 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
+import { CaseEventsTable } from "@/components/documentTables/DocumentTables";
 import { Section } from "@/components/molecules/section/Section";
-import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { ARROW_UP_RIGHT } from "@/constants/chars";
-import { TFamilyPublic } from "@/types";
-import { getCaseNumbers, getCourts, getEventTableColumns, getEventTableRows, TEventTableColumnId, TEventTableRow } from "@/utils/eventTable";
+import { TLitigationCase } from "@/types";
+import { getCourts, getEntryCount } from "@/utils/litigationCase";
 import { pluralise } from "@/utils/pluralise";
 
 const MAX_ENTRIES_SHOWN = 4;
 
 interface IProps {
-  family: TFamilyPublic;
+  family: TLitigationCase;
 }
 
 export const FamilyBlock = ({ family }: IProps) => {
   const [showAllEntries, setShowAllEntries] = useState(false);
-  const [updatedRowsWithLocalisedDates, setUpdatedRowsWithLocalisedDates] = useState<TEventTableRow[]>(null);
 
-  const isLitigation = family.attribution.category === "Litigation";
-
-  const tableColumns = useMemo(() => getEventTableColumns({ isLitigation }), [isLitigation]);
-  const tableRows = useMemo(() => getEventTableRows({ families: [family], isLitigation }), [family, isLitigation]);
-  const entriesToHide = tableRows.length > MAX_ENTRIES_SHOWN;
+  const entryCount = getEntryCount(family);
+  const entriesToHide = entryCount > MAX_ENTRIES_SHOWN;
+  const caseNumber = family.attributes.case_number;
+  const courts = getCourts(family);
 
   const toggleShowAll = () => {
     setShowAllEntries((current) => !current);
   };
 
-  const caseNumbers = getCaseNumbers(family);
-  const courts = getCourts(family);
-
-  useEffect(() => {
-    const language = navigator?.language;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUpdatedRowsWithLocalisedDates(getEventTableRows({ families: [family], language, isLitigation }));
-  }, [family, isLitigation]);
-
   return (
-    <Section id={`section-${family.slug}`} wide>
+    <Section id={`section-${family.id}`} wide>
       <div className="col-start-1 -col-end-1">
         <PageLink keepQuery href={`/document/${family.slug}`}>
           <h2 className="text-2xl text-[#030712] font-heavy leading-tight hover:underline underline-offset-6">
@@ -48,18 +36,13 @@ export const FamilyBlock = ({ family }: IProps) => {
           </h2>
         </PageLink>
         <div className="mt-2 mb-3 flex gap-4 flex-wrap text-sm text-[#6b7280] leading-none">
-          {caseNumbers && <span>{caseNumbers}</span>}
+          {caseNumber && <span>{caseNumber}</span>}
           {courts && <span>{courts}</span>}
           <span>
-            {tableRows.length} {pluralise(tableRows.length, ["entry", "entries"])}
+            {entryCount} {pluralise(entryCount, ["entry", "entries"])}
           </span>
         </div>
-        <InteractiveTable<TEventTableColumnId>
-          columns={tableColumns}
-          defaultSort={{ column: "date", order: "desc" }}
-          rows={updatedRowsWithLocalisedDates || tableRows}
-          maxRows={showAllEntries ? 0 : MAX_ENTRIES_SHOWN}
-        />
+        <CaseEventsTable caseDocument={family} maxRows={showAllEntries ? 0 : MAX_ENTRIES_SHOWN} />
         {entriesToHide && (
           <button
             type="button"
