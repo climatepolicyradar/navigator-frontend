@@ -22,5 +22,5 @@ export const languageIsoCodes = (document: TGraphDocument): string[] => {
 };
 
 export const documentType = (document: TGraphDocument): string | null => {
-  return labels(document, "entity_type").find((label) => label.type === "entity_type")?.value ?? null;
+  return labels(document, "entity_type").find((label) => ["entity_type", "document_type"].includes(label.type))?.value ?? null;
 };
