@@ -1,6 +1,7 @@
 import { GetServerSideProps, InferGetServerSidePropsType } from "next";
 import Head from "next/head";
 import { useRouter } from "next/router";
+import { useMemo } from "react";
 
 import { getDocumentData } from "@/bff/methods/getDocumentData";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
@@ -57,6 +58,7 @@ const previewDocument = (document: TGraphDocument): TPreviewDocument | null =>
 
 const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
+  const preview = useMemo(() => previewDocument(document), [document]);
   const [family] = document.parents;
   const title = document.title || DEFAULT_DOCUMENT_TITLE;
 
@@ -83,7 +85,7 @@ const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServe
           data-analytics-type={sourceContentType(document.source)}
         >
           <DocumentHead document={document} handleViewOtherDocsClick={handleViewOtherDocsClick} handleViewSourceClick={handleViewSourceClick} />
-          <PassageSearch documents={[document]} taxonomy={document.taxonomy} labelsLoaded preview={previewDocument(document)} enablePreview />
+          <PassageSearch documents={[document]} taxonomy={document.taxonomy} labelsLoaded preview={preview} enablePreview />
         </section>
         {labelValues(family, "category").includes("Litigation") && (
           <Head>
