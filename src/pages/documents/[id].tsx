@@ -52,7 +52,7 @@ const sourceContentType = (source: TGraphSource | null): string | null => {
 };
 
 const previewDocument = (document: TGraphDocument): TPreviewDocument | null =>
-  document.source?.type === "cdn"
+  document.source?.type === "cdn" && document.source.url.toLowerCase().endsWith(".pdf")
     ? { id: document.id, title: document.title, url: document.source.url, contentType: document.source.source.content_type }
     : null;
 
