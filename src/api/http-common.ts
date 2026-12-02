@@ -1,8 +1,6 @@
 import axios from "axios";
 import type { AxiosError, AxiosInstance, AxiosResponse } from "axios";
 
-import { TApiConfig } from "@/types";
-
 // Log a concise one-line summary of a failed request. Never log the full
 // AxiosError/response: that dumps headers, the request body and the app-token
 // JWT into the logs and buries the useful detail under Node internals.
@@ -11,10 +9,6 @@ function logApiError(error: AxiosError) {
   const url = error.config?.url ?? "unknown";
   const summary = error.response ? `${error.response.status} ${error.response.statusText}` : (error.code ?? error.message);
   console.error(`[api] ${method} ${url} -> ${summary}`);
-}
-
-export async function getEnvFromServer() {
-  return await axios.get("/api/env").then((res: any) => res);
 }
 
 class ApiClient {
@@ -76,22 +70,6 @@ class ApiClient {
         console.error(error);
         return error;
       });
-  }
-
-  async getConfig(): Promise<{ config: TApiConfig; error: Error | null }> {
-    try {
-      const config = await this.get<TApiConfig>("/config");
-      return { config: config.data, error: null };
-    } catch (error) {
-      return {
-        config: {
-          geographies: [],
-          corpus_types: {},
-          languages: {},
-        },
-        error: error as Error,
-      };
-    }
   }
 }
 

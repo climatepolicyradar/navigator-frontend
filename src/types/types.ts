@@ -16,11 +16,6 @@ export type TPassage = {
   text: string;
 };
 
-export type TDataNode<T> = {
-  node: T;
-  children: TDataNode<T>[];
-};
-
 export type GeographyTypeV2 = "region" | "country" | "subdivision";
 
 export type TGeographyStatistics = {
@@ -33,15 +28,6 @@ export type TGeographyStatistics = {
   climate_risk_index: string;
   worldbank_income_group: string;
   visibility_status: string;
-};
-
-export type TGeography = {
-  id: number;
-  display_value: string;
-  value: string;
-  type: string;
-  parent_id: number | null;
-  slug: string;
 };
 
 export type TCountryOption = {

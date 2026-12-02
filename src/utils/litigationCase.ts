@@ -3,8 +3,11 @@ import { TLitigationCase, TNestedSearchLabel } from "@/types";
 const leafValues = (nodes: TNestedSearchLabel[]): string[] =>
   nodes.flatMap((node) => (node.children.length > 0 ? leafValues(node.children) : [node.value]));
 
+const counted = (nodes: TNestedSearchLabel[]): TNestedSearchLabel[] =>
+  nodes.filter((node) => node.count !== 0).map((node) => ({ ...node, children: counted(node.children) }));
+
 export const subtreesOfType = (nodes: TNestedSearchLabel[], type: string): TNestedSearchLabel[] =>
-  nodes.flatMap((node) => (node.type === type ? [node] : subtreesOfType(node.children, type)));
+  counted(nodes).flatMap((node) => (node.type === type ? [node] : subtreesOfType(node.children, type)));
 
 export const getCourts = (litigationCase: TLitigationCase): string | null =>
   leafValues(subtreesOfType(litigationCase.taxonomy ?? [], "jurisdiction")).join(", ") || null;
