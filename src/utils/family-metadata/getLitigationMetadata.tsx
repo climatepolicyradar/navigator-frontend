@@ -5,7 +5,7 @@ import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH, ID_SEPARATOR } from "@/constants/chars";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
 import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
-import { buildConceptHierarchy } from "@/utils/buildConceptHierarchy";
+import { buildConceptHierarchy, toNestedSearchLabel } from "@/utils/buildConceptHierarchy";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
 import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
@@ -58,7 +58,9 @@ export function getLitigationMetadata(family: TFamilyPublic, familyTopics: IFami
     label: "Court/admin entity",
     value: (
       <div className="grid">
-        {legalEntities.length > 0 ? legalEntities.map((entity) => <ConceptHierarchy key={entity.id} concept={entity} />) : EN_DASH}
+        {legalEntities.length > 0
+          ? legalEntities.map((entity) => <ConceptHierarchy key={entity.id} concept={toNestedSearchLabel(entity)} />)
+          : EN_DASH}
       </div>
     ),
   });
@@ -69,7 +71,9 @@ export function getLitigationMetadata(family: TFamilyPublic, familyTopics: IFami
     label: "Case category",
     value: (
       <div className="grid">
-        {caseCategories.length > 0 ? caseCategories.map((category) => <ConceptHierarchy key={category.id} concept={category} />) : EN_DASH}
+        {caseCategories.length > 0
+          ? caseCategories.map((category) => <ConceptHierarchy key={category.id} concept={toNestedSearchLabel(category)} />)
+          : EN_DASH}
       </div>
     ),
   });
@@ -79,7 +83,9 @@ export function getLitigationMetadata(family: TFamilyPublic, familyTopics: IFami
   metadata.push({
     label: "Principal law",
     value: (
-      <div className="grid">{principalLaws.length > 0 ? principalLaws.map((law) => <ConceptHierarchy key={law.id} concept={law} />) : EN_DASH}</div>
+      <div className="grid">
+        {principalLaws.length > 0 ? principalLaws.map((law) => <ConceptHierarchy key={law.id} concept={toNestedSearchLabel(law)} />) : EN_DASH}
+      </div>
     ),
   });
 

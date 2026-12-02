@@ -39,7 +39,7 @@ jobs:
   check:
     needs: changed-theme
     if: fromJSON(needs.changed-theme.outputs.themes)[0] != null
-    timeout-minutes: 15
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -119,4 +119,5 @@ jobs:
         run: |
           node scripts/check-redirects.mjs \
             --base-url "${{ steps.base.outputs.url }}" \
-            --file changed.json
+            --file changed.json \
+            --concurrency 2

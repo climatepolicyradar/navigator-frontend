@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { FAMILY_NEW_STUB } from "@/stubs/familyNewStub";
+import { COLLECTION_STUB } from "@/stubs/collectionStub";
 
 import { FamilyBlock } from "./FamilyBlock";
 
@@ -15,6 +15,6 @@ export default meta;
 
 export const Default: TStory = {
   args: {
-    family: FAMILY_NEW_STUB,
+    family: COLLECTION_STUB.children[0],
   },
 };
