@@ -15,7 +15,6 @@ import { getDocumentDescription } from "@/constants/metaDescriptions";
 import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/robots";
 import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
-import { TPreviewDocument } from "@/hooks/usePDFPreview";
 import themeConfig from "@/themes/config";
 import { TGraphDocument, TGraphSource, TTheme, TThemeCriteria } from "@/types";
 import { getFeatureFlags } from "@/utils/featureFlags";
@@ -23,6 +22,7 @@ import { getFeatures } from "@/utils/features";
 import { getSiteDecision } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
 import { geographies, labelValues } from "@/utils/labels";
+import { previewDocument } from "@/utils/previewDocument";
 
 /*
   # DEV NOTES
@@ -50,11 +50,6 @@ const sourceUrl = (source: TGraphSource | null): string | null => {
 const sourceContentType = (source: TGraphSource | null): string | null => {
   return (source?.type === "cdn" ? source.source.content_type : source?.content_type) ?? null;
 };
-
-const previewDocument = (document: TGraphDocument): TPreviewDocument | null =>
-  document.source?.type === "cdn" && document.source.url.toLowerCase().endsWith(".pdf")
-    ? { id: document.id, title: document.title, url: document.source.url, contentType: document.source.source.content_type }
-    : null;
 
 const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
