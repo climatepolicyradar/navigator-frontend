@@ -156,6 +156,18 @@ jobs:
       stack: climatepolicyradar/frontend-ecs-cluster/production
       aws-role: navigator-infra-github-actions
 
+  cdn-pulumi-up-sandbox:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'sandbox-cdn')
+    with:
+      environment: sandbox
+      working-directory: ./infra/cdn
+      stack: climatepolicyradar/frontend-cdn/sandbox
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci/ci-frontend-cdn-sandbox
+
   storybook:
     runs-on: ubuntu-latest
     env:

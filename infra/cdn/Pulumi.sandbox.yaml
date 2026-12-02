@@ -1,0 +1,20 @@
+config:
+  aws:region: eu-west-1
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: sandbox
+  # Made by hand, not by the pipeline's Pulumi, which only creates
+  # cpr-<env>-document-cache. navigator-data-pipeline's integration tests
+  # write their fixtures to it.
+  frontend-cdn:bucket_name: cpr-sandbox-document-cache-test
+  # Moving the name from the cpr account's distribution without downtime is a
+  # wildcard move: this distribution takes *.dev first, then the exact name
+  # once the cpr distribution has let go of it. See README.md.
+  frontend-cdn:certificate_domain: "*.dev.climatepolicyradar.org"
+  frontend-cdn:aliases:
+    - "*.dev.climatepolicyradar.org"
+  aws:allowedAccountIds:
+    - secure: AAABAHPUjczVqN5ZDOYIID1qb0sBP4iMDNN3cRNe6OO+YLkBzifnt/ViYcg=
+  frontend-cdn:retained_reader_arns:
+    - secure: AAABAFEtYaTz8bSA02hPBTC0fDHq/nSXHDerOLbVMNXc7VJj/5lDRk4qgi737OkXcLgC+DjKHbJGMz6fL+CNxjNIymNxO0LJrs8uS1C7S8hCTIHXcFwwGjLR+Q==

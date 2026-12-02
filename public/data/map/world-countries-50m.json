@@ -13,7 +13,12 @@
           "id": "country::VNM",
           "properties": { "name": "Vietnam" }
         },
-        { "type": "MultiPolygon", "arcs": [[[28]], [[29]], [[30]], [[31]], [[32, 33, 34, 35]]], "id": "country::VEN", "properties": { "name": "Venezuela" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[28]], [[29]], [[30]], [[31]], [[32, 33, 34, 35]]],
+          "id": "country::VEN",
+          "properties": { "name": "Venezuela" }
+        },
         { "type": "Polygon", "arcs": [[36]], "id": "country::VAT", "properties": { "name": "Holy See (Vatican City State)" } },
         {
           "type": "MultiPolygon",
@@ -21,7 +26,12 @@
           "id": "country::VUT",
           "properties": { "name": "Vanuatu" }
         },
-        { "type": "MultiPolygon", "arcs": [[[51, 52, 53, 54, 55], [56]], [[57]], [[58]]], "id": "country::UZB", "properties": { "name": "Uzbekistan" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[51, 52, 53, 54, 55], [56]], [[57]], [[58]]],
+          "id": "country::UZB",
+          "properties": { "name": "Uzbekistan" }
+        },
         { "type": "Polygon", "arcs": [[59, 60, 61]], "id": "country::URY", "properties": { "name": "Uruguay" } },
         {
           "type": "MultiPolygon",
@@ -29,7 +39,12 @@
           "id": "country::FSM",
           "properties": { "name": "Micronesia, Federated States of" }
         },
-        { "type": "MultiPolygon", "arcs": [[[67]], [[68]], [[69]], [[70]], [[71]]], "id": "country::MHL", "properties": { "name": "Marshall Islands" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[67]], [[68]], [[69]], [[70]], [[71]]],
+          "id": "country::MHL",
+          "properties": { "name": "Marshall Islands" }
+        },
         {
           "type": "MultiPolygon",
           "arcs": [[[72]], [[73]], [[74]], [[75]], [[76]], [[77]]],
@@ -352,7 +367,12 @@
         { "type": "MultiPolygon", "arcs": [[[509]], [[510]]], "id": "country::STP", "properties": { "name": "Sao Tome and Principe" } },
         { "type": "Polygon", "arcs": [[511]], "id": "country::SMR", "properties": { "name": "San Marino" } },
         { "type": "MultiPolygon", "arcs": [[[512]], [[513]]], "id": "country::WSM", "properties": { "name": "Samoa" } },
-        { "type": "MultiPolygon", "arcs": [[[514]], [[515]], [[516]]], "id": "country::VCT", "properties": { "name": "Saint Vincent and the Grenadines" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[514]], [[515]], [[516]]],
+          "id": "country::VCT",
+          "properties": { "name": "Saint Vincent and the Grenadines" }
+        },
         { "type": "Polygon", "arcs": [[517]], "id": "country::LCA", "properties": { "name": "Saint Lucia" } },
         { "type": "MultiPolygon", "arcs": [[[518]], [[519]]], "id": "country::KNA", "properties": { "name": "Saint Kitts and Nevis" } },
         { "type": "Polygon", "arcs": [[-295, -353, 520, 521]], "id": "country::RWA", "properties": { "name": "Rwanda" } },
@@ -470,7 +490,12 @@
           "id": "country::PRT",
           "properties": { "name": "Portugal" }
         },
-        { "type": "Polygon", "arcs": [[-290, -472, 654, 655, 656, 657, 658, -637, 659, 660]], "id": "country::POL", "properties": { "name": "Poland" } },
+        {
+          "type": "Polygon",
+          "arcs": [[-290, -472, 654, 655, 656, 657, 658, -637, 659, 660]],
+          "id": "country::POL",
+          "properties": { "name": "Poland" }
+        },
         {
           "type": "MultiPolygon",
           "arcs": [
@@ -692,7 +717,12 @@
           "properties": { "name": "North Macedonia" }
         },
         { "type": "Polygon", "arcs": [[926, 927, 928]], "id": "country::LUX", "properties": { "name": "Luxembourg" } },
-        { "type": "MultiPolygon", "arcs": [[[-639, 929]], [[-636, 930, 931, 932, -660]]], "id": "country::LTU", "properties": { "name": "Lithuania" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-639, 929]], [[-636, 930, 931, 932, -660]]],
+          "id": "country::LTU",
+          "properties": { "name": "Lithuania" }
+        },
         { "type": "Polygon", "arcs": [[-371, 933]], "id": "country::LIE", "properties": { "name": "Liechtenstein" } },
         { "type": "Polygon", "arcs": [[-315, 934, 935, -397, 936, -812, 937]], "id": "country::LBY", "properties": { "name": "Libya" } },
         { "type": "Polygon", "arcs": [[-479, 938, 939, 940]], "id": "country::LBR", "properties": { "name": "Liberia" } },
@@ -785,8 +815,18 @@
           "id": "country::ITA",
           "properties": { "name": "Italy" }
         },
-        { "type": "Polygon", "arcs": [[-367, -987, 1032, -985, 1033, 1034, 1035, 1036, -942]], "id": "country::ISR", "properties": { "name": "Israel" } },
-        { "type": "MultiPolygon", "arcs": [[[-1036, 1037, 1038]], [[-986, -1033]]], "id": "country::PSE", "properties": { "name": "Palestine, State of" } },
+        {
+          "type": "Polygon",
+          "arcs": [[-367, -987, 1032, -985, 1033, 1034, 1035, 1036, -942]],
+          "id": "country::ISR",
+          "properties": { "name": "Israel" }
+        },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-1036, 1037, 1038]], [[-986, -1033]]],
+          "id": "country::PSE",
+          "properties": { "name": "Palestine, State of" }
+        },
         { "type": "MultiPolygon", "arcs": [[[1039]], [[-269, 1040]]], "id": "country::IRL", "properties": { "name": "Ireland" } },
         { "type": "Polygon", "arcs": [[-309, 1041, 1042, -953, -503, -983, -365]], "id": "country::IRQ", "properties": { "name": "Iraq" } },
         {
@@ -958,7 +998,12 @@
         },
         { "type": "Polygon", "arcs": [[1205]], "id": "country::ISL", "properties": { "name": "Iceland" } },
         { "type": "Polygon", "arcs": [[-288, -643, -490, 1206, -477, 1207, -469]], "id": "country::HUN", "properties": { "name": "Hungary" } },
-        { "type": "MultiPolygon", "arcs": [[[-817, 1208, 1209, 1210, 1211]], [[1212]], [[1213]]], "id": "country::HND", "properties": { "name": "Honduras" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-817, 1208, 1209, 1210, 1211]], [[1212]], [[1213]]],
+          "id": "country::HND",
+          "properties": { "name": "Honduras" }
+        },
         { "type": "MultiPolygon", "arcs": [[[1214, 1215]], [[1216]], [[1217]]], "id": "country::HTI", "properties": { "name": "Haiti" } },
         { "type": "Polygon", "arcs": [[-33, 1218, -388, 1219]], "id": "country::GUY", "properties": { "name": "Guyana" } },
         {
@@ -1082,7 +1127,12 @@
           "id": "country::NCL",
           "properties": { "name": "New Caledonia" }
         },
-        { "type": "MultiPolygon", "arcs": [[[1351]], [[1352]], [[1353]]], "id": "country::ATF", "properties": { "name": "French Southern Antarctic Lands" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[1351]], [[1352]], [[1353]]],
+          "id": "country::ATF",
+          "properties": { "name": "French Southern Antarctic Lands" }
+        },
         { "type": "MultiPolygon", "arcs": [[[1354]], [[1355]], [[1356]]], "id": "country::ALA", "properties": { "name": "Åland" } },
         {
           "type": "MultiPolygon",
@@ -1118,8 +1168,18 @@
           "properties": { "name": "Fiji" }
         },
         { "type": "Polygon", "arcs": [[-393, -401, 1385, 1386, -445, -442, -976]], "id": "country::ETH", "properties": { "name": "Ethiopia" } },
-        { "type": "MultiPolygon", "arcs": [[[-945, 1387, -551]], [[1388]], [[1389]], [[1390]]], "id": "country::EST", "properties": { "name": "Estonia" } },
-        { "type": "MultiPolygon", "arcs": [[[-400, 1391, 1392, -1386]], [[1393]], [[1394]]], "id": "country::ERI", "properties": { "name": "Eritrea" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-945, 1387, -551]], [[1388]], [[1389]], [[1390]]],
+          "id": "country::EST",
+          "properties": { "name": "Estonia" }
+        },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-400, 1391, 1392, -1386]], [[1393]], [[1394]]],
+          "id": "country::ERI",
+          "properties": { "name": "Eritrea" }
+        },
         { "type": "MultiPolygon", "arcs": [[[1395]], [[-1301, 1396, 1397]]], "id": "country::GNQ", "properties": { "name": "Equatorial Guinea" } },
         { "type": "Polygon", "arcs": [[-1210, 1398, -1233]], "id": "country::SLV", "properties": { "name": "El Salvador" } },
         { "type": "Polygon", "arcs": [[-398, -936, 1399, -1038, -1035, 1400]], "id": "country::EGY", "properties": { "name": "Egypt" } },
@@ -1284,7 +1344,12 @@
           "properties": { "name": "Chile" }
         },
         { "type": "Polygon", "arcs": [[-396, 1555, 1556, -803, -813, -937]], "id": "country::TCD", "properties": { "name": "Chad" } },
-        { "type": "Polygon", "arcs": [[-391, -1484, -1487, 1557, -1556, -395]], "id": "country::CAF", "properties": { "name": "Central African Republic" } },
+        {
+          "type": "Polygon",
+          "arcs": [[-391, -1484, -1487, 1557, -1556, -395]],
+          "id": "country::CAF",
+          "properties": { "name": "Central African Republic" }
+        },
         {
           "type": "MultiPolygon",
           "arcs": [[[1558]], [[1559]], [[1560]], [[1561]], [[1562]], [[1563]], [[1564]], [[1565]]],
@@ -1440,7 +1505,12 @@
           "properties": { "name": "Canada" }
         },
         { "type": "Polygon", "arcs": [[-804, -1557, -1558, -1486, -1302, -1398, 1708]], "id": "country::CMR", "properties": { "name": "Cameroon" } },
-        { "type": "MultiPolygon", "arcs": [[[1709]], [[1710]], [[-20, 1711, -338, -947]]], "id": "country::KHM", "properties": { "name": "Cambodia" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[1709]], [[1710]], [[-20, 1711, -338, -947]]],
+          "id": "country::KHM",
+          "properties": { "name": "Cambodia" }
+        },
         {
           "type": "MultiPolygon",
           "arcs": [
@@ -1539,7 +1609,12 @@
           "id": "country::AZE",
           "properties": { "name": "Azerbaijan" }
         },
-        { "type": "Polygon", "arcs": [[-370, -1289, -1449, -470, -1208, -476, -1023, -372, -934]], "id": "country::AUT", "properties": { "name": "Austria" } },
+        {
+          "type": "Polygon",
+          "arcs": [[-370, -1289, -1449, -470, -1208, -476, -1023, -372, -934]],
+          "id": "country::AUT",
+          "properties": { "name": "Austria" }
+        },
         {
           "type": "MultiPolygon",
           "arcs": [
@@ -1606,7 +1681,12 @@
           "properties": { "name": "Argentina" }
         },
         { "type": "MultiPolygon", "arcs": [[[1843]], [[1844]]], "id": "country::ATG", "properties": { "name": "Antigua and Barbuda" } },
-        { "type": "MultiPolygon", "arcs": [[[-1482, 1845, -1488]], [[-6, -855, 1846, -1480]]], "id": "country::AGO", "properties": { "name": "Angola" } },
+        {
+          "type": "MultiPolygon",
+          "arcs": [[[-1482, 1845, -1488]], [[-6, -855, 1846, -1480]]],
+          "id": "country::AGO",
+          "properties": { "name": "Angola" }
+        },
         { "type": "Polygon", "arcs": [[-410, -1306]], "id": "country::AND", "properties": { "name": "Andorra" } },
         { "type": "Polygon", "arcs": [[-316, -938, -811, -900, -896, -863, -860, 1847]], "id": "country::DZA", "properties": { "name": "Algeria" } },
         { "type": "Polygon", "arcs": [[-867, -955, -925, -1276, 1848]], "id": "country::ALB", "properties": { "name": "Albania" } },

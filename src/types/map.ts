@@ -19,4 +19,4 @@ export type TWorldMapData = {
   countries: Record<string, TWorldMapCountryData>;
   loaded: boolean;
   error: boolean;
-}
+};

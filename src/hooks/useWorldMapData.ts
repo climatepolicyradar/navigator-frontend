@@ -10,8 +10,6 @@ import { ThemeContext } from "@/context/ThemeContext";
 import { taxonomyQueryOptions } from "@/hooks/useTaxonomy";
 import { TLabelCategoryValue, TNestedSearchLabel, TSearchQueryRule, TWorldMapCountryData, TWorldMapData } from "@/types";
 
-// TODO: Exclude EU, Western Sahara ESH, Antarctica?
-
 const getCategoryFilter = (category: TLabelCategoryValue): TSearchQueryRule => ({
   field: "labels.value.id",
   op: "contains",
