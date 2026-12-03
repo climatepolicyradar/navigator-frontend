@@ -1,6 +1,6 @@
 import { SHARED_LABEL_PATTERNS } from "@/constants/labels";
 import { TThemeConfig } from "@/types";
-import { and } from "@/utils/data-in/labelConditions";
+import { and } from "@/utils/labels/labelConditions";
 
 const config: TThemeConfig = {
   documentTypeLabels: [
