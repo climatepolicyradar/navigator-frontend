@@ -30,12 +30,6 @@
     "environment": "staging"
   },
   {
-    "project": "staging-observability",
-    "work-dir": "infra/observability",
-    "stack-name": "climatepolicyradar/frontend-observability/staging",
-    "environment": "staging"
-  },
-  {
     "project": "production-frontend-cpr",
     "work-dir": "infra",
     "stack-name": "climatepolicyradar/frontend/cpr-production",

@@ -123,14 +123,12 @@ jobs:
     secrets: inherit
     needs: [changes]
     if: needs.changes.outputs.run-observability-pulumi-up == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: [staging, production]
+    # Production only: staging is not user facing, so synthetic checks there
+    # cost executions without protecting anyone.
     with:
-      environment: ${{ matrix.environment }}
+      environment: production
       working-directory: ./infra/observability
-      stack: climatepolicyradar/frontend-observability/${{ matrix.environment }}
+      stack: climatepolicyradar/frontend-observability/production
       # Grafana only - no AWS resources in this project, so no role to assume.
       aws-role: ""
 
