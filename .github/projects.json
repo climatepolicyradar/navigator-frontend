@@ -90,5 +90,12 @@
     "stack-name": "climatepolicyradar/frontend-cdn/staging",
     "environment": "staging",
     "aws-role": "ci/ci-frontend-cdn-staging"
+  },
+  {
+    "project": "production-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/production",
+    "environment": "production",
+    "aws-role": "ci/ci-frontend-cdn-production"
   }
 ]
