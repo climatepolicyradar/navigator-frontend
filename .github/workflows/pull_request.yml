@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload vitest results to Trunk.io
         if: always()
-        uses: trunk-io/analytics-uploader@v2
+        uses: trunk-io/analytics-uploader@v3
         with:
           junit-paths: "**/vitest.xml"
           token: ${{ secrets.TRUNK_TOKEN }}
@@ -211,7 +211,7 @@ jobs:
 
       - name: Upload Test Results to Trunk.io
         if: always()
-        uses: trunk-io/analytics-uploader@v2
+        uses: trunk-io/analytics-uploader@v3
         env:
           THEME: ${{ matrix.theme }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
@@ -310,7 +310,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           # A stack's own role from cpr-aws-iam when projects.json names one,
           # otherwise the shared infra role.

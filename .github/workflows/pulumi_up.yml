@@ -65,7 +65,7 @@ jobs:
 
       - name: Configure AWS credentials
         if: inputs.aws-role != ''
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ inputs.aws-role }}
           role-session-name: GitHub_Pulumi_up_${{ inputs.environment }}
