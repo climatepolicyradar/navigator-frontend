@@ -1,6 +1,7 @@
 import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
+import { getApprovedYearFromEvents } from "@/helpers/getApprovedYearFromEvents";
 import { getSumUSD } from "@/helpers/getSumUSD";
 import { isProject, TGraphDocument, TChildDocument } from "@/types";
 import { documentType, geographies, labelValues } from "@/utils/labels";
@@ -79,14 +80,9 @@ const MetadataItem = ({ label, values }: MetadataItemProps) => {
   );
 };
 
-const approvalYear = (family: TGraphDocument): string | null => {
-  const approval = family.events.find((event) => ["approved", "project approved", "published"].includes(event.value.toLowerCase()));
-  return approval?.timestamp ? String(new Date(approval.timestamp).getUTCFullYear()) : null;
-};
-
 const getMetadataItems = (family: TGraphDocument, type: string | null): TMetadataItem[] => {
   const project = isProject(family) ? family.attributes : null;
-  const year = approvalYear(family);
+  const year = getApprovedYearFromEvents(family.events);
   const fund = getDocumentTypeLabel(family.labels);
 
   const items: TMetadataItem[] = [

@@ -2,31 +2,25 @@ import orderBy from "lodash/orderBy";
 import { Fragment, ReactNode } from "react";
 
 import { ConceptLink } from "@/components/molecules/conceptLink/ConceptLink";
-import { ID_SEPARATOR } from "@/constants/chars";
-import { IFamilyDocumentTopics, IMetadata } from "@/types";
+import { IMetadata, TPrincipal } from "@/types";
 import { scrollToBlock } from "@/utils/blocks/scrollToBlock";
+import { childMentions } from "@/utils/labels";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import { pluralise } from "@/utils/pluralise";
 import { joinNodes } from "@/utils/reactNode";
 import { firstCase } from "@/utils/text/firstCase";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
 const MAX_SHOWN_TOPICS = 3;
 
-export const getTopicsMetadataItem = (familyTopics: IFamilyDocumentTopics): IMetadata | null => {
-  if (!familyTopicsHasTopics(familyTopics)) return null;
-
-  // Prepare data needed to populate topics
-  const topicsData = flattenCountedLabels(familyTopics.topics);
-
-  // Get the most referenced topics and how many will be hidden
-  const sortedTopicCounts = orderBy(Object.entries(familyTopics.conceptCounts), ["1"], ["desc"]);
-  const topics = sortedTopicCounts
-    .map(([wikibaseId, topicCount]) => {
-      const topic = topicsData.find((concept) => concept.id === `concept${ID_SEPARATOR}${wikibaseId}`);
-      return topic ? { topic, topicCount } : null;
-    })
-    .filter((topic) => topic);
+export const getTopicsMetadataItem = (family: TPrincipal): IMetadata | null => {
+  const topics = orderBy(
+    flattenCountedLabels(family.taxonomy ?? [])
+      .filter((topic) => topic.type === "concept")
+      .map((topic) => ({ topic, topicCount: childMentions(family, topic.id) }))
+      .filter(({ topicCount }) => topicCount > 0),
+    ["topicCount"],
+    ["desc"]
+  );
   const visibleTopics = topics.slice(0, MAX_SHOWN_TOPICS);
   const hiddenTopicsCount = Math.max(0, topics.length - MAX_SHOWN_TOPICS);
 

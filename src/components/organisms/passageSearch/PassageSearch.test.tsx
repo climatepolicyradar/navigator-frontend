@@ -165,15 +165,13 @@ const renderWith = (ui: React.ReactElement) => {
 // The document page: one document, with the PDF preview alongside the results.
 const renderWithPreview = (initialParams: Record<string, unknown> = {}) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(<PassageSearch taxonomy={[]} labelsLoaded documents={[mainDocument]} preview={mainPreview} enablePreview />);
+  return renderWith(<PassageSearch taxonomy={[]} documents={[mainDocument]} preview={mainPreview} enablePreview />);
 };
 
 // The principal page: several documents, full width, no preview.
 const renderPrincipal = (initialParams: Record<string, unknown> = {}, documents = principalDocuments) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(
-    <PassageSearch taxonomy={[]} labelsLoaded documents={documents} documentsLabel="Documents in this Law" subject="these documents" />
-  );
+  return renderWith(<PassageSearch taxonomy={[]} documents={documents} documentsLabel="Documents in this Law" subject="these documents" />);
 };
 
 // The principal-scoped panel as it is actually mounted, with the principal id it belongs to.
@@ -182,7 +180,6 @@ const renderWithPrincipalId = (initialParams: Record<string, unknown> = {}, docu
   return renderWith(
     <PassageSearch
       taxonomy={[]}
-      labelsLoaded
       documents={documents}
       principalId="CCLW.family.1.0"
       documentsLabel="Documents in this Law"
@@ -475,7 +472,7 @@ describe("PassageSearch", () => {
       Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
       return renderWith(
         <SearchLevelContext value="principal">
-          <PassageSearch taxonomy={[]} labelsLoaded documents={principalDocuments} subject="these documents" />
+          <PassageSearch taxonomy={[]} documents={principalDocuments} subject="these documents" />
         </SearchLevelContext>
       );
     };
@@ -673,7 +670,7 @@ describe("PassageSearch", () => {
     });
 
     it("offers no preview when the document has no CDN copy", async () => {
-      renderWith(<PassageSearch taxonomy={[]} labelsLoaded documents={[mainDocument]} preview={null} enablePreview />);
+      renderWith(<PassageSearch taxonomy={[]} documents={[mainDocument]} preview={null} enablePreview />);
 
       await screen.findByText("Search passages");
       expect(screen.queryByText(/^page:/)).not.toBeInTheDocument();
