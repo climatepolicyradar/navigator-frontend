@@ -10,6 +10,7 @@ here.
 | Stack     | Bucket                            | Hostname                                      |
 | --------- | --------------------------------- | --------------------------------------------- |
 | `sandbox` | `cpr-sandbox-document-cache-test` | `sandbox-test-cdn.dev.climatepolicyradar.org` |
+| `staging` | `cpr-staging-document-cache`      | `cdn.dev.climatepolicyradar.org`              |
 
 `sandbox-test-cdn.dev` serves the PDFs that `navigator-data-pipeline`'s
 scheduled integration tests download.

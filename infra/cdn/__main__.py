@@ -29,6 +29,14 @@ aliases = config.require_object("aliases")
 # distribution this one replaces, kept as the rollback path until the move has
 # settled. A secret, because the ARNs contain another account's id.
 retained_reader_arns = config.get_secret_object("retained_reader_arns") or []
+# Each stack copies the cpr account's distribution it replaces, and those were
+# set up by hand differently, so these differ per stack.
+http_version = config.get("http_version") or "http2"
+waf_enabled = config.get_bool("waf_enabled")
+waf_enabled = True if waf_enabled is None else waf_enabled
+# Denies any request to the bucket that isn't over HTTPS. CloudFront always
+# reaches S3 over HTTPS, so this never affects the distribution.
+deny_insecure_transport = config.get_bool("deny_insecure_transport") or False
 
 # Explicit providers do not inherit the stack's aws:defaultTags, so pass them in
 # for the us-east-1 resources to be tagged too.
@@ -104,35 +112,37 @@ def _managed_rule_group(priority: int, name: str) -> aws.wafv2.WebAclRuleArgs:
     )
 
 
-# The same rules as the web ACL the CloudFront console created for the cpr
-# account's distribution this replaces.
-web_acl_name = f"cdn-{pulumi.get_stack()}-waf"
-web_acl = aws.wafv2.WebAcl(
-    "cdn",
-    name=web_acl_name,
-    scope="CLOUDFRONT",
-    default_action=aws.wafv2.WebAclDefaultActionArgs(allow={}),
-    rules=[
-        _managed_rule_group(0, "AWSManagedRulesAmazonIpReputationList"),
-        _managed_rule_group(1, "AWSManagedRulesCommonRuleSet"),
-        _managed_rule_group(2, "AWSManagedRulesKnownBadInputsRuleSet"),
-    ],
-    visibility_config=aws.wafv2.WebAclVisibilityConfigArgs(
-        sampled_requests_enabled=True,
-        cloudwatch_metrics_enabled=True,
-        metric_name=web_acl_name,
-    ),
-    opts=pulumi.ResourceOptions(provider=us_east_1),
-)
+# The same rules as the web ACL the CloudFront console created for a cpr
+# account distribution this replaces. Not every one had a web ACL.
+web_acl = None
+if waf_enabled:
+    web_acl_name = f"cdn-{pulumi.get_stack()}-waf"
+    web_acl = aws.wafv2.WebAcl(
+        "cdn",
+        name=web_acl_name,
+        scope="CLOUDFRONT",
+        default_action=aws.wafv2.WebAclDefaultActionArgs(allow={}),
+        rules=[
+            _managed_rule_group(0, "AWSManagedRulesAmazonIpReputationList"),
+            _managed_rule_group(1, "AWSManagedRulesCommonRuleSet"),
+            _managed_rule_group(2, "AWSManagedRulesKnownBadInputsRuleSet"),
+        ],
+        visibility_config=aws.wafv2.WebAclVisibilityConfigArgs(
+            sampled_requests_enabled=True,
+            cloudwatch_metrics_enabled=True,
+            metric_name=web_acl_name,
+        ),
+        opts=pulumi.ResourceOptions(provider=us_east_1),
+    )
 
 distribution = aws.cloudfront.Distribution(
     "cdn",
     comment=f"CDN ({pulumi.get_stack()})",
     enabled=True,
     is_ipv6_enabled=True,
-    http_version="http2",
+    http_version=http_version,
     price_class="PriceClass_All",
-    web_acl_id=web_acl.arn,
+    web_acl_id=web_acl.arn if web_acl else None,
     aliases=aliases,
     origins=[
         aws.cloudfront.DistributionOriginArgs(
@@ -166,8 +176,39 @@ distribution = aws.cloudfront.Distribution(
     ),
 )
 
-# This is the bucket's whole policy, replacing the one written by hand, which
-# granted only the cpr account's distribution.
+bucket_policy_statements: list = [
+    {
+        "Sid": "AllowCloudFrontServicePrincipal",
+        "Effect": "Allow",
+        "Principal": {"Service": "cloudfront.amazonaws.com"},
+        "Action": "s3:GetObject",
+        "Resource": f"{bucket.arn}/*",
+        "Condition": {
+            "StringEquals": {
+                "AWS:SourceArn": pulumi.Output.all(
+                    distribution.arn, retained_reader_arns
+                ).apply(lambda args: [args[0], *args[1]])
+            }
+        },
+    }
+]
+# Staging's hand-written policy had this; sandbox's didn't. Sandbox was copied
+# from the cpr account as it was, so it is off there for now.
+# TODO: review whether to turn it on for sandbox too.
+if deny_insecure_transport:
+    bucket_policy_statements.append(
+        {
+            "Sid": "DenyInsecureTransport",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": f"{bucket.arn}/*",
+            "Condition": {"Bool": {"aws:SecureTransport": "false"}},
+        }
+    )
+
+# This is the bucket's whole policy, replacing the one written by hand in each
+# account, which granted the cpr account's distribution.
 bucket_policy = aws.s3.BucketPolicy(
     "cdn",
     bucket=bucket.id,
@@ -175,22 +216,7 @@ bucket_policy = aws.s3.BucketPolicy(
         {
             "Version": "2012-10-17",
             "Id": "PolicyForCloudFrontPrivateContent",
-            "Statement": [
-                {
-                    "Sid": "AllowCloudFrontServicePrincipal",
-                    "Effect": "Allow",
-                    "Principal": {"Service": "cloudfront.amazonaws.com"},
-                    "Action": "s3:GetObject",
-                    "Resource": f"{bucket.arn}/*",
-                    "Condition": {
-                        "StringEquals": {
-                            "AWS:SourceArn": pulumi.Output.all(
-                                distribution.arn, retained_reader_arns
-                            ).apply(lambda args: [args[0], *args[1]])
-                        }
-                    },
-                }
-            ],
+            "Statement": bucket_policy_statements,
         }
     ),
 )

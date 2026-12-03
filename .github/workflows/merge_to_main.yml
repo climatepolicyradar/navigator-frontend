@@ -166,6 +166,18 @@ jobs:
       # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
       aws-role: ci/ci-frontend-cdn-sandbox
 
+  cdn-pulumi-up-staging:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'staging-cdn')
+    with:
+      environment: staging
+      working-directory: ./infra/cdn
+      stack: climatepolicyradar/frontend-cdn/staging
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci/ci-frontend-cdn-staging
+
   storybook:
     runs-on: ubuntu-latest
     env:

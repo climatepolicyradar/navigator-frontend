@@ -65,6 +65,10 @@ sandbox-cdn:
   - infra/cdn/Pulumi.sandbox.yaml
   - *cdn
 
+staging-cdn:
+  - infra/cdn/Pulumi.staging.yaml
+  - *cdn
+
 production-frontend-cpr:
   - infra/Pulumi.cpr-production.yaml
   - *frontend
