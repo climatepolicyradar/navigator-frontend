@@ -2,8 +2,6 @@ config:
   aws:region: eu-west-1
   frontend:adobe_api_key:
     secure: AAABAAey8VJrwFYAkMiu1VTNJ/rFYunRk5Jc3wsefCUOkXp+s/KLvz9L725/J6uxreTdiSEEHm97p+VquxMV2Q==
-  frontend:backend_api_token:
-    secure: AAABAIyEO1UAQJY7WCdFTZMzyyC5IRkD4XrWlyxSNBS6y6TG2Nq4EMEBk4ifxk2zMdkzYy3IaPp/Izq9QzBNNB62hAX++TKM09tTeiiXD3AUQgsZxSTiUTTSRxQb/PU9dAtHhxTUInjlYebBn2ePHkyTjlwZgzIcQVUj15LaepePYRmOFAae4Qepdjnx+qBXxM0wIL6Vg3iZBEhjDql7XYtx6EIN+enlWnAjYgDJoXSyUZ+00GFnaMZA2dagTFJK/F8oKE4aZohxURmAiziT+nPb3F8jCbPyg4eilHHcUB8g7idKUBnacHe73vkkismw1+zUY2ncA03eIeGnrYNnFtq2FVMhhqDZ+yweqj+CRUh+HkeXqhDpe+cNtoxZsnNw4+06YtAE5MJKjamz7UMkULDUXH1Z4ETOAoweg45LHz/VROEmJ3daGhgjs/HOZZg63tBNoA==
   frontend:backend_api_url: https://app.climatepolicyradar.org/api/v1
   frontend:cdn_url: https://cdn.climatepolicyradar.org
   frontend:app_url: https://www.climatecasechart.com

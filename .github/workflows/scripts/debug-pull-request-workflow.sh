@@ -48,7 +48,6 @@ create_env_file() {
 THEME=cpr
 NODE_ENV=test
 BACKEND_API_URL=http://localhost:8000
-BACKEND_API_TOKEN=test-token
 CONCEPTS_API_URL=http://localhost:8001
 TARGETS_URL=http://localhost:8002
 ROBOTS=true

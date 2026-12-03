@@ -3,8 +3,6 @@ config:
   frontend:adobe_api_key:
     secure: AAABAHjjo0GKudSURelrhXz0IAUsXwiYuwGZBHoIT2fuW1NqeMDvyhTMmLdvfNPbN6qt9YYzNjBHpje1tzUAVg==
   frontend:backend_api_url: https://app.climatepolicyradar.org/api/v1
-  frontend:backend_api_token:
-    secure: AAABAJuJoYsEfap+BBLw4YtYOK3DOVzT1j/+GcByqlYM1odwDCcdtODp+kkZ5FmmGvlr5pfPBtXjEzLhOe8g06k/lINule0XKzZZHoXlUrHhaoyhQcAtv0mGD3+eKnU6fFQFbnKFrVW+jHXlzVx5FPH4uK+/aSq2sPgFB9DtPqsIaerR4pvgadH6wHV19DJkYCTtimcx9eLNCWXFkRVbUC+mgJ1nSGK3L+JvaYqpXos+8iV75GAmg4Cco8NPyVtlvhFsq9VPXZo7jWX2XiAVpEMzc2ozPbajfVJ8OgpErSqcs/joYgTodvfFeUqJ+j1JCrlBvKoWk7zFkT+Oedo8SSJZwxDvQzW5O7Ao/6vNDz6shpeG1vnRx+fFPkCknLSDQzVWRW5427/mT4Rpi1qgqTuclxGcOU58HyOI0w75lSYoDTpX7wJNmCzAr8UxRLRGE0/4vRi+sBYrdAh/x7m2ETiDCK2XnIqWeuobqr9vjoL6vL1q2xH1R7EvZQVBTtAIt8ZBPfdIPvaK+5ijy3rClpZIodan+PG2b7eUmU2u9C783Yyuef5LBF+b1mQ4PLJgUUAYQWOcH6nVzXmJqfX2YLhUCwxeMF2COVkpPr5SyewDMrlqWTnYPzoBpAdeXMd/dtltvvag3UB9Lf+6XDGOwmi0u9NBMvQYNqezU4riPWzh+3r1vbKldYk4uUuug/ASb3r5ckqVUJbzMIfrMs6otCNoGoG/GZmZUN6+2Imc3/23WG6BeYfjkjbzeN8nn3Gx328rXhwyi42MXR7Jzg==
   frontend:app_url: https://climate-laws.org/
   frontend:cname: climate-laws.org
   frontend:redirect_file: default.json
