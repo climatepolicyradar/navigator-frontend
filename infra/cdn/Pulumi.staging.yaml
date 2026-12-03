@@ -7,14 +7,12 @@ config:
   # Created by navigator-data-pipeline's Pulumi, which sets no policy on it, so
   # this stack owns the bucket policy.
   frontend-cdn:bucket_name: cpr-staging-document-cache
-  # Moving the name from the cpr account's distribution without downtime is a
-  # wildcard move: this distribution takes *.dev first, then the exact name
-  # once the cpr distribution has let go of it. See README.md. Sandbox's move
-  # uses the same wildcard, and only one distribution can hold it, so this
-  # stack is deployed only once sandbox has claimed its exact name.
+  # The name moved here from the cpr account's distribution with a wildcard
+  # move (see README.md), so the certificate is still the *.dev wildcard. It
+  # covers the exact name, and replacing it would mean unprotecting it.
   frontend-cdn:certificate_domain: "*.dev.climatepolicyradar.org"
   frontend-cdn:aliases:
-    - "*.dev.climatepolicyradar.org"
+    - cdn.dev.climatepolicyradar.org
   # As the cpr account's staging distribution had them.
   frontend-cdn:http_version: http2and3
   frontend-cdn:waf_enabled: "false"
