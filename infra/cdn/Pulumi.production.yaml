@@ -7,15 +7,13 @@ config:
   # Created by navigator-data-pipeline's Pulumi, which sets no policy on it, so
   # this stack owns the bucket policy.
   frontend-cdn:bucket_name: cpr-production-document-cache
-  # Moving the name from the cpr account's distribution without downtime is a
-  # wildcard move: this distribution takes *.climatepolicyradar.org first, then
-  # the exact name once the cpr distribution has let go of it. See README.md.
-  # While it holds the wildcard, it also answers for any other
-  # climatepolicyradar.org name pointed at CloudFront that no distribution
-  # holds exactly, so keep that window short.
+  # The name moved here from the cpr account's distribution with a wildcard
+  # move (see README.md), so the certificate is still the
+  # *.climatepolicyradar.org wildcard. It covers the exact name, and replacing
+  # it would mean unprotecting it.
   frontend-cdn:certificate_domain: "*.climatepolicyradar.org"
   frontend-cdn:aliases:
-    - "*.climatepolicyradar.org"
+    - cdn.climatepolicyradar.org
   # As the cpr account's production distribution had them.
   frontend-cdn:viewer_protocol_policy: https-only
   frontend-cdn:waf_enabled: "false"
