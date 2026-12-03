@@ -5,7 +5,6 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     env: {
       theme: process.env.THEME,
       api_url: process.env.BACKEND_API_URL,
-      app_token: process.env.BACKEND_API_TOKEN,
     },
   });
 }

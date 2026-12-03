@@ -2,8 +2,8 @@ import axios from "axios";
 import type { AxiosError, AxiosInstance, AxiosResponse } from "axios";
 
 // Log a concise one-line summary of a failed request. Never log the full
-// AxiosError/response: that dumps headers, the request body and the app-token
-// JWT into the logs and buries the useful detail under Node internals.
+// AxiosError/response: that dumps headers and the request body into the logs
+// and buries the useful detail under Node internals.
 function logApiError(error: AxiosError) {
   const method = error.config?.method?.toUpperCase() ?? "REQUEST";
   const url = error.config?.url ?? "unknown";
@@ -13,31 +13,17 @@ function logApiError(error: AxiosError) {
 
 class ApiClient {
   private baseUrl: string;
-  private appToken: string;
   private axiosClient: AxiosInstance;
 
-  constructor(baseUrl = "", appToken = "") {
+  constructor(baseUrl = "") {
     if (baseUrl) {
       this.baseUrl = baseUrl;
     } else {
       this.baseUrl = process.env.BACKEND_API_URL;
     }
 
-    if (appToken) {
-      this.appToken = appToken;
-    } else {
-      this.appToken = process.env.BACKEND_API_TOKEN;
-    }
-
-    // In Axios, empty or undefined headers throw errors.
-    const headers: Record<string, string> = {};
-    if (this.appToken) {
-      headers["app-token"] = this.appToken;
-    }
-
     this.axiosClient = axios.create({
       baseURL: this.baseUrl,
-      headers,
     });
   }
 

@@ -83,7 +83,6 @@ if is_review_stack:
 pulumi.info(f"api_url: {api_url}")
 
 FRONTEND_ENV = {
-    "BACKEND_API_TOKEN": config.require("backend_api_token"),
     "BACKEND_API_URL": config.require("backend_api_url"),
     "THEME": theme,
     "ADOBE_API_KEY": config.require("adobe_api_key"),

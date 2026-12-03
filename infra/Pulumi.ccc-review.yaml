@@ -3,8 +3,6 @@ config:
   frontend:adobe_api_key:
     secure: AAABACtwzOlFVqCCfINt1z++cFen+jI9Qi7W3QCFiBmnzo7G7TpUr0/sV0ciJj+43mNhVF4yJPA2B9j3R7HrtQ==
   frontend:app_url: https://www.climatecasechart.com
-  frontend:backend_api_token:
-    secure: AAABAJwPFMVhOZ3UL7E+3C2NAzHGl6GkCNnjZ+U3M5aGCK/F7S2jQ+x66o2F8GI4KzIMaNYBTAdsAVR9qO9AkLlQJxv5+XeyUmxg4m3AhySyIqvvwvQqRhN+XEiuZm0i/IUkLl0gMt2JLaf2C00QdiU2AuVyogANP2y7NLq2NMU16klpiGpFOdPXRWVv0BI1UJdH1R/KD8fRwymAkM6TLtR7LrSqnG97vdTcgnDMO3KrNHSFMuI8XJ2F7v1uOu0c27z4Cee4IhDjmnb39rnqD3FyAGGSOzREebYLeOHp0wu3N8ZD0MG4Bet34aPiCQBYmtUzPH9KqDOoaab6EpKyHjIpiK+c9VZePhabrsbFlXe7RbNM+JNchAEMqteQk7kQdTzjGDdb0PnPOW+slnPccTGdvR/Sl4UNPwbFLtkEFznvbXFHLYE9o9FBVzuaSyGbR7BY0Q==
   frontend:backend_api_url: https://app.climatepolicyradar.org/api/v1
   frontend:cdn_url: https://cdn.climatepolicyradar.org
   frontend:concepts_api_url: https://api.climatepolicyradar.org

@@ -15,7 +15,6 @@ import { createContext, useContext } from "react";
 
 const publicRuntimeEnvConfig = [
   "BACKEND_API_URL",
-  "BACKEND_API_TOKEN",
   "TARGETS_URL",
   "CDN_URL",
   "CONCEPTS_API_URL",

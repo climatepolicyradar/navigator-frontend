@@ -3,8 +3,6 @@ config:
   frontend:adobe_api_key:
     secure: AAABAJvs8NjUHkRQDwWOj5n09/5TmtRgOxA06/fYPlve59n7VTHlQXxVVyu0CSow8/tMwVDRroync3Su08/zaA==
   frontend:backend_api_url: https://cpr.staging.climatepolicyradar.org/api/v1
-  frontend:backend_api_token:
-    secure: AAABAK0MID1rGm7CQg8GVllzUqtXiWV3aGV+URJO/lKOREE44zL9/AQIDXz90wkdlwRSTjl0OgBBof/9nX/C/OWiKuUxlecANDjL/jHlu+6t+RGfNRJfLjtjSnM4wTAf/Fa5G5UALGXD/PrUjSu8vkWyFTOCKDusPP3MjS/Oqi+CAqMZPCdfdIn6HbSRQRtnoY/C30/tkxSUrxR7jfgRx33h7YT/6fhCEPBhCKNi6ks3AWKJRyMwk2Xw9rPncITQw652fpCmN+WGVgscL1qlNZApcpo+oTkqmDRT9FojU5Backdzq8GZ8mkdSwnbOpMpyW5RpL7tYvMIc4i58L5lwd8OfPwMOgkbHAuwHeLEjExNe35hfILiI0JRZ7fiLj8nZP/oaoRKDUJO9JiwJuyYkJDJ+7Il4E4uYFxCxz/VQBLHZWyDW+yU9+jQwzD0Pyeyx8EWxQV+7FJEti7MESW/aH0nBHPCkqFoyuzoBC/lVtBWFwlH+cJsS/LUhlvqeKZ7xRl+uq5A027BonRzcy/I1NoDa8tcrRrsxclg7+zqYl0+69XB2mXP1pqI7sPh7JHKMtxI4ug=
   frontend:docker_tag: 1.0.5-beta
   frontend:app_url:
     secure: AAABAPaTtiZZQZrrKk6MOjDmC53cyLM0zy2ZT1p+U5OEi/PR2gkgogdAE9vrAlO3VB/f/jpwyFXBsMGqik/O5Ibex60ULFNdioc=
