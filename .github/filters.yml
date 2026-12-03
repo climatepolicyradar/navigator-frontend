@@ -69,6 +69,10 @@ staging-cdn:
   - infra/cdn/Pulumi.staging.yaml
   - *cdn
 
+production-cdn:
+  - infra/cdn/Pulumi.production.yaml
+  - *cdn
+
 production-frontend-cpr:
   - infra/Pulumi.cpr-production.yaml
   - *frontend

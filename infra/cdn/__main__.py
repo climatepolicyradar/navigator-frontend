@@ -32,6 +32,8 @@ retained_reader_arns = config.get_secret_object("retained_reader_arns") or []
 # Each stack copies the cpr account's distribution it replaces, and those were
 # set up by hand differently, so these differ per stack.
 http_version = config.get("http_version") or "http2"
+# Sandbox and staging serve plain HTTP too; production only serves HTTPS.
+viewer_protocol_policy = config.get("viewer_protocol_policy") or "allow-all"
 waf_enabled = config.get_bool("waf_enabled")
 waf_enabled = True if waf_enabled is None else waf_enabled
 # Denies any request to the bucket that isn't over HTTPS. CloudFront always
@@ -153,8 +155,7 @@ distribution = aws.cloudfront.Distribution(
     ],
     default_cache_behavior=aws.cloudfront.DistributionDefaultCacheBehaviorArgs(
         target_origin_id=ORIGIN_ID,
-        # Matches the distribution this replaces, which serves plain HTTP too.
-        viewer_protocol_policy="allow-all",
+        viewer_protocol_policy=viewer_protocol_policy,
         allowed_methods=["GET", "HEAD"],
         cached_methods=["GET", "HEAD"],
         compress=True,

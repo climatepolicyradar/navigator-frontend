@@ -7,10 +7,11 @@ cache bucket. One stack per environment.
 The apps' own CloudFront distributions are in the main `infra` project, not
 here.
 
-| Stack     | Bucket                            | Hostname                                      |
-| --------- | --------------------------------- | --------------------------------------------- |
-| `sandbox` | `cpr-sandbox-document-cache-test` | `sandbox-test-cdn.dev.climatepolicyradar.org` |
-| `staging` | `cpr-staging-document-cache`      | `cdn.dev.climatepolicyradar.org`              |
+| Stack        | Bucket                            | Hostname                                      |
+| ------------ | --------------------------------- | --------------------------------------------- |
+| `sandbox`    | `cpr-sandbox-document-cache-test` | `sandbox-test-cdn.dev.climatepolicyradar.org` |
+| `staging`    | `cpr-staging-document-cache`      | `cdn.dev.climatepolicyradar.org`              |
+| `production` | `cpr-production-document-cache`   | `cdn.climatepolicyradar.org`                  |
 
 `sandbox-test-cdn.dev` serves the PDFs that `navigator-data-pipeline`'s
 scheduled integration tests download.
