@@ -252,7 +252,6 @@ if ecr_repo:
     pulumi.export("ecr_repository_name", ecr_repo.repository.name)
 
 if not is_review_template:
-    is_cpr_stack = stack in ["cpr-production", "cpr-staging"]
     name_prefix = review_name if review_name else tag_name()
 
     ecs_frontend_service = ExpressGatewayServiceComponent(
@@ -600,13 +599,7 @@ if not is_review_stack_or_template:
     # Create CloudFront distribution
     ########################################################################
 
-    # Get backend stack reference
-    backend_stack = pulumi.StackReference(f"climatepolicyradar/backend/{env}")
-    backend_service_url = backend_stack.get_output("ecs_express_service_url")
-
-    backend_service_url.apply(lambda url: pulumi.info(f"Backend app runner URL: {url}"))
-
-    # Create origins for both frontend and API
+    # Create origins
     origins = [
         OriginConfig(
             origin_id="frontend",
@@ -668,82 +661,6 @@ if not is_review_stack_or_template:
                 "target_origin_id": "next-static",
                 "viewer_protocol_policy": "redirect-to-https",
             }
-        )
-
-    if is_cpr_stack:
-        api_cache_policy = CloudFrontCachePolicy(
-            CachePolicyConfig(
-                name=f"Navigator{theme.upper()}FrontendAPI",
-                comment=f"{theme.upper()} Frontend API Cache Policy",
-                headers=HeaderConfig(
-                    behaviour=BehaviourOptions.WHITELIST,
-                    items=[
-                        "Authorization",
-                        "Accept",
-                        # CORS headers
-                        "Origin",
-                        "Access-Control-Request-Method",
-                        "Access-Control-Request-Headers",
-                        # CPR access Headers
-                        "app-token",
-                    ],
-                ),
-                cookies=CookieConfig(
-                    behaviour=BehaviourOptions.WHITELIST, items=["feature_flags"]
-                ),
-                query_strings=QueryStringConfig(behaviour=BehaviourOptions.ALL),
-            ),
-        )
-        # Define ordered cache behaviors for API routes
-        ordered_cache_behaviors.extend(
-            [
-                {
-                    "allowed_methods": [
-                        "GET",
-                        "HEAD",
-                        "OPTIONS",
-                        "PUT",
-                        "POST",
-                        "PATCH",
-                        "DELETE",
-                    ],
-                    "cached_methods": ["GET", "HEAD", "OPTIONS"],
-                    "cache_policy_id": api_cache_policy.policy.id,
-                    "compress": True,
-                    "path_pattern": "/api/tokens",
-                    "target_origin_id": "api",
-                    "viewer_protocol_policy": "redirect-to-https",
-                },
-                {
-                    "allowed_methods": [
-                        "GET",
-                        "HEAD",
-                        "OPTIONS",
-                        "PUT",
-                        "POST",
-                        "PATCH",
-                        "DELETE",
-                    ],
-                    "cached_methods": ["GET", "HEAD", "OPTIONS"],
-                    "cache_policy_id": api_cache_policy.policy.id,
-                    "compress": True,
-                    "path_pattern": "/api/v1/*",
-                    "target_origin_id": "api",
-                    "viewer_protocol_policy": "redirect-to-https",
-                },
-            ]
-        )
-
-        origins.append(
-            OriginConfig(
-                origin_id="api",
-                domain_name=cast(
-                    str,
-                    backend_service_url.apply(
-                        lambda url: cast(str, url).replace("https://", "")
-                    ),
-                ),
-            )
         )
 
     # Create the CloudFront distribution
