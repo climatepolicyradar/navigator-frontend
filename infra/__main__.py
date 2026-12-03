@@ -252,6 +252,7 @@ if ecr_repo:
     pulumi.export("ecr_repository_name", ecr_repo.repository.name)
 
 if not is_review_template:
+    is_cpr_stack = stack in ["cpr-production", "cpr-staging"]
     name_prefix = review_name if review_name else tag_name()
 
     ecs_frontend_service = ExpressGatewayServiceComponent(
@@ -661,6 +662,34 @@ if not is_review_stack_or_template:
                 "target_origin_id": "next-static",
                 "viewer_protocol_policy": "redirect-to-https",
             }
+        )
+
+    # No longer used by any cache behaviour. Kept for now because cache
+    # policies are protected, so removing it outright fails the deploy.
+    # TODO: unprotect it, deploy, then delete this block.
+    if is_cpr_stack:
+        CloudFrontCachePolicy(
+            CachePolicyConfig(
+                name=f"Navigator{theme.upper()}FrontendAPI",
+                comment=f"{theme.upper()} Frontend API Cache Policy",
+                headers=HeaderConfig(
+                    behaviour=BehaviourOptions.WHITELIST,
+                    items=[
+                        "Authorization",
+                        "Accept",
+                        # CORS headers
+                        "Origin",
+                        "Access-Control-Request-Method",
+                        "Access-Control-Request-Headers",
+                        # CPR access Headers
+                        "app-token",
+                    ],
+                ),
+                cookies=CookieConfig(
+                    behaviour=BehaviourOptions.WHITELIST, items=["feature_flags"]
+                ),
+                query_strings=QueryStringConfig(behaviour=BehaviourOptions.ALL),
+            ),
         )
 
     # Create the CloudFront distribution
