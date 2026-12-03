@@ -1,15 +1,15 @@
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH } from "@/constants/chars";
-import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
+import { IMetadata, TPrincipal } from "@/types";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
+import { documentType, geographies, labelValues } from "@/utils/labels";
 import { getYear } from "@/utils/timedate";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
-export function getUNFCCCMetadata(family: TFamilyPublic, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
+export function getUNFCCCMetadata(family: TPrincipal): IMetadata[] {
   const metadata = [];
 
   const year = getYear(family.published_date);
-  const document_type = family.documents && family.documents.length > 0 ? family.documents[0].document_type : null;
+  const type = family.children[0] ? documentType(family.children[0]) : null;
 
   /* Year */
   metadata.push({
@@ -18,38 +18,36 @@ export function getUNFCCCMetadata(family: TFamilyPublic, familyTopics: IFamilyDo
   });
 
   /* Geography */
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     metadata.push({
       label: "Geography",
-      value: <Geographies geographyLabels={family.geographies} />,
+      value: <Geographies geographyLabels={geographies(family)} />,
     });
   }
 
   /* Document Type */
   metadata.push({
     label: "Type",
-    value: document_type || EN_DASH,
+    value: type || EN_DASH,
   });
 
-  if (family?.metadata?.author_type) {
+  if (labelValues(family, "author_type").length) {
     metadata.push({
       label: "Author Type",
-      value: family.metadata?.author_type.join(", ") || EN_DASH,
+      value: labelValues(family, "author_type").join(", "),
     });
   }
 
-  if (family?.metadata?.author) {
+  if (labelValues(family, "author").length) {
     metadata.push({
       label: "Author",
-      value: family.metadata?.author.join(", ") || EN_DASH,
+      value: labelValues(family, "author").join(", "),
     });
   }
 
   /* Topics */
-  if (familyTopicsHasTopics(familyTopics)) {
-    const topics = getTopicsMetadataItem(familyTopics);
-    if (topics) metadata.push(topics);
-  }
+  const topics = getTopicsMetadataItem(family);
+  if (topics) metadata.push(topics);
 
   return metadata;
 }

@@ -16,13 +16,14 @@ import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/ro
 import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import themeConfig from "@/themes/config";
-import { TGraphDocument, TGraphSource, TTheme, TThemeCriteria } from "@/types";
+import { TGraphDocument, TGraphSource, TTheme } from "@/types";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
-import { getSiteDecision } from "@/utils/getDocumentSites";
+import { getSiteDecision, toThemeCriteria } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
 import { geographies, labelValues } from "@/utils/labels";
 import { previewDocument } from "@/utils/previewDocument";
+import { sourceContentType } from "@/utils/sourceContentType";
 
 /*
   # DEV NOTES
@@ -32,11 +33,6 @@ import { previewDocument } from "@/utils/previewDocument";
   - If the document is an HTML, the passages will be displayed in a list on the left side of the page but the document will not be displayed.
 */
 
-const themeCriteria = (family: TGraphDocument): TThemeCriteria => ({
-  categories: labelValues(family, "category"),
-  labelIds: family.labels.map((label) => label.id),
-});
-
 const geographyNames = (family: TGraphDocument): string =>
   geographies(family)
     .map((label) => label.value)
@@ -45,10 +41,6 @@ const geographyNames = (family: TGraphDocument): string =>
 const sourceUrl = (source: TGraphSource | null): string | null => {
   if (source?.type === "cdn") return source.source.content_type === "application/pdf" ? source.url : source.source.url;
   return source?.url ?? null;
-};
-
-const sourceContentType = (source: TGraphSource | null): string | null => {
-  return (source?.type === "cdn" ? source.source.content_type : source?.content_type) ?? null;
 };
 
 const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
@@ -80,7 +72,7 @@ const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServe
           data-analytics-type={sourceContentType(document.source)}
         >
           <DocumentHead document={document} handleViewOtherDocsClick={handleViewOtherDocsClick} handleViewSourceClick={handleViewSourceClick} />
-          <PassageSearch documents={[document]} taxonomy={document.taxonomy} labelsLoaded preview={preview} enablePreview />
+          <PassageSearch documents={[document]} taxonomy={document.taxonomy} preview={preview} enablePreview />
         </section>
         {labelValues(family, "category").includes("Litigation") && (
           <Head>
@@ -116,7 +108,7 @@ export const getServerSideProps = (async (context) => {
   const document = await getDocumentData(slug);
   if (!document) return { notFound: true };
 
-  const siteDecision = getSiteDecision(themeCriteria(document.parents[0]), theme, `/documents/${slug}`);
+  const siteDecision = getSiteDecision(toThemeCriteria(document.parents[0]), theme, `/documents/${slug}`);
 
   if (siteDecision.action === "not_found") {
     return { notFound: true };

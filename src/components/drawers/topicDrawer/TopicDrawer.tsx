@@ -4,7 +4,7 @@ import { Drawer } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { ARROW_UP_RIGHT, ID_SEPARATOR } from "@/constants/chars";
-import { IFamilyDocumentTopics, TFamilyPublic } from "@/types";
+import { TPrincipal } from "@/types";
 import { getConceptStoreLink } from "@/utils/getConceptStoreLink";
 import { flattenCountedLabels } from "@/utils/labels/flattenCountedLabels";
 import {
@@ -15,17 +15,16 @@ import {
 import { firstCase } from "@/utils/text/firstCase";
 
 interface IProps {
-  family: TFamilyPublic;
-  familyTopics: IFamilyDocumentTopics;
+  family: TPrincipal;
   onOpenChange: (open: boolean) => void; // Triggered each time the drawer is opened or closed
   open: boolean; // Whether the drawer is currently open. Necessitates useState
   topicWikibaseId: string | null; // The currently displayed topic
 }
 
-export const TopicDrawer = ({ family, familyTopics, onOpenChange, open, topicWikibaseId }: IProps) => {
+export const TopicDrawer = ({ family, onOpenChange, open, topicWikibaseId }: IProps) => {
   const topic = useMemo(
-    () => flattenCountedLabels(familyTopics.topics).find((topic) => topic.id === `concept${ID_SEPARATOR}${topicWikibaseId}`),
-    [familyTopics, topicWikibaseId]
+    () => flattenCountedLabels(family.taxonomy ?? []).find((topic) => topic.id === `concept${ID_SEPARATOR}${topicWikibaseId}`),
+    [family, topicWikibaseId]
   );
 
   // Returns an empty drawer if there is no matching topic (zero state, ensures drawer is always rendered)
@@ -38,7 +37,7 @@ export const TopicDrawer = ({ family, familyTopics, onOpenChange, open, topicWik
   }
 
   const topicName = firstCase(topic.value);
-  const documentRows = getTopicDrawerDocumentTableRows(family, familyTopics, topic);
+  const documentRows = getTopicDrawerDocumentTableRows(family, topic);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title={topicName} trackScroll>
