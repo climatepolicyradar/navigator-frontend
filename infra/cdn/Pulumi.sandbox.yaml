@@ -8,12 +8,12 @@ config:
   # cpr-<env>-document-cache. navigator-data-pipeline's integration tests
   # write their fixtures to it.
   frontend-cdn:bucket_name: cpr-sandbox-document-cache-test
-  # Moving the name from the cpr account's distribution without downtime is a
-  # wildcard move: this distribution takes *.dev first, then the exact name
-  # once the cpr distribution has let go of it. See README.md.
+  # The name moved here from the cpr account's distribution with a wildcard
+  # move (see README.md), so the certificate is still the *.dev wildcard. It
+  # covers the exact name, and replacing it would mean unprotecting it.
   frontend-cdn:certificate_domain: "*.dev.climatepolicyradar.org"
   frontend-cdn:aliases:
-    - "*.dev.climatepolicyradar.org"
+    - sandbox-test-cdn.dev.climatepolicyradar.org
   aws:allowedAccountIds:
     - secure: AAABAHPUjczVqN5ZDOYIID1qb0sBP4iMDNN3cRNe6OO+YLkBzifnt/ViYcg=
   frontend-cdn:retained_reader_arns:
