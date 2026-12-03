@@ -197,11 +197,11 @@ class FrontendSynthetics(pulumi.ComponentResource):
                 probes=probe_ids,
                 enabled=True,
                 # Scripted checks are billed per execution and do real work, so
-                # they run less often than the cheap HTTP checks. Note a
-                # Grafana "time point" is one frequency interval, so this
-                # check's uptime is measured in 5-minute blocks against the
-                # HTTP checks' 1-minute ones in production -- the same uptime
-                # percentage does not mean the same thing across the two.
+                # this stays at 5 minutes rather than following the stack's
+                # frequency_ms. Note a Grafana "time point" is one frequency
+                # interval, so if frequency_ms differs, this check's uptime is
+                # measured in different-sized blocks from the HTTP checks' --
+                # the same uptime percentage would not mean the same thing.
                 frequency=300_000,
                 timeout=30_000,
                 alert_sensitivity=config.alert_sensitivity,
