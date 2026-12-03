@@ -1,22 +1,19 @@
 import { Loader, LucideExternalLink } from "lucide-react";
+import { useMemo } from "react";
 
 import { Drawer } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
-import { ViewMore } from "@/components/molecules/viewMore/ViewMore";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
-import { getLanguage } from "@/helpers/getLanguage";
-import { useDocumentConcepts } from "@/hooks/useDocumentConcepts";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
-import { IMetadata, TFamilyDocumentPublic, TFamilyEventPublic, TFamilyPublic } from "@/types";
-import { getEventTableRowsData } from "@/utils/eventTable";
+import { TPrincipal } from "@/types";
+import { conceptTaxonomy } from "@/utils/labels";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
-import { firstCase } from "@/utils/text/firstCase";
-import { formatDateShort } from "@/utils/timedate";
 
 interface IProps {
   documentSlug: string | null;
-  family: TFamilyPublic;
+  family: TPrincipal;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
@@ -26,23 +23,8 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
   const [documentSearch] = useSearchLevelValues("document");
   const outboundQuery = flattenLevelToBaseQuery(documentSearch);
 
-  const isLitigation = family.attribution.category === "Litigation";
-
-  /* Get the document and its associated event if present */
-  let document: TFamilyDocumentPublic | null = null;
-  let event: TFamilyEventPublic | null = null;
-
-  if (isLitigation) {
-    const eventAndDocument = getEventTableRowsData(family).find((row) => row.document?.slug === documentSlug);
-    if (eventAndDocument) {
-      document = eventAndDocument.document;
-      event = eventAndDocument.event;
-    }
-  } else {
-    document = family.documents.find((doc) => doc.slug === documentSlug);
-  }
-
-  const concepts = useDocumentConcepts(document ? [document.import_id] : []);
+  const document = useMemo(() => family.children.find((doc) => doc.slug === documentSlug), [family, documentSlug]);
+  const concepts = useMemo(() => (document ? conceptTaxonomy(document) : []), [document]);
 
   /* Return an empty drawer if there is no matching document */
   if (!document) {
@@ -53,38 +35,7 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
     );
   }
 
-  const metadata: IMetadata[] = [];
-
-  if (isLitigation && event) {
-    metadata.push({ label: "Filing date", value: formatDateShort(new Date(event.date)) }, { label: "Type", value: event.event_type });
-    if (event.metadata.action_taken?.[0]) {
-      metadata.push({ label: "Action taken", value: event.metadata.action_taken?.[0] });
-    }
-    if (event.metadata.description?.[0]) {
-      metadata.push({
-        label: "Summary",
-        value: (
-          <ViewMore context="document-drawer" maxLines={5} buttonText={["Read more", "Read less"]}>
-            {event.metadata.description?.[0]}
-          </ViewMore>
-        ),
-      });
-    }
-  } else if (!isLitigation) {
-    if (document.document_role) {
-      metadata.push({
-        label: "Role",
-        value: firstCase(document.document_role.toLowerCase()) + (document.document_role.toLowerCase().includes("main") ? " document" : ""),
-      });
-    }
-    if (document.document_type) metadata.push({ label: "Type", value: document.document_type });
-    if (document.language) {
-      metadata.push({
-        label: "Language",
-        value: getLanguage(document.language) + (document.variant ? ` (${document.variant})` : ""),
-      });
-    }
-  }
+  const title = document.title || DEFAULT_DOCUMENT_TITLE;
 
   return (
     <Drawer
@@ -99,11 +50,11 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
               href={"/documents/" + document.slug}
               className="text-xl md:text-2xl lg:text-3xl text-inky-blue underline-offset-5 hover:underline"
             >
-              {document.title}
+              {title}
             </PageLink>
           </span>
         ) : (
-          document.title
+          title
         )
       }
       titleExtras={
@@ -123,12 +74,7 @@ export const DocumentDrawer = ({ documentSlug, family, onOpenChange, open }: IPr
       wide
     >
       <SearchLevelContext value="document">
-        <PassageSearch
-          documents={[{ id: document.import_id, title: document.title, slug: document.slug }]}
-          taxonomy={concepts.labels}
-          labelsLoaded={concepts.loaded}
-          subject="this document"
-        />
+        <PassageSearch documents={[document]} taxonomy={concepts} subject="this document" />
       </SearchLevelContext>
     </Drawer>
   );

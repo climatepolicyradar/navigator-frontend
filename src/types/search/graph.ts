@@ -60,6 +60,12 @@ export type TChildDocument = TGraphDocument & {
   type: "document";
 };
 
+export type TPrincipal = TGraphDocument & {
+  type: "principal";
+  parents: TGraphDocument[];
+  children: TGraphDocument[];
+};
+
 export type TProject = TWithAttributes<"project">;
 export type TLitigationCase = TWithAttributes<"litigation_case">;
 export type TLitigationCaseDocument = TWithAttributes<"litigation_case_document">;
@@ -71,6 +77,10 @@ export const isChildDocument = (document: TGraphDocument): document is TChildDoc
     document.parents[0].type === "principal" &&
     document.parents[0].children !== null
   );
+};
+
+export const isPrincipal = (document: TGraphDocument): document is TPrincipal => {
+  return document.type === "principal" && document.parents !== null && document.children !== null;
 };
 
 export const isProject = (document: TGraphDocument): document is TProject => {

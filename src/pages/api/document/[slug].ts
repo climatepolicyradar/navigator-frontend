@@ -6,10 +6,9 @@ import { getFamilyData } from "@/bff/methods/getFamilyData";
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const slug = req.query.slug as string;
 
-  const { data, errors } = await getFamilyData(slug);
-  errors.forEach((err) => console.error(err));
+  const family = await getFamilyData(slug);
 
-  if (!data) return res.status(404).json({ error: "Not found" });
+  if (!family) return res.status(404).json({ error: "Not found" });
 
-  res.status(200).json(data);
+  res.status(200).json(family);
 }

@@ -10,8 +10,8 @@ import { DocumentMetaRenderer } from "@/components/documents/renderers/DocumentM
 import { Heading } from "@/components/typography/Heading";
 import { DEFAULT_DOCUMENT_TITLE, MAX_FAMILY_SUMMARY_LENGTH_BRIEF } from "@/constants/document";
 import { FeaturesContext } from "@/context/FeaturesContext";
-import { getBreadcrumbGeographies } from "@/hooks/useFamilyPageHeaderData";
 import { TChildDocument } from "@/types";
+import { getBreadcrumbGeographies } from "@/utils/getBreadcrumbGeographies";
 import { geographies, labelValues, languageIsoCodes } from "@/utils/labels";
 import { truncateString } from "@/utils/truncateString";
 

@@ -4,7 +4,7 @@ import mockRouter from "next-router-mock";
 import * as nextRouterMock from "next-router-mock";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 
-import { IFamilyDocumentTopics, TFamilyPublic, TNestedSearchLabel } from "@/types";
+import { TGraphLabel, TNestedSearchLabel, TPrincipal } from "@/types";
 
 import { TopicsBlock } from "./TopicsBlock";
 
@@ -39,15 +39,22 @@ const topic = (wikibaseId: string, label: string, children: TNestedSearchLabel[]
   children,
 });
 
-const familyTopics: IFamilyDocumentTopics = {
-  documents: [],
-  conceptCounts: { Q10: 3, Q11: 1 },
-  topics: [topic("Q975", "risk", [topic("Q10", "flooding"), topic("Q11", "drought")], 0)],
-};
+const mention = (wikibaseId: string, count: number): TGraphLabel => ({
+  id: `concept::${wikibaseId}`,
+  type: "concept",
+  value: wikibaseId,
+  relationship: "concept",
+  mention_count: count,
+});
+
+const family = {
+  children: [{ labels: [mention("Q10", 3), mention("Q11", 1)] }],
+  taxonomy: [topic("Q975", "risk", [topic("Q10", "flooding"), topic("Q11", "drought")], 0)],
+} as TPrincipal;
 
 const renderBlock = (searchParams: Record<string, string> = {}) => {
   const onUrlUpdate = vi.fn();
-  render(<TopicsBlock family={{} as TFamilyPublic} familyTopics={familyTopics} getCategoryText={() => "law"} />, {
+  render(<TopicsBlock family={family} getCategoryText={() => "law"} />, {
     wrapper: withNuqsTestingAdapter({ searchParams, onUrlUpdate, hasMemory: true }),
   });
   return onUrlUpdate;

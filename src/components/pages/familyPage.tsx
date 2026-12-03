@@ -1,7 +1,8 @@
 import { LucideFileText, LucideSearch } from "lucide-react";
 import Head from "next/head";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { getDocumentTypeLabel } from "@/bff/methods/getDocumentTypeLabel";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
 import { Debug } from "@/components/atoms/debug/Debug";
 import { Tabs } from "@/components/atoms/tabs/Tabs";
@@ -19,47 +20,33 @@ import { PageHeader } from "@/components/organisms/pageHeader/PageHeader";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { ThemeContext } from "@/context/ThemeContext";
-import { useDocumentConcepts } from "@/hooks/useDocumentConcepts";
-import { useFamilyPageHeaderData } from "@/hooks/useFamilyPageHeaderData";
 import { useText } from "@/hooks/useText";
-import { TDataInDocument } from "@/schemas";
-import {
-  IFamilyDocumentTopics,
-  TCollectionPublicWithFamilies,
-  TFamilyPageBlock,
-  TFamilyPublic,
-  TPrincipalDrawerTab,
-  TTheme,
-  TFeatures,
-} from "@/types";
+import { TFamilyPageBlock, TFeatures, TPrincipal, TPrincipalDrawerTab, TTheme } from "@/types";
 import { getFamilyBlocks } from "@/utils/blocks/getFamilyBlocks";
+import { getFamilyHeader } from "@/utils/family-header/getFamilyHeader";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
+import { getBreadcrumbGeographies } from "@/utils/getBreadcrumbGeographies";
 import { getFamilyMetaDescription } from "@/utils/getFamilyMetaDescription";
 import { getLitigationCaseJSONLD } from "@/utils/json-ld/getLitigationCaseJSONLD";
+import { category, conceptTaxonomy, geographies } from "@/utils/labels";
 import { pluralise } from "@/utils/pluralise";
 import { getPersistedPrincipalDrawerTab, persistPrincipalDrawerTab } from "@/utils/principal/principalTabs";
 import { firstCase } from "@/utils/text/firstCase";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
 interface IProps {
   canonicalUrl: string;
-  collections: TCollectionPublicWithFamilies[];
-  errors: string[];
-  family: TFamilyPublic;
-  familyTopics: IFamilyDocumentTopics | null;
+  family: TPrincipal;
   features: TFeatures;
   theme: TTheme;
-  debug?: {
-    dataInDocument: TDataInDocument;
-  };
 }
 
-export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, familyTopics, features, theme }: IProps) => {
+export const FamilyPage = ({ canonicalUrl, family, features, theme }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
   const [activeTab, setActiveTab] = useState<TPrincipalDrawerTab>("about");
   const [noOfResults, setNumberOfResults] = useState<number>(0);
   const { getCategoryTextLookup } = useText();
-  const getCategoryText = getCategoryTextLookup(family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(category(family));
+  const concepts = useMemo(() => conceptTaxonomy(family), [family]);
 
   // The cookie can only be read on the client, so restore the persisted tab after mount.
   useEffect(() => {
@@ -72,42 +59,36 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
     persistPrincipalDrawerTab(tab);
   };
 
-  const { pageHeaderMetadata, breadcrumbGeography, breadcrumbParentGeography } = useFamilyPageHeaderData(family);
-  const concepts = useDocumentConcepts(family.documents.map((doc) => doc.import_id));
+  const { breadcrumbGeography, breadcrumbParentGeography } = getBreadcrumbGeographies(geographies(family), features.subdivisions);
+  const pageHeaderMetadata = getFamilyHeader({ family, getCategoryText });
 
   /* Blocks */
 
   const blocksToRender = getFamilyBlocks(themeConfig.pageBlocks.family, features);
   const blockDefinitions: TBlockDefinitions<TFamilyPageBlock> = {
     collections: {
-      render: () => <CollectionsBlock key="collections" collections={collections} family={family} />,
-      sideBarItem: { display: pluralise(collections.length, ["Collection", "Collections"]) },
+      render: () => <CollectionsBlock key="collections" family={family} />,
+      sideBarItem: { display: pluralise(family.parents.length, ["Collection", "Collections"]) },
     },
     debug: {
       render: () => (
         <Section key="debug" block="debug" title="Debug">
           <div className="col-start-1 -col-end-1 flex flex-col gap-2">
-            <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
             <Debug data={family} title="Family" />
-            {debug?.dataInDocument && <Debug data={debug.dataInDocument} title="Data-in API document response" />}
-            <Debug data={collections} title="Collections" />
           </div>
         </Section>
       ),
     },
     documents: {
-      render: useCallback(
-        () => <DocumentsBlock key="documents" family={family} familyTopics={familyTopics} getCategoryText={getCategoryText} />,
-        [family, familyTopics, getCategoryText]
-      ),
+      render: useCallback(() => <DocumentsBlock key="documents" family={family} getCategoryText={getCategoryText} />, [family, getCategoryText]),
     },
     metadata: {
       render: useCallback(() => {
-        const metadata = getFamilyMetadata(family, familyTopics);
+        const metadata = getFamilyMetadata(family);
         if (metadata.length === 0) return null;
 
         return <MetadataBlock key="metadata" block="metadata" title={`About this ${getCategoryText("familySingular")}`} metadata={metadata} />;
-      }, [family, familyTopics, getCategoryText]),
+      }, [family, getCategoryText]),
       sideBarItem: { display: "About" },
     },
     note: {
@@ -115,20 +96,19 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
     },
     summary: {
       render: () => {
-        if (!family.summary) return null;
+        if (!family.description) return null;
 
         return (
           <TextBlock key="summary" context="summary-block" block="summary" title="Summary">
-            <div className="text-content" dangerouslySetInnerHTML={{ __html: family.summary.replace(/\r?\n/g, "<br/>") }} />
+            <div className="text-content" dangerouslySetInnerHTML={{ __html: family.description.replace(/\r?\n/g, "<br/>") }} />
           </TextBlock>
         );
       },
     },
     topics: {
       render: useCallback(() => {
-        if (!familyTopicsHasTopics(familyTopics)) return null;
-        return <TopicsBlock key="topics" family={family} familyTopics={familyTopics} getCategoryText={getCategoryText} />;
-      }, [family, familyTopics, getCategoryText]),
+        return <TopicsBlock key="topics" family={family} getCategoryText={getCategoryText} />;
+      }, [family, getCategoryText]),
     },
   };
 
@@ -138,9 +118,11 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
       <Layout
         title={family.title}
         description={getFamilyMetaDescription(
-          family?.metadata?.core_object?.[0] ?? family.summary,
-          family.geographies.map((geo) => geo.value).join(", "),
-          family.attribution.taxonomy
+          family.description ?? "",
+          geographies(family)
+            .map((geo) => geo.value)
+            .join(", "),
+          getDocumentTypeLabel(family.labels)
         )}
         theme={theme}
         canonicalUrl={canonicalUrl}
@@ -181,10 +163,9 @@ export const FamilyPage = ({ canonicalUrl, collections, debug, errors, family, f
                   <main className="pb-8 col-start-1 -col-end-1 cols-4:col-start-3 cols-4:col-end-10">
                     <PassageSearch
                       changeTab={changeTab}
-                      documents={family.documents.map(({ import_id, title, slug }) => ({ id: import_id, title, slug }))}
-                      taxonomy={concepts.labels}
-                      labelsLoaded={concepts.loaded}
-                      principalId={family.import_id}
+                      documents={family.children}
+                      taxonomy={concepts}
+                      principalId={family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
                       onSearch={setNumberOfResults}

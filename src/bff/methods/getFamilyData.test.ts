@@ -1,173 +1,63 @@
 import { describe, expect, it } from "vitest";
 
-import { dataInCollectionHandler, testCollectionImportId } from "@/tests/mocks/api/collectionDataHandlers";
-import {
-  dataInFamilyHandler,
-  searchDocumentsHandler,
-  testFamilyDataIn,
-  testFamilyImportId,
-  testFamilySlug,
-} from "@/tests/mocks/api/familyDataHandlers";
-import { taxonomyHandler } from "@/tests/mocks/api/taxonomyHandlers";
+import { documentGraphHandler } from "@/tests/mocks/api/documentGraphHandlers";
 import { server } from "@/tests/mocks/server";
+import { TGraphDocument, TNestedSearchLabel } from "@/types";
 
 import { getFamilyData } from "./getFamilyData";
 
+const slug = "texas-v-epa_d55f";
+
+const concept: TNestedSearchLabel = { id: "concept::Q1", type: "concept", value: "Climate", count: 1, children: [] };
+
+const graphDocument = (overrides: Partial<TGraphDocument>): TGraphDocument => ({
+  id: "Sabin.family.3897.0",
+  type: "principal",
+  slug,
+  title: "Texas v. EPA",
+  description: null,
+  published_date: null,
+  last_updated_date: null,
+  source: null,
+  variant: null,
+  attributes: null,
+  attribution: null,
+  labels: [],
+  taxonomy: [concept],
+  events: [],
+  parents: [],
+  children: [],
+  ...overrides,
+});
+
+const sibling = graphDocument({ id: "Sabin.family.3900.0", slug: "texas-v-epa-ii", parents: null, children: null });
+const collection = graphDocument({ id: "Sabin.collection.3898.0", type: "collection", slug: "texas-v-epa_c1", children: [sibling] });
+const document = graphDocument({ id: "Sabin.document.3897.3899", type: "document", slug: "texas-v-epa-decision", parents: null, children: null });
+const family = graphDocument({ parents: [collection], children: [document] });
+
 describe("getFamilyData", () => {
-  it("returns family data on the happy path", async () => {
-    server.use(dataInFamilyHandler(), searchDocumentsHandler());
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.errors.map((e) => e.message)).toEqual([]);
-    expect(result.data).not.toBeNull();
-    expect(result.data.family.import_id).toBe(testFamilyImportId);
+  it("returns the family with its documents, keeping their taxonomy but not the collections' or their families'", async () => {
+    server.use(documentGraphHandler(slug, { body: family }));
+    const result = await getFamilyData(slug);
+    expect(result?.taxonomy).toEqual([concept]);
+    expect(result?.children[0].taxonomy).toEqual([concept]);
+    expect(result?.parents[0].slug).toBe("texas-v-epa_c1");
+    expect(result?.parents[0].taxonomy).toBeNull();
+    expect(result?.parents[0].children[0].taxonomy).toBeNull();
   });
 
-  it("returns null data when the family data-in fetch fails", async () => {
-    server.use(dataInFamilyHandler({ status: 500 }));
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch family data");
+  it("returns null when no document has the slug", async () => {
+    server.use(documentGraphHandler(slug, { status: 404 }));
+    expect(await getFamilyData(slug)).toBeNull();
   });
 
-  it("returns null data when the family data-in response fails schema validation", async () => {
-    server.use(dataInFamilyHandler({ body: { id: testFamilyImportId } }));
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors.length).toBeGreaterThan(0);
+  it("returns null when the slug is not a principal", async () => {
+    server.use(documentGraphHandler(slug, { body: document }));
+    expect(await getFamilyData(slug)).toBeNull();
   });
 
-  it("fetches and validates a parent collection's data-in document", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "member_of",
-              value: {
-                id: testCollectionImportId,
-                title: "Test Collection",
-                description: null,
-                attributes: { deprecated_slug: "test-collection-slug" },
-                labels: [],
-              },
-            },
-          ],
-        },
-      }),
-      dataInCollectionHandler(),
-      searchDocumentsHandler()
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.collections).toHaveLength(1);
-    expect(result.data.collections[0].import_id).toBe(testCollectionImportId);
-  });
-
-  // @related LITIGATION_PLACEHOLDER
-  it("returns family data when a child document is a placeholder with no source item", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "has_member",
-              value: {
-                id: "document-placeholder",
-                title: "",
-                description: null,
-                attributes: { status: "published", deprecated_slug: "_placeholder" },
-                labels: [{ type: "category", value: { id: "category::litigation", type: "concept", value: "Litigation", labels: [] } }],
-                items: [{ type: "cdn", url: "https://cdn.example.com/navigator/None", content_type: null }],
-              },
-            },
-          ],
-        },
-      }),
-      searchDocumentsHandler()
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.errors.map((e) => e.message)).toEqual([]);
-    expect(result.data).not.toBeNull();
-    expect(result.data.family.documents).toHaveLength(1);
-    expect(result.data.family.documents[0].source_url).toBe("");
-  });
-
-  it("returns null data when a parent collection's data-in fetch fails", async () => {
-    server.use(
-      dataInFamilyHandler({
-        body: {
-          ...testFamilyDataIn,
-          documents: [
-            {
-              type: "member_of",
-              value: {
-                id: testCollectionImportId,
-                title: "Test Collection",
-                description: null,
-                attributes: { deprecated_slug: "test-collection-slug" },
-                labels: [],
-              },
-            },
-          ],
-        },
-      }),
-      dataInCollectionHandler({ status: 500 })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data).toBeNull();
-    expect(result.errors[0].message).toBe("Failed to fetch collections data");
-  });
-
-  it("keeps only the taxonomy branches the family's documents are tagged with", async () => {
-    server.use(
-      dataInFamilyHandler(),
-      searchDocumentsHandler(),
-      taxonomyHandler({
-        body: [
-          {
-            id: "concept::Q1",
-            type: "concept",
-            value: "root",
-            count: 0,
-            children: [
-              { id: "concept::Q10", type: "concept", value: "tagged", count: 2, children: [] },
-              { id: "concept::Q11", type: "concept", value: "untagged", count: 0, children: [] },
-            ],
-          },
-          { id: "concept::Q2", type: "concept", value: "untagged root", count: 0, children: [] },
-        ],
-      })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.familyTopics.topics.map((root) => [root.id, root.children.map((child) => child.id)])).toEqual([
-      ["concept::Q1", ["concept::Q10"]],
-    ]);
-  });
-
-  it("returns no topics when nothing in the taxonomy is tagged", async () => {
-    server.use(
-      dataInFamilyHandler(),
-      searchDocumentsHandler(),
-      taxonomyHandler({ body: [{ id: "concept::Q1", type: "concept", value: "root", count: 0, children: [] }] })
-    );
-
-    const result = await getFamilyData(testFamilySlug);
-
-    expect(result.data.familyTopics.topics).toEqual([]);
+  it("throws when the search API fails", async () => {
+    server.use(documentGraphHandler(slug, { status: 500 }));
+    await expect(getFamilyData(slug)).rejects.toThrow("Search API error: 500");
   });
 });

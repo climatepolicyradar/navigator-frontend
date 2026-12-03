@@ -42,7 +42,6 @@ type TProps = {
   // panel still searches the right principal when the principal reports no documents to enumerate.
   principalId?: string;
   enablePreview?: boolean;
-  labelsLoaded: boolean;
   preview?: TPreviewDocument | null;
   onSearch?: (numberOfResults: number) => void;
   subject?: string;
@@ -133,7 +132,6 @@ export const PassageSearch = ({
   documents,
   documentsLabel,
   enablePreview = false,
-  labelsLoaded,
   onSearch,
   preview,
   principalId,
@@ -354,7 +352,7 @@ export const PassageSearch = ({
         )
       }
       labels={conceptFilters}
-      labelsLoaded={labelsLoaded}
+      labelsLoaded
       labelNames={conceptNames}
       pageParamKey={paramKeys.pageToken}
       queryParamKey={paramKeys.query}
