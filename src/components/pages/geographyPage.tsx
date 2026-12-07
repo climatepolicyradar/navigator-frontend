@@ -32,6 +32,7 @@ import { getGeographySlug } from "@/utils/geography";
 import { getGeographyMetaData } from "@/utils/getGeographyMetadata";
 import { CATEGORY_LABEL_PATH_LOOKUP, createLabel, getGeographyPath } from "@/utils/links/getGeoSearchLink";
 import { filterPathsToQueryGroup } from "@/utils/search/filterPathsToQueryGroup";
+import { queryGroupToAPIFilters } from "@/utils/search/queryGroupToAPIFilters";
 
 // The recents block shows a single row of cards per category.
 const RECENT_FAMILIES_PAGE_SIZE = 4;
@@ -135,7 +136,7 @@ export const GeographyPage = ({ current, parent, statistics, name, theme, featur
               apiUrl: envConfig.API_URL,
               themeConfig,
               features,
-              filters: filterPathsToQueryGroup(geographyLabelPaths(geographyPath, category), null, "and"),
+              filters: queryGroupToAPIFilters(filterPathsToQueryGroup(geographyLabelPaths(geographyPath, category), null, "and")),
               page_size: String(RECENT_FAMILIES_PAGE_SIZE),
               sort: "recent",
             })
