@@ -10,19 +10,20 @@ import { ISearchDocument, ISearchDocumentsResponse } from "@/types";
 
 import useGetLatest, { toLatestItems } from "./useGetLatest";
 
-const mockFetchSearchPrincipalDocuments = vi.hoisted(() => vi.fn());
+const mockFetchSearchDocuments = vi.hoisted(() => vi.fn());
 vi.mock("@/api/search", () => ({
-  fetchSearchPrincipalDocuments: mockFetchSearchPrincipalDocuments,
+  fetchSearchDocuments: mockFetchSearchDocuments,
 }));
 
-const searchDocument = (attributes: ISearchDocument["attributes"]): ISearchDocument => ({
+const searchDocument = (slug: string, created_at: string): ISearchDocument => ({
   id: "CCC.document.1.0",
+  type: "principal",
+  slug,
   title: "Smith v. State",
   description: null,
+  published_date: null,
+  created_at,
   labels: [],
-  documents: [],
-  items: [],
-  attributes,
 });
 
 const renderUseGetLatest = () => {
@@ -43,23 +44,21 @@ describe("useGetLatest", () => {
   });
 
   it("fetches the most recently added principals from the search API", async () => {
-    mockFetchSearchPrincipalDocuments.mockResolvedValue({
-      results: [searchDocument({ deprecated_slug: "smith-v-state_1a2b", created: "2023-02-03T04:05:06.789000" })],
+    mockFetchSearchDocuments.mockResolvedValue({
+      results: [searchDocument("smith-v-state_1a2b", "2023-02-03T04:05:06.789000")],
     } as ISearchDocumentsResponse);
 
     const { result } = renderUseGetLatest();
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockFetchSearchPrincipalDocuments).toHaveBeenCalledWith(
-      expect.objectContaining({ orderBy: "attributes.created_at desc", page_size: "3" })
-    );
+    expect(mockFetchSearchDocuments).toHaveBeenCalledWith(expect.objectContaining({ orderBy: "attributes.created_at desc", page_size: "3" }));
     expect(result.current.data?.map((item) => item.slug)).toEqual(["smith-v-state_1a2b"]);
   });
 });
 
 describe("toLatestItems", () => {
   it("maps a search API document to a latest item linking to its document page", () => {
-    const [item] = toLatestItems([searchDocument({ deprecated_slug: "smith-v-state_1a2b", created: "2023-02-03T04:05:06.789000" })]);
+    const [item] = toLatestItems([searchDocument("smith-v-state_1a2b", "2023-02-03T04:05:06.789000")]);
 
     expect(item).toEqual({
       title: "Smith v. State",
@@ -70,10 +69,7 @@ describe("toLatestItems", () => {
   });
 
   it("keeps the order the search API returned", () => {
-    const items = toLatestItems([
-      searchDocument({ deprecated_slug: "newest", created: "2024-01-02T00:00:00Z" }),
-      searchDocument({ deprecated_slug: "older", created: "2024-01-01T00:00:00Z" }),
-    ]);
+    const items = toLatestItems([searchDocument("newest", "2024-01-02T00:00:00Z"), searchDocument("older", "2024-01-01T00:00:00Z")]);
 
     expect(items.map((item) => item.slug)).toEqual(["newest", "older"]);
   });

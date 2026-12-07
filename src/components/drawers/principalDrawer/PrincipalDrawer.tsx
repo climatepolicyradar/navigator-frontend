@@ -23,15 +23,6 @@ import { category, conceptTaxonomy } from "@/utils/labels";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
 import { firstCase } from "@/utils/text/firstCase";
 
-function linkHref(doc: ISearchDocument): string | undefined {
-  if (doc.attributes.deprecated_slug)
-    if (doc.labels.find((label) => label.value.value === "Principal")) {
-      return `/document/${doc.attributes.deprecated_slug}`;
-    } else {
-      return `/documents/${doc.attributes.deprecated_slug}`;
-    }
-}
-
 const panelScrollClasses = "h-full px-4 pt-4 pb-8 md:px-8 md:pt-8";
 
 type TDocumentDrawerProps = {
@@ -106,7 +97,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
 
   const outboundQuery = flattenLevelToBaseQuery(principalSearch);
   // The clicked result names the drawer immediately; a drawer opened from a link waits for the fetch.
-  const titleHref = document ? linkHref(document) : family && `/document/${family.slug}`;
+  const titleHref = document ? `/document/${document.slug}` : family && `/document/${family.slug}`;
   const titleContent: ReactNode = document ? <span dangerouslySetInnerHTML={{ __html: document.title }} /> : (family?.title ?? undefined);
 
   return (

@@ -117,7 +117,7 @@ export function configureDocumentsFilters(
 export const fetchSearchDocuments = async (params: ISearchDocumentsParams): Promise<ISearchDocumentsResponse> => {
   const response = await get<ISearchDocumentsResponse>({
     apiUrl: params.apiUrl,
-    path: "/search/documents",
+    path: "/search/documents:search",
     signal: params.signal,
     searchParams: {
       ...filterParams(configureDocumentsFilters(params.filters, params.themeConfig, params.features)),
@@ -139,19 +139,6 @@ export const PRINCIPAL_DOCUMENTS_FILTER: TSearchQueryRule = {
   field: "labels.value.id",
   op: "contains",
   value: "status::Principal",
-};
-
-export const fetchSearchPrincipalDocuments = (params: ISearchDocumentsParams): Promise<ISearchDocumentsResponse> => {
-  const filters: (TSearchQueryGroup | TSearchQueryRule)[] = [PRINCIPAL_DOCUMENTS_FILTER];
-  if (params.filters) filters.push(params.filters);
-
-  return fetchSearchDocuments({
-    ...params,
-    filters: {
-      op: "and",
-      filters,
-    },
-  });
 };
 
 export type TSitemapDocument = {

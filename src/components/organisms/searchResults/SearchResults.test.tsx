@@ -9,7 +9,7 @@ vi.mock("@/api/search", async (importOriginal) => {
   const mod = await importOriginal<typeof import("@/api/search")>();
   return {
     ...mod,
-    fetchSearchPrincipalDocuments: vi.fn().mockResolvedValue({
+    fetchSearchDocuments: vi.fn().mockResolvedValue({
       results: [],
       total_size: 0,
       page: 1,
@@ -31,7 +31,7 @@ const emptyResponse: ISearchDocumentsResponse = {
   previous_page: null,
 };
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
+import { fetchSearchDocuments } from "@/api/search";
 import { DEFAULT_FEATURES } from "@/constants/features";
 import { DEFAULT_THEME_CONFIG } from "@/constants/themeConfig";
 import { EnvConfigContext } from "@/context/EnvConfig";
@@ -71,19 +71,13 @@ const renderWith = (ui: React.ReactElement, theme: IThemeContextProps = defaultT
 
 const principalResult = (id: string): ISearchDocument => ({
   id,
+  type: "principal",
+  slug: id,
   title: id,
   description: null,
-  labels: [
-    {
-      type: "status",
-      value: { id: "status-principal", type: "status", value: "Principal" },
-      count: null,
-      timestamp: null,
-    },
-  ],
-  documents: [],
-  items: [],
-  attributes: { deprecated_slug: id },
+  published_date: null,
+  created_at: null,
+  labels: [],
 });
 
 // A filter group holding only a published date range of 2020-2025.
@@ -105,11 +99,11 @@ describe("SearchResults", () => {
 
     renderWith(<SearchResults sort="relevance" filters={filtersWithDate} />);
 
-    await waitFor(() => expect(fetchSearchPrincipalDocuments).toHaveBeenCalled());
+    await waitFor(() => expect(fetchSearchDocuments).toHaveBeenCalled());
   });
 
   it("applies the theme config's search categories when searching", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockClear();
+    vi.mocked(fetchSearchDocuments).mockClear();
     const filters = dateRangeFilters();
 
     renderWith(<SearchResults sort="relevance" query="climate" filters={filters} />, {
@@ -120,12 +114,12 @@ describe("SearchResults", () => {
       },
     });
 
-    await waitFor(() => expect(fetchSearchPrincipalDocuments).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(fetchSearchPrincipalDocuments).mock.calls[0][0].themeConfig.searchCategories).toEqual(["Litigation"]);
+    await waitFor(() => expect(fetchSearchDocuments).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(fetchSearchDocuments).mock.calls[0][0].themeConfig.searchCategories).toEqual(["Litigation"]);
   });
 
   it("searches with the features from FeaturesContext", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockClear();
+    vi.mocked(fetchSearchDocuments).mockClear();
 
     renderWith(
       <FeaturesContext.Provider value={{ ...DEFAULT_FEATURES, subdivisions: true }}>
@@ -133,12 +127,12 @@ describe("SearchResults", () => {
       </FeaturesContext.Provider>
     );
 
-    await waitFor(() => expect(fetchSearchPrincipalDocuments).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(fetchSearchPrincipalDocuments).mock.calls[0][0].features.subdivisions).toBe(true);
+    await waitFor(() => expect(fetchSearchDocuments).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(fetchSearchDocuments).mock.calls[0][0].features.subdivisions).toBe(true);
   });
 
   it("shows a generic message in the page for other search failures", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockRejectedValueOnce(searchError(404));
+    vi.mocked(fetchSearchDocuments).mockRejectedValueOnce(searchError(404));
 
     renderWith(<SearchResults sort="relevance" query="climate" />);
 
@@ -146,7 +140,7 @@ describe("SearchResults", () => {
   });
 
   it("shows the loader on a first search, in place of any results", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockReturnValueOnce(new Promise(() => {}));
+    vi.mocked(fetchSearchDocuments).mockReturnValueOnce(new Promise(() => {}));
     const onSearchingChange = vi.fn();
 
     renderWith(<SearchResults sort="relevance" query="climate" onSearchingChange={onSearchingChange} />);
@@ -157,7 +151,7 @@ describe("SearchResults", () => {
   });
 
   it("replaces the previous results with the loader while the next page loads", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockResolvedValueOnce({
+    vi.mocked(fetchSearchDocuments).mockResolvedValueOnce({
       ...emptyResponse,
       total_size: 42,
     });
@@ -170,7 +164,7 @@ describe("SearchResults", () => {
     expect(onSearchingChange).toHaveBeenLastCalledWith(false);
 
     // A second page that never settles, so the component stays mid-fetch.
-    vi.mocked(fetchSearchPrincipalDocuments).mockReturnValueOnce(new Promise(() => {}));
+    vi.mocked(fetchSearchDocuments).mockReturnValueOnce(new Promise(() => {}));
     rerenderWith(<SearchResults sort="relevance" {...props} page_token="2" />);
 
     expect(await screen.findByTestId("search-loading")).toBeInTheDocument();
@@ -194,7 +188,7 @@ describe("SearchResults", () => {
   });
 
   it("ranks results by their position in the whole result set, not the page", async () => {
-    vi.mocked(fetchSearchPrincipalDocuments).mockResolvedValueOnce({
+    vi.mocked(fetchSearchDocuments).mockResolvedValueOnce({
       ...emptyResponse,
       results: [principalResult("first"), principalResult("second")],
       total_size: 43,

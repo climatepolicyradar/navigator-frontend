@@ -18,10 +18,11 @@ const baseDocument: ISearchDocument = {
   id: "doc-1",
   title: "National Climate Change Adaptation Strategy",
   description: null,
-  labels: [{ type: "category", value: { id: "cat-1", type: "category", value: "Policy" }, count: null, timestamp: null }],
-  documents: [],
-  items: [],
-  attributes: { published_date: "2023-06-15", deprecated_slug: "national-climate-change-adaptation-strategy" },
+  labels: [{ id: "cat-1", type: "category", value: "Policy", relationship: "category" }],
+  type: "principal",
+  slug: "national-climate-change-adaptation-strategy",
+  published_date: "2023-06-15",
+  created_at: null,
 };
 
 export const Default: TStory = {
@@ -46,11 +47,11 @@ export const PrincipalDocument: TStory = {
       ...baseDocument,
       title: "Climate Change Act <em>2008</em>",
       labels: [
-        { type: "category", value: { id: "cat-1", type: "category", value: "Legislation" }, count: null, timestamp: null },
-        { type: "label", value: { id: "lbl-1", type: "label", value: "Principal" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-1", type: "country", value: "United Kingdom" }, count: null, timestamp: null },
+        { id: "cat-1", type: "category", value: "Legislation", relationship: "category" },
+        { id: "geo-1", type: "country", value: "United Kingdom", relationship: "geography" },
       ],
-      attributes: { published_date: "2008-11-26", deprecated_slug: "climate-change-act-2008" },
+      slug: "climate-change-act-2008",
+      published_date: "2008-11-26",
     },
   },
 };
@@ -61,12 +62,13 @@ export const WithGeographies: TStory = {
       ...baseDocument,
       description: "A multilateral agreement establishing binding emissions targets for signatory nations across multiple continents.",
       labels: [
-        { type: "category", value: { id: "cat-1", type: "category", value: "Agreement" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-1", type: "country", value: "France" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-2", type: "country", value: "Germany" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-3", type: "country", value: "Japan" }, count: null, timestamp: null },
+        { id: "cat-1", type: "category", value: "Agreement", relationship: "category" },
+        { id: "geo-1", type: "country", value: "France", relationship: "geography" },
+        { id: "geo-2", type: "country", value: "Germany", relationship: "geography" },
+        { id: "geo-3", type: "country", value: "Japan", relationship: "geography" },
       ],
-      attributes: { published_date: "2015-12-12", deprecated_slug: "paris-agreement" },
+      slug: "paris-agreement",
+      published_date: "2015-12-12",
     },
   },
 };
@@ -87,7 +89,7 @@ export const NoDate: TStory = {
   args: {
     document: {
       ...baseDocument,
-      attributes: {},
+      published_date: null,
     },
   },
 };

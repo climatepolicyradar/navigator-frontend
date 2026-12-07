@@ -7,12 +7,12 @@ import { IMetadata, ISearchDocument } from "@/types";
 import { formatDate } from "@/utils/timedate";
 
 const getDocumentGeography = (document: ISearchDocument): ReactNode => {
-  const allGeographies = document.labels.filter((relation) => relation.type === "geography").map((relation) => relation.value);
+  const allGeographies = document.labels.filter((label) => label.relationship === "geography");
   return <Geographies geographyLabels={allGeographies} limit={2} noLinks />;
 };
 
 const getDocumentPublishedYear = (doc: ISearchDocument): ReactNode => {
-  return doc.attributes.published_date ? formatDate(doc.attributes.published_date as string)[0] : undefined;
+  return doc.published_date ? formatDate(doc.published_date)[0] : undefined;
 };
 
 // Clicks the browser should handle natively, e.g. opening the link in a new tab
@@ -43,10 +43,7 @@ export function DocumentCard({ document, onClick, analytics }: TProps) {
     onClick(document, event);
   };
 
-  const typeLabel: string | null = useMemo(() => {
-    const labels = document.labels.map((label) => label.value);
-    return getDocumentTypeLabel(labels);
-  }, [document]);
+  const typeLabel: string | null = useMemo(() => getDocumentTypeLabel(document.labels), [document]);
 
   const metadata: IMetadata[] = [
     { label: "Geography", value: getDocumentGeography(document) },
@@ -56,7 +53,7 @@ export function DocumentCard({ document, onClick, analytics }: TProps) {
 
   return (
     <Link
-      href={`/document/${document.attributes.deprecated_slug}`}
+      href={`/document/${document.slug}`}
       onClick={onClickCard}
       data-ph-capture-attribute-link-purpose={context ?? "document-card"}
       data-ph-capture-attribute-position-page={positionInPage}

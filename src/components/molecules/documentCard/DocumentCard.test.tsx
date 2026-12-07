@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 
-import { IDocumentLabelRelationship, ISearchDocument } from "@/types";
+import { ISearchDocument } from "@/types";
 
 import { DocumentCard } from "./DocumentCard";
 
@@ -8,10 +8,11 @@ const baseDocument: ISearchDocument = {
   id: "doc-1",
   title: "National Climate Strategy",
   description: null,
-  labels: [{ type: "category", value: { id: "cat-1", type: "category", value: "Policy" }, count: null, timestamp: null }],
-  documents: [],
-  items: [],
-  attributes: { published_date: "2023-06-15", deprecated_slug: "national-climate-strategy" },
+  labels: [{ id: "cat-1", type: "category", value: "Policy", relationship: "category" }],
+  type: "principal",
+  slug: "national-climate-strategy",
+  published_date: "2023-06-15",
+  created_at: null,
 };
 
 describe("DocumentCard", () => {
@@ -26,7 +27,7 @@ describe("DocumentCard", () => {
   });
 
   it("renders nothing for year when published_date is absent", () => {
-    const doc = { ...baseDocument, attributes: {} };
+    const doc: ISearchDocument = { ...baseDocument, published_date: null };
     render(<DocumentCard document={doc} onClick={() => {}} />);
     expect(screen.queryByText("2023")).not.toBeInTheDocument();
   });
@@ -56,18 +57,7 @@ describe("DocumentCard", () => {
   });
 
   it("renders a pattern-derived document type when a document type rule matches", () => {
-    const label: IDocumentLabelRelationship = {
-      type: "category",
-      timestamp: null,
-      count: null,
-      value: {
-        id: "category::Law",
-        type: "category",
-        value: "Law",
-      },
-    };
-
-    const doc = { ...baseDocument, labels: [label] };
+    const doc = { ...baseDocument, labels: [{ id: "category::Law", type: "category", value: "Law", relationship: "category" }] };
     render(<DocumentCard document={doc} onClick={() => {}} />);
     expect(screen.getByText("Legislative")).toBeInTheDocument();
   });
@@ -75,10 +65,7 @@ describe("DocumentCard", () => {
   it("renders a country geography label with its flag emoji", () => {
     const doc = {
       ...baseDocument,
-      labels: [
-        ...baseDocument.labels,
-        { type: "geography", value: { id: `geo${"::"}FRA`, type: "country", value: "France" }, count: null, timestamp: null },
-      ],
+      labels: [...baseDocument.labels, { id: `geo${"::"}FRA`, type: "country", value: "France", relationship: "geography" }],
     };
     render(<DocumentCard document={doc} onClick={() => {}} />);
     expect(screen.getByRole("link")).toHaveTextContent("🇫🇷 France");
@@ -89,9 +76,9 @@ describe("DocumentCard", () => {
       ...baseDocument,
       labels: [
         ...baseDocument.labels,
-        { type: "geography", value: { id: "geo-1", type: "country", value: "France" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-2", type: "country", value: "Germany" }, count: null, timestamp: null },
-        { type: "geography", value: { id: "geo-3", type: "country", value: "Spain" }, count: null, timestamp: null },
+        { id: "geo-1", type: "country", value: "France", relationship: "geography" },
+        { id: "geo-2", type: "country", value: "Germany", relationship: "geography" },
+        { id: "geo-3", type: "country", value: "Spain", relationship: "geography" },
       ],
     };
     render(<DocumentCard document={doc} onClick={() => {}} />);
@@ -104,8 +91,8 @@ describe("DocumentCard", () => {
       ...baseDocument,
       labels: [
         ...baseDocument.labels,
-        { type: "geography", value: { id: `country${"::"}USA`, type: "country", value: "United States" }, count: null, timestamp: null },
-        { type: "geography", value: { id: `subdivision${"::"}US-CA`, type: "subdivision", value: "California" }, count: null, timestamp: null },
+        { id: `country${"::"}USA`, type: "country", value: "United States", relationship: "geography" },
+        { id: `subdivision${"::"}US-CA`, type: "subdivision", value: "California", relationship: "geography" },
       ],
     };
     render(<DocumentCard document={doc} onClick={() => {}} />);
@@ -115,10 +102,7 @@ describe("DocumentCard", () => {
   it("falls back to region geographies when no country or subdivision label is present", () => {
     const doc = {
       ...baseDocument,
-      labels: [
-        ...baseDocument.labels,
-        { type: "geography", value: { id: "geo-1", type: "region", value: "Northern Europe" }, count: null, timestamp: null },
-      ],
+      labels: [...baseDocument.labels, { id: "geo-1", type: "region", value: "Northern Europe", relationship: "geography" }],
     };
     render(<DocumentCard document={doc} onClick={() => {}} />);
     expect(screen.getByText("Northern Europe", { exact: false })).toBeInTheDocument();

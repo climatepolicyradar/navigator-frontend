@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { usePostHog } from "posthog-js/react";
-import React, { Fragment, useContext, useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 
-import { fetchSearchPrincipalDocuments, getSearchApiStatus } from "@/api/search";
+import { fetchSearchDocuments, getSearchApiStatus } from "@/api/search";
 import { Loading } from "@/components/atoms/loading/Loading";
 import { DocumentCard } from "@/components/molecules/documentCard/DocumentCard";
 import { useEnvConfig } from "@/context/EnvConfig";
@@ -18,11 +18,6 @@ import { queryGroupToFilterPaths } from "@/utils/search/queryGroupToFilterPaths"
 import { isQueryGroupEmpty } from "@/utils/search/searchQuery/isQueryGroupEmpty";
 
 export const SEARCH_RESULTS_PAGE_SIZE = 10;
-
-// Principal = Family in old model
-const isPrincipal = (result: ISearchDocument): boolean => {
-  return result.labels.some((label) => label.type === "status" && label.value.value === "Principal");
-};
 
 export const shouldRetrySearch = (failureCount: number, error: unknown): boolean => {
   return (getSearchApiStatus(error) ?? 500) >= 500 && failureCount < 3;
@@ -58,7 +53,7 @@ export const SearchResults = ({ filters, onResultClicked, onSearchingChange, onT
   const { data, isError, isPending } = useQuery({
     queryKey: ["searchDocuments", query, nonEmptyFilters, page_token, sort, API_URL, features],
     queryFn: async ({ signal }) => {
-      const response = await fetchSearchPrincipalDocuments({
+      const response = await fetchSearchDocuments({
         apiUrl: API_URL,
         query,
         page_size: SEARCH_RESULTS_PAGE_SIZE.toString(),
@@ -119,28 +114,18 @@ export const SearchResults = ({ filters, onResultClicked, onSearchingChange, onT
     <div data-cy="search-results">
       <ul className="flex flex-col gap-4 highlights">
         {data.results.map((result, resultIndex) => (
-          <Fragment key={result.id}>
-            {isPrincipal(result) && (
-              <li>
-                <DocumentCard
-                  document={result}
-                  onClick={onResultClicked}
-                  analytics={{
-                    context: "search-results",
-                    positionInPage: resultIndex + 1,
-                    positionInResults: positionOffset + resultIndex + 1,
-                    resultsTotal: data.total_size ?? undefined,
-                  }}
-                />
-              </li>
-            )}
-            {/* TODO: remove non-principal results */}
-            {!isPrincipal(result) && (
-              <li className={`flex gap-2 border border-transparent rounded-md py-2 pr-6 highlights`}>
-                <p>Shouldn't be showing a non-principle doc here</p>
-              </li>
-            )}
-          </Fragment>
+          <li key={result.id}>
+            <DocumentCard
+              document={result}
+              onClick={onResultClicked}
+              analytics={{
+                context: "search-results",
+                positionInPage: resultIndex + 1,
+                positionInResults: positionOffset + resultIndex + 1,
+                resultsTotal: data.total_size ?? undefined,
+              }}
+            />
+          </li>
         ))}
       </ul>
     </div>

@@ -2,12 +2,12 @@ import { ISearchDocument, ISearchDocumentsResponse, TFamilySummary } from "@/typ
 import { formatDate } from "@/utils/timedate";
 
 const principalToSummary = (principal: ISearchDocument): TFamilySummary => {
-  const labelValue = (type: string): string | undefined => principal.labels.find((label) => label.value.type === type)?.value.value;
-  const publishedDate = principal.attributes.published_date;
+  const labelValue = (type: string): string | undefined => principal.labels.find((label) => label.type === type)?.value;
+  const publishedDate = principal.published_date;
 
   // Build a card from a new search principal.
   return {
-    href: `/document/${principal.attributes.deprecated_slug}`,
+    href: `/document/${principal.slug}`,
     title: principal.title,
     metadata: [
       labelValue("category"),
