@@ -15,14 +15,12 @@ interface IProps {
 export const MapCountryDetails = ({ countryData, fallbackName, selectedCategory }: IProps) => {
   const { themeConfig } = useContext(ThemeContext);
 
-  let cardContent: ReactNode = <p>No litigation data available</p>;
+  let cardContent: ReactNode = <p>We do not have any information for this area yet.</p>;
 
-  if (!countryData || MAP_EXCLUDE_COUNTRIES.includes(countryData.label?.id)) {
-    cardContent = <p>We do not have any information for this area yet.</p>;
-  } else {
+  if (countryData && !MAP_EXCLUDE_COUNTRIES.includes(countryData.label?.id)) {
     const categoriesWithCounts = themeConfig.searchCategories
       .map((category) => ({ category, count: countryData.counts[category] ?? 0 }))
-      .filter(({ category, count }) => count > 0 && (selectedCategory === null || selectedCategory === category));
+      .filter(({ category }) => selectedCategory === null || selectedCategory === category);
 
     if (categoriesWithCounts.length > 0) {
       const slug = getGeographySlug(countryData.label);
