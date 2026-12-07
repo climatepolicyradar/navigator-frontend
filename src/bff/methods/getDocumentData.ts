@@ -10,7 +10,7 @@ const withoutTaxonomy = <T extends TGraphDocument>(document: T): T => ({
 export const getDocumentData = async (slug: string): Promise<TChildDocument | null> => {
   const document = await fetchDocumentGraph({
     include: ["parents", "parents.children"],
-    apiUrl: process.env.CONCEPTS_API_URL,
+    apiUrl: process.env.API_URL,
     taxonomy: ["concept::*/**"],
     slug,
   });
