@@ -601,17 +601,22 @@ if not is_review_stack_or_template:
 
     cname = config.get("cname")
     if cname:
-        # create a hosted zone
-        cname_hosted_zone = aws.route53.Zone(
-            cname,
-            name=cname,
-            # The zones are moving to cpr-aws-domains, which protects them. Keeping
-            # a zone when it leaves this program means the move can't delete it.
-            opts=pulumi.ResourceOptions(retain_on_delete=True),
-        )
+        # The zones are moving to cpr-aws-domains, which protects them. Once a
+        # stack's zone has moved, cname_zone_id names it and this stack only adds
+        # its own records to it: the apex alias and the certificate's validation.
+        cname_zone_id = config.get("cname_zone_id")
+        if cname_zone_id is None:
+            cname_hosted_zone = aws.route53.Zone(
+                cname,
+                name=cname,
+                # Keeping the zone when it leaves this program means the move
+                # can't delete it.
+                opts=pulumi.ResourceOptions(retain_on_delete=True),
+            )
+            cname_zone_id = cast(str, cname_hosted_zone.id)
         cname_dns_config = DNSConfig(
             domain=cname,
-            zone_id=cast(str, cname_hosted_zone.id),
+            zone_id=cname_zone_id,
             environment=env,
             certificate_type="CLOUDFRONT",
             subject_alternative_names=[],
@@ -643,7 +648,7 @@ if not is_review_stack_or_template:
         )
         cname_route53_record = aws.route53.Record(
             f"{cname}-alias",
-            zone_id=cast(str, cname_hosted_zone.id),
+            zone_id=cname_zone_id,
             name=cname,
             type="A",
             aliases=[
