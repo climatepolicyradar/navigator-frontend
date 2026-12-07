@@ -36,7 +36,7 @@ jobs:
           ${{ github.sha }} ${{ matrix.theme }}
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-production
           role-session-name: navigator-frontend-deploy-all-production
@@ -44,7 +44,7 @@ jobs:
 
       - name: Login to Amazon ECR (production)
         id: login-ecr-production
-        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783
 
       - uses: pulumi/actions@v7
         env:
@@ -140,7 +140,7 @@ jobs:
       # before the ECS deploy below, so that deploy lands on infra (target
       # groups, alarms, etc.) pulumi has already finished updating.
       - name: Configure AWS credentials (refresh)
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-production
           role-session-name: navigator-frontend-deploy-all-production
@@ -168,7 +168,7 @@ jobs:
       # build, push and pulumi up above can take most of the role's one-hour
       # session.
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-production
           role-session-name: navigator-frontend-deploy-all-production

@@ -67,7 +67,7 @@ jobs:
 
       - name: Configure AWS credentials
         if: inputs.aws-role != ''
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/${{ inputs.aws-role }}
           role-session-name: navigator-frontend-pulumi-up-${{ inputs.environment }}
