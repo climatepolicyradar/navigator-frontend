@@ -44,6 +44,7 @@ class ExpressGatewayServiceComponent(pulumi.ComponentResource):
         subnets: list[pulumi.Output[str]],
         env_vars: dict[str, str] | None = None,
         runtime_environment_secrets: dict[str, pulumi.Output] | None = None,
+        image_deployed_outside_pulumi: bool = False,
         opts: pulumi.ResourceOptions | None = None,
     ):
         super().__init__("pkg:index:ExpressGatewayService", name, None, opts)
@@ -107,6 +108,15 @@ class ExpressGatewayServiceComponent(pulumi.ComponentResource):
                     security_groups=security_group_ids, subnets=subnets
                 ),
             ],
+            # deploy_ecs_express.sh rolls the image out, so Pulumi only sets
+            # it when creating the service. Every update then keeps the
+            # image from state, which the project's `refresh: always` reads
+            # from the running service, so an update never rolls it back.
+            opts=pulumi.ResourceOptions(
+                ignore_changes=["primaryContainer.image"]
+                if image_deployed_outside_pulumi
+                else None
+            ),
         )
 
         self.url = self.service.ingress_paths.apply(

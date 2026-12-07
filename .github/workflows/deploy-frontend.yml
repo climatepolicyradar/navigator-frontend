@@ -40,41 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
-        with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID
-            }}:role/ci/ci-frontend-${{ github.event.inputs.environment }}
-          role-session-name: navigator-frontend-deploy-hashed-image
-          aws-region: ${{ env.AWS_REGION }}
-      - name: Install pulumi
-        uses: pulumi/actions@v7
-        with:
-          stack-name: climatepolicyradar/${{ github.event.inputs.stack }}
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-      - name: Install dependencies
-        working-directory: infra
-        run: |
-          pipx install rust-just
-          pipx install uv
-          uv sync
-      # Record the tag in Pulumi config so state matches what is running, but
-      # do not let `pulumi up` perform the deploy: the RollbackAlarm correction
-      # has to land between starting the deployment and waiting on it, which is
-      # only possible from the script below. Without it a rollback is judged by
-      # ECS's stock alarm, which counts 4xx -- mostly crawler noise -- and can
-      # auto-roll-back the very deploy that is meant to restore service.
-      - name: Record docker_tag in pulumi config
-        working-directory: infra
-        run: |
-          pulumi stack select climatepolicyradar/${{ github.event.inputs.stack }}
-          pulumi env set climatepolicyradar/${{ github.event.inputs.stack }} docker_tag ${{ github.event.inputs.docker-tag }}
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-
-      # Re-assume the role so the ECS deploy gets fresh credentials.
-      - name: Configure AWS credentials (refresh)
+      # Pulumi doesn't track the image: the stacks ignore it after creation
+      # (see infra/resources/ecs_express_service.py), so there's no tag to
+      # record. The deploy script below rolls it out.
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID

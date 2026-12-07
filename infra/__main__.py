@@ -261,6 +261,9 @@ if not is_review_template:
             ),
         ),
         image_identifier=cast(str, image_identifier),
+        # Review stacks deploy their image through Pulumi; staging and
+        # production deploy it with deploy_ecs_express.sh.
+        image_deployed_outside_pulumi=not is_review_stack_or_template,
         cluster_arn=shared_resources_stack.get_output("frontend_ecs_cluster_arn"),
         task_execution_role_arn=shared_resources_stack.get_output(
             "frontend_ecs_cluster_task_execution_role_arn"
