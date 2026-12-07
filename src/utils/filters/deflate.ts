@@ -9,6 +9,14 @@ export function deflateFilters(filters: TSearchQueryGroup): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** Deflated `filters` with the `encoding` that tells the search API how to read them, so neither is sent without the other. */
+export function filterParams(filters: TSearchQueryGroup | undefined): Record<string, string> {
+  if (!filters) {
+    return {};
+  }
+  return { filters: deflateFilters(filters), encoding: "deflate" };
+}
+
 export function inflateFilters(encoded: string): string {
   const binary = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
   return strFromU8(inflateSync(strToU8(binary, true)));

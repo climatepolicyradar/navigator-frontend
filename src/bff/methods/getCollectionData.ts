@@ -5,7 +5,7 @@ export const getCollectionData = async (slug: string): Promise<TLitigationCollec
   const collection = await fetchDocumentGraph({
     taxonomy: ["category::Litigation/case_category::*/**", "category::Litigation/jurisdiction::*/**", "category::Litigation/principal_law::*/**"],
     include: ["children.children"],
-    apiUrl: process.env.CONCEPTS_API_URL,
+    apiUrl: process.env.API_URL,
     slug,
   });
 

@@ -4,6 +4,7 @@
  * @see GET /search/documents/{slug}:graph
  */
 
+import { get } from "@/api/http-common";
 import { TGraphDocument, TIncludePath } from "@/types";
 
 interface IFetchDocumentGraphParams {
@@ -15,14 +16,10 @@ interface IFetchDocumentGraphParams {
 
 /** Fetch a document's graph, or null when no displayable document has that slug. */
 export const fetchDocumentGraph = async ({ apiUrl, slug, include, taxonomy }: IFetchDocumentGraphParams): Promise<TGraphDocument | null> => {
-  const url = new URL(`${apiUrl.replace(/\/$/, "")}/search/documents/${encodeURIComponent(slug)}:graph`);
-  taxonomy.forEach((pattern) => url.searchParams.append("taxonomy", pattern));
-  include.forEach((path) => url.searchParams.append("include", path));
-
-  const res = await fetch(url);
-  if (res.status === 404) return null;
-  if (!res.ok) throw Object.assign(new Error(`Search API error: ${res.status}`), { status: res.status });
-
-  const { data } = (await res.json()) as { data: TGraphDocument };
-  return data;
+  const response = await get<{ data: TGraphDocument }>({
+    apiUrl,
+    path: `/search/documents/${encodeURIComponent(slug)}:graph`,
+    searchParams: { taxonomy, include },
+  });
+  return response?.data ?? null;
 };

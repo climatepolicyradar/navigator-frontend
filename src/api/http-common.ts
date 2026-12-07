@@ -1,62 +1,41 @@
-import axios from "axios";
-import type { AxiosError, AxiosInstance, AxiosResponse } from "axios";
-
-// Log a concise one-line summary of a failed request. Never log the full
-// AxiosError/response: that dumps headers and the request body into the logs
-// and buries the useful detail under Node internals.
-function logApiError(error: AxiosError) {
-  const method = error.config?.method?.toUpperCase() ?? "REQUEST";
-  const url = error.config?.url ?? "unknown";
-  const summary = error.response ? `${error.response.status} ${error.response.statusText}` : (error.code ?? error.message);
-  console.error(`[api] ${method} ${url} -> ${summary}`);
+interface IGetParams {
+  apiUrl: string;
+  path: string;
+  searchParams?: Record<string, string | string[] | undefined>;
+  signal?: AbortSignal;
 }
 
-class ApiClient {
-  private baseUrl: string;
-  private axiosClient: AxiosInstance;
+export const searchApiError = (status: number): Error => {
+  return Object.assign(new Error(`Search API error: ${status}`), { status });
+};
 
-  constructor(baseUrl = "") {
-    if (baseUrl) {
-      this.baseUrl = baseUrl;
-    } else {
-      this.baseUrl = process.env.BACKEND_API_URL;
+/**
+ * GET one search API endpoint, returning its parsed body, or null when it 404s.
+ */
+export const get = async <T>({ apiUrl, path, searchParams, signal }: IGetParams): Promise<T | null> => {
+  const url = new URL(`${apiUrl.replace(/\/$/, "")}${path}`);
+
+  Object.entries(searchParams ?? {}).forEach(([key, value]) => {
+    if (value === undefined) {
+      return;
     }
+    if (Array.isArray(value)) {
+      value.forEach((item) => url.searchParams.append(key, item));
+    } else {
+      url.searchParams.set(key, value);
+    }
+  });
 
-    this.axiosClient = axios.create({
-      baseURL: this.baseUrl,
-    });
+  const res = await fetch(url, { signal });
+  if (res.status === 404) {
+    await res.text();
+    return null;
   }
 
-  /**
-   * Submit a GET request and return the response as a mapped promise.
-   */
-  get<T = any>(url: string, params?: any): Promise<AxiosResponse<T>> {
-    return this.axiosClient
-      .get<T>(url, { params })
-      .then((res: any) => res)
-      .catch((error) => {
-        if (axios.isAxiosError(error)) {
-          logApiError(error);
-          return error.response;
-        }
-        console.error(error);
-        throw error;
-      });
+  if (!res.ok) {
+    await res.text();
+    throw searchApiError(res.status);
   }
 
-  post<T>(url: string, values: any, config = {}) {
-    return this.axiosClient
-      .post<T>(url, values, config)
-      .then((res) => res)
-      .catch((error) => {
-        if (axios.isAxiosError(error)) {
-          logApiError(error);
-          return error.response;
-        }
-        console.error(error);
-        return error;
-      });
-  }
-}
-
-export { ApiClient };
+  return res.json() as Promise<T>;
+};
