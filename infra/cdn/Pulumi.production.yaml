@@ -27,3 +27,7 @@ config:
   frontend-cdn:retained_reader_arns:
     - secure: AAABAEDZVrLg9IPfMwTCLuikiOY8+3zmKbXnU9fm0Tr5g1550LLEB7Oy8qNKRAW7/xyVq7Un2zViX1uhCBaxVi7uLfBK2W+CNUPFVt5yX+bLbXei6FjLdnu17g==
     - secure: AAABALrYNEpLYOu1ddnLPXa3WEzlWqYed5b6FC5eOMHL+nIVTIWkXpKLTHakd3oeaaDayoakTOPk69aQIxieYz6QsnBcdoMPMBkShnJNeM7bkh98J80CG+JJLEA=
+  # Frontend distributions that serve some paths from this bucket:
+  # [0] E2LYDHF8KIHSUO, climate-laws.org, for /rails/active_storage/blobs/*.
+  frontend-cdn:frontend_reader_arns:
+    - secure: AAABANQQdPN83YwKiU4+wXqwBPbE5lhO+btVNbrl1EtasgCyivlja82IDkPDTJ4J6gHY8jBcFXv5NITskW91Uab/bPFUQ/rfqd9Xd+0YdBJM38CslWSJrYDUYm4=

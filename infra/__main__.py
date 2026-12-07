@@ -625,16 +625,58 @@ if not is_review_stack_or_template:
             name=cname,
             config=cname_dns_config,
         )
+
+        # Links from the old Rails CCLW site (/rails/active_storage/blobs/*) are
+        # served from a copy of its files in the document cache bucket. Only
+        # CCLW has them. They used to be served only on www. and preview. by the
+        # cpr account's distribution, which is going (FUS-1026).
+        # The bucket's policy is in the frontend-cdn production stack, which
+        # grants this distribution read access (frontend_reader_arns).
+        # TODO: check whether these links still get traffic, and remove this if
+        # they don't.
+        cname_origins = origins
+        cname_ordered_cache_behaviors = ordered_cache_behaviors
+        legacy_rails_blobs_origin = config.get("legacy_rails_blobs_origin")
+        if legacy_rails_blobs_origin:
+            legacy_rails_blobs_oac = aws.cloudfront.OriginAccessControl(
+                f"{cname}-legacy-rails-blobs-oac",
+                origin_access_control_origin_type="s3",
+                signing_behavior="always",
+                signing_protocol="sigv4",
+            )
+            cname_origins = [
+                *origins,
+                OriginConfig(
+                    origin_id="legacy-rails-blobs",
+                    domain_name=legacy_rails_blobs_origin,
+                    origin_path="/cclw-cdn-mirror",
+                    origin_access_control_id=cast(str, legacy_rails_blobs_oac.id),
+                ),
+            ]
+            # As the cpr account's distribution had it.
+            cname_ordered_cache_behaviors = [
+                *ordered_cache_behaviors,
+                {
+                    "allowed_methods": ["GET", "HEAD"],
+                    "cached_methods": ["GET", "HEAD"],
+                    "cache_policy_id": CACHING_OPTIMIZED_POLICY_ID,
+                    "compress": True,
+                    "path_pattern": "/rails/active_storage/blobs/*",
+                    "target_origin_id": "legacy-rails-blobs",
+                    "viewer_protocol_policy": "allow-all",
+                },
+            ]
+
         cname_cf = CloudFrontDistribution(
             cname,
             DistributionType.FRONTEND,
             description=cname,
             aliases=[cname],
-            origins=origins,
+            origins=cname_origins,
             cache_policy_id=cast(str, cache_policy.policy.id),
             acm_certificate=cname_dns.certificate,
             origin_request_policy_id=cast(str, cors_policy.policy.id),
-            ordered_cache_behaviors=ordered_cache_behaviors,
+            ordered_cache_behaviors=cname_ordered_cache_behaviors,
             web_acl_id=cast(str, frontend_web_acl.web_acl.arn),
             logging_bucket=cast(str, cloudfront_log_bucket.bucket_regional_domain_name),
             logging_prefix="cname/",
