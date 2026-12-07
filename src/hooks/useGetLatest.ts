@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
+import { fetchSearchDocuments } from "@/api/search";
 import { dayInMilliseconds } from "@/constants/dayInMilleseconds";
 import { useEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
@@ -12,15 +12,12 @@ import { ISearchDocument, TLatestItem } from "@/types";
 const LATEST_ADDED_ORDER_BY = "attributes.created_at desc";
 
 export const toLatestItems = (documents: ISearchDocument[]): TLatestItem[] =>
-  documents.map((document) => {
-    const slug = String(document.attributes.deprecated_slug ?? "");
-    return {
-      title: document.title,
-      slug,
-      date: String(document.attributes.created ?? ""),
-      url: `/document/${slug}`,
-    };
-  });
+  documents.map((document) => ({
+    title: document.title,
+    slug: document.slug,
+    date: document.created_at ?? "",
+    url: `/document/${document.slug}`,
+  }));
 
 /**
  * The most recently added principal documents from `search-api`, newest first.
@@ -36,7 +33,7 @@ export default function useGetLatest(limit: number) {
   return useQuery({
     queryKey: ["latest", limit, themeConfig.searchCategories, API_URL, features],
     queryFn: async ({ signal }) => {
-      const response = await fetchSearchPrincipalDocuments({
+      const response = await fetchSearchDocuments({
         apiUrl: API_URL,
         themeConfig,
         features,

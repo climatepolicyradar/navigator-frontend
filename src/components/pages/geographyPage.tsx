@@ -1,6 +1,6 @@
 import { useCallback, useContext, useMemo, useState } from "react";
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
+import { fetchSearchDocuments } from "@/api/search";
 import { LinkWithQuery } from "@/components/LinkWithQuery";
 import { Debug } from "@/components/atoms/debug/Debug";
 import { INTRO_BLOCK_TITLE, IntroBlock } from "@/components/blocks/introBlock/IntroBlock";
@@ -131,7 +131,7 @@ export const GeographyPage = ({ current, parent, statistics, name, theme, featur
         const fetchFamiliesByCategory = async (category: string) => {
           // Reads the search API, the same store the search page reads
           const results = toCategoryResults(
-            await fetchSearchPrincipalDocuments({
+            await fetchSearchDocuments({
               apiUrl: envConfig.API_URL,
               themeConfig,
               features,

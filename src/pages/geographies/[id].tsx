@@ -1,6 +1,6 @@
 import { GetServerSideProps, InferGetServerSidePropsType } from "next";
 
-import { configureDocumentsFilters, fetchSearchPrincipalDocuments, PRINCIPAL_DOCUMENTS_FILTER } from "@/api/search";
+import { configureDocumentsFilters, fetchSearchDocuments, PRINCIPAL_DOCUMENTS_FILTER } from "@/api/search";
 import { loadTaxonomy } from "@/api/taxonomy";
 import { findGeographyBySlug, getGeographyStatistics } from "@/bff/methods/getGeography";
 import { GeographyPage } from "@/components/pages/geographyPage";
@@ -28,7 +28,7 @@ const fetchGeographyPrincipals = (
   themeConfig: TThemeConfig,
   features: TFeatures
 ): Promise<ISearchDocumentsResponse> => {
-  return fetchSearchPrincipalDocuments({
+  return fetchSearchDocuments({
     apiUrl,
     themeConfig,
     features,

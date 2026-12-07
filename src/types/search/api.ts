@@ -1,34 +1,14 @@
-interface IDocumentLabel {
-  id: string;
-  value: string;
-  type: string;
-}
-
-export interface IDocumentLabelRelationship {
-  count: number | null;
-  type: string;
-  value: IDocumentLabel;
-  timestamp: string | null;
-  document_id?: string | null;
-}
-
-export interface IDocumentRelationship {
-  type: string;
-  value: ISearchDocument;
-}
-
-interface IDocumentItem {
-  url: string | null;
-}
+import { TGraphLabel } from "./graph";
 
 export interface ISearchDocument {
   id: string;
+  type: "principal";
+  slug: string;
   title: string;
   description: string | null;
-  labels: IDocumentLabelRelationship[];
-  documents: IDocumentRelationship[];
-  items: IDocumentItem[];
-  attributes: Record<string, string | number | boolean>;
+  published_date: string | null;
+  created_at: string | null;
+  labels: Omit<TGraphLabel, "mention_count">[];
 }
 
 interface IAggregationLabel {

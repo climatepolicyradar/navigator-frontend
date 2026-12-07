@@ -69,7 +69,7 @@ const SearchPage = ({ theme, features }: TProps) => {
   // The clicked result names the drawer without waiting on a fetch. It is kept while the drawer
   // animates closed, and is absent when the level arrives from a shared link.
   const [selectedDocument, setSelectedDocument] = useState<ISearchDocument | null>(null);
-  const principalSlug = principalLevel.id ?? (selectedDocument?.attributes.deprecated_slug as string) ?? null;
+  const principalSlug = principalLevel.id ?? selectedDocument?.slug ?? null;
 
   const [drawerTab, setDrawerTab] = useState<TPrincipalDrawerTab>("about");
 
@@ -168,7 +168,7 @@ const SearchPage = ({ theme, features }: TProps) => {
               onSearchingChange={setIsSearching}
               onResultClicked={(document) => {
                 setSelectedDocument(document);
-                principalLevel.open(document.attributes.deprecated_slug as string, seedPassageLevel({ query, filters }));
+                principalLevel.open(document.slug, seedPassageLevel({ query, filters }));
               }}
             />
           </div>
@@ -188,7 +188,7 @@ const SearchPage = ({ theme, features }: TProps) => {
         </FiveColumns>
         {/* DRAWER */}
         <PrincipalDrawer
-          document={selectedDocument?.attributes.deprecated_slug === principalSlug ? selectedDocument : null}
+          document={selectedDocument?.slug === principalSlug ? selectedDocument : null}
           slug={principalSlug}
           onOpenChange={(open) => {
             if (!open) closePrincipalDrawer();
