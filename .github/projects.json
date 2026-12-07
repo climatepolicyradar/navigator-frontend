@@ -35,13 +35,6 @@
     "aws-role": "ci-frontend-ecs-cluster-staging"
   },
   {
-    "project": "staging-observability",
-    "work-dir": "infra/observability",
-    "stack-name": "climatepolicyradar/frontend-observability/staging",
-    "environment": "staging",
-    "aws-role": ""
-  },
-  {
     "project": "production-frontend-cpr",
     "work-dir": "infra",
     "stack-name": "climatepolicyradar/frontend/cpr-production",
@@ -94,7 +87,27 @@
     "project": "production-faro",
     "work-dir": "infra/faro",
     "stack-name": "climatepolicyradar/frontend-faro/production",
+    "environment": "production"
+  },
+  {
+    "project": "sandbox-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/sandbox",
+    "environment": "sandbox",
+    "aws-role": "ci/ci-frontend-cdn-sandbox"
+  },
+  {
+    "project": "staging-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/staging",
+    "environment": "staging",
+    "aws-role": "ci/ci-frontend-cdn-staging"
+  },
+  {
+    "project": "production-cdn",
+    "work-dir": "infra/cdn",
+    "stack-name": "climatepolicyradar/frontend-cdn/production",
     "environment": "production",
-    "aws-role": ""
+    "aws-role": "ci/ci-frontend-cdn-production"
   }
 ]

@@ -7,17 +7,16 @@ import { ProductSupport } from "@/components/molecules/productSupport/ProductSup
 import { Section } from "@/components/molecules/section/Section";
 import { InteractiveTable } from "@/components/organisms/interactiveTable/InteractiveTable";
 import { TCategoryDictionaryKey } from "@/constants/text";
-import { IFamilyDocumentTopics, TFamilyPublic } from "@/types";
+import { TPrincipal } from "@/types";
 import { TOPIC_PARAM_KEY } from "@/utils/search/searchLevels";
 import { getTopicTableRows, topicTableColumns, TTopicTableColumnId } from "@/utils/tables/topic/topicTable";
 
 type TProps = {
-  family: TFamilyPublic;
-  familyTopics: IFamilyDocumentTopics;
+  family: TPrincipal;
   getCategoryText: (textKey: TCategoryDictionaryKey) => string;
 };
 
-export const TopicsBlock = ({ family, familyTopics, getCategoryText }: TProps) => {
+export const TopicsBlock = ({ family, getCategoryText }: TProps) => {
   const [topicDrawerId, setTopicDrawerId] = useQueryState(TOPIC_PARAM_KEY, parseAsString);
   // Keeps the topic in the drawer while it closes. Derived in render as an effect would cascade renders
   const [lastTopicDrawerId, setLastTopicDrawerId] = useState<string | null>(topicDrawerId);
@@ -31,7 +30,7 @@ export const TopicsBlock = ({ family, familyTopics, getCategoryText }: TProps) =
     if (!open) setTopicDrawerId(null);
   };
 
-  const topicTableRows = getTopicTableRows(familyTopics, onTopicClick);
+  const topicTableRows = getTopicTableRows(family, onTopicClick);
   if (topicTableRows.length === 0) return null;
 
   return (
@@ -53,13 +52,7 @@ export const TopicsBlock = ({ family, familyTopics, getCategoryText }: TProps) =
         <InteractiveTable<TTopicTableColumnId> columns={topicTableColumns} rows={topicTableRows} />
       </div>
 
-      <TopicDrawer
-        family={family}
-        familyTopics={familyTopics}
-        topicWikibaseId={lastTopicDrawerId}
-        onOpenChange={onTopicDrawerOpenChange}
-        open={!!topicDrawerId}
-      />
+      <TopicDrawer family={family} topicWikibaseId={lastTopicDrawerId} onOpenChange={onTopicDrawerOpenChange} open={!!topicDrawerId} />
     </Section>
   );
 };

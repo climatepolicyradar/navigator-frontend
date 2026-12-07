@@ -38,9 +38,11 @@ config:
   frontend-observability:alert_sensitivity: medium
   # How often each check runs, in milliseconds. This also sets the resolution
   # of the uptime graphs: a Grafana "time point" is one frequency interval, so
-  # 60s here means uptime is measured in 1-minute blocks.
+  # 300s here means uptime is measured in 5-minute blocks. Checks are billed
+  # per execution (probes x checks x runs), and at 60s across three probes
+  # these checks were ~2.2M executions a month -- most of our Grafana bill.
   # @see: https://grafana.com/docs/grafana-cloud/observe-and-act/testing/synthetic-monitoring/analyze-results/uptime-and-reachability/
-  frontend-observability:frequency_ms: "60000"
+  frontend-observability:frequency_ms: "300000"
   frontend-observability:grafana_sm_access_token:
     secure: AAABAERVKm6OocA1GPualbs2NGnOyHhZS288YQ22yfFdDhetpQhqZVJqEthYezFghjL3oHaNZsRyR4FhT7zIbxUqy3zmF00EGqs5KhMPFwmJ/XmnJ/hpd+iuUKzoB8vyTlebS813JHMDdD1dYCD0pBdy3z3Kwx0vON6UWPqn25aCt9XToaY3XAvoz2p/6f4AjfkZsW3xxs7JCaP5LomUzw==
   frontend-observability:grafana_sm_url: https://synthetic-monitoring-api-gb-south.grafana.net

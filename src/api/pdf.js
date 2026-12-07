@@ -31,7 +31,7 @@ class ViewSDKClient {
 
   // Set up the AdobeDC View configuration
   getAdobeView(doc, adobeKey, divId) {
-    if (!doc || !doc.cdn_object) return;
+    if (!doc || !doc.url) return;
     const config = {
       clientId: adobeKey,
       divId: divId,

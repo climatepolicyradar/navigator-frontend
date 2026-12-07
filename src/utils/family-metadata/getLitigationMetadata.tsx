@@ -1,109 +1,73 @@
-import { ReactNode } from "react";
-
 import { ConceptHierarchy } from "@/components/molecules/conceptHierarchy/ConceptHierarchy";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH, ID_SEPARATOR } from "@/constants/chars";
 import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
-import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
-import { buildConceptHierarchy } from "@/utils/buildConceptHierarchy";
+import { IMetadata, isLitigationCase, TNestedSearchLabel, TPrincipal } from "@/types";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
+import { documentType, geographies } from "@/utils/labels";
+import { subtreesOfType } from "@/utils/litigationCase";
 
-export function getLitigationMetadata(family: TFamilyPublic, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
+const filingTimestamp = (family: TPrincipal): string | null => {
+  return (
+    [family, ...family.children]
+      .filter((doc) => doc.events[0]?.timestamp && FILING_DATE_EVENT_TYPES.includes(documentType(doc) ?? doc.events[0].value))
+      .map((doc) => doc.events[0].timestamp)
+      .sort()[0] ?? null
+  );
+};
+
+const hierarchyValue = (concepts: TNestedSearchLabel[]) => (
+  <div className="grid">{concepts.length > 0 ? concepts.map((concept) => <ConceptHierarchy key={concept.id} concept={concept} />) : EN_DASH}</div>
+);
+
+export function getLitigationMetadata(family: TPrincipal): IMetadata[] {
   const metadata = [];
-
-  // Structure concepts into a hierarchy we can use
-  const hierarchy = buildConceptHierarchy(family.concepts);
-
-  const isUSA = family.geographies.some((geo) => geo.id.split(ID_SEPARATOR)[1].toLowerCase() === "usa");
-
-  /* Filing year */
-  let filingTimestamp = family.events.find((event) => FILING_DATE_EVENT_TYPES.includes(event.event_type))?.date;
-  if (isUSA && family.published_date) filingTimestamp = family.published_date;
+  const taxonomy = family.taxonomy ?? [];
+  const litigationCase = isLitigationCase(family) ? family.attributes : null;
+  const isUSA = geographies(family).some((geo) => geo.id.split(ID_SEPARATOR)[1].toLowerCase() === "usa");
+  const filedAt = isUSA && family.published_date ? family.published_date : filingTimestamp(family);
 
   metadata.push({
     label: "Filing year",
-    value: filingTimestamp ? new Date(filingTimestamp).getUTCFullYear() : EN_DASH,
+    value: filedAt ? new Date(filedAt).getUTCFullYear() : EN_DASH,
   });
 
-  /* Status */
   metadata.push({
     label: "Status",
-    value: family.metadata.status ?? EN_DASH,
+    value: litigationCase?.status || EN_DASH,
   });
 
-  /* Geography */
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     metadata.push({
       label: "Geography",
-      value: <Geographies geographyLabels={family.geographies} />,
+      value: <Geographies geographyLabels={geographies(family)} />,
     });
   }
 
-  /* Docket number */
   if (isUSA) {
     metadata.push({
       label: "Docket number",
+      value: <div className="grid">{litigationCase?.case_number ? <span>{litigationCase.case_number}</span> : EN_DASH}</div>,
+    });
+  }
+
+  metadata.push({ label: "Court/admin entity", value: hierarchyValue(subtreesOfType(taxonomy, "jurisdiction")) });
+  metadata.push({ label: "Case category", value: hierarchyValue(subtreesOfType(taxonomy, "case_category")) });
+  metadata.push({ label: "Principal law", value: hierarchyValue(subtreesOfType(taxonomy, "principal_law")) });
+
+  if (isUSA && family.parents[0]?.description) {
+    metadata.push({
+      label: "At issue",
       value: (
         <div className="grid">
-          {family.metadata.case_number?.length > 0 ? family.metadata.case_number?.map((label) => <span key={label}>{label}</span>) : EN_DASH}
+          <span>{family.parents[0].description}</span>
         </div>
       ),
     });
   }
 
-  /* Court/admin entity */
-  const legalEntities = hierarchy.filter((concept) => concept.type === "legal_entity");
-  metadata.push({
-    label: "Court/admin entity",
-    value: (
-      <div className="grid">
-        {legalEntities.length > 0 ? legalEntities.map((entity) => <ConceptHierarchy key={entity.id} concept={entity} />) : EN_DASH}
-      </div>
-    ),
-  });
-
-  /* Case category */
-  const caseCategories = hierarchy.filter((concept) => concept.type === "legal_category");
-  metadata.push({
-    label: "Case category",
-    value: (
-      <div className="grid">
-        {caseCategories.length > 0 ? caseCategories.map((category) => <ConceptHierarchy key={category.id} concept={category} />) : EN_DASH}
-      </div>
-    ),
-  });
-
-  /* Principal law */
-  const principalLaws = hierarchy.filter((concept) => concept.type === "law");
-  metadata.push({
-    label: "Principal law",
-    value: (
-      <div className="grid">{principalLaws.length > 0 ? principalLaws.map((law) => <ConceptHierarchy key={law.id} concept={law} />) : EN_DASH}</div>
-    ),
-  });
-
-  /* At issue */
-  let atIssueValue: ReactNode = null;
-
-  if (isUSA && family.collections[0]) {
-    atIssueValue = <span>{family.collections[0].description}</span>;
-  } else if (!isUSA && family.metadata.core_object?.length > 0) {
-    atIssueValue = family.metadata.core_object.map((label) => <span key={label}>{label}</span>);
-  }
-
-  if (atIssueValue) {
-    metadata.push({
-      label: "At issue",
-      value: <div className="grid">{atIssueValue}</div>,
-    });
-  }
-
-  /* Topics */
-  if (familyTopicsHasTopics(familyTopics)) {
-    const topics = getTopicsMetadataItem(familyTopics);
-    if (topics) metadata.push(topics);
-  }
+  const topics = getTopicsMetadataItem(family);
+  if (topics) metadata.push(topics);
 
   return metadata;
 }

@@ -50,8 +50,8 @@ export default function () {
   const sitemap = http.get(SITEMAP);
   if (sitemap.status !== 200) fail("sitemap returned " + sitemap.status);
 
-  // <loc> entries are absolute production urls. Stripping the host and
-  // re-basing onto BASE is what makes the staging check exercise staging.
+  // <loc> entries are absolute canonical urls. Stripping the host and
+  // re-basing onto BASE keeps every request on the distribution under test.
   const locs = sitemap.body.match(/<loc>[^<]+<\/loc>/g) || [];
   const paths = locs.map((loc) => loc.replace(/<\/?loc>/g, "")).map((url) => url.replace(/^https?:\/\/[^/]+/, ""));
 

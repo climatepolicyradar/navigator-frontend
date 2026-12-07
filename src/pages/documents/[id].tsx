@@ -1,6 +1,7 @@
 import { GetServerSideProps, InferGetServerSidePropsType } from "next";
 import Head from "next/head";
 import { useRouter } from "next/router";
+import { useMemo } from "react";
 
 import { getDocumentData } from "@/bff/methods/getDocumentData";
 import { FiveColumns } from "@/components/atoms/columns/FiveColumns";
@@ -9,16 +10,20 @@ import { DocumentHead } from "@/components/documents/DocumentHead";
 import Layout from "@/components/layouts/Main";
 import { Section } from "@/components/molecules/section/Section";
 import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearch";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { getDocumentDescription } from "@/constants/metaDescriptions";
 import { ROBOTS_BLOCKED_SLUGS, X_ROBOTS_TAG_NOINDEX_VALUE } from "@/constants/robots";
 import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import themeConfig from "@/themes/config";
-import { TTheme } from "@/types";
+import { TGraphDocument, TGraphSource, TTheme } from "@/types";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
-import { getSiteDecision } from "@/utils/getDocumentSites";
+import { getSiteDecision, toThemeCriteria } from "@/utils/getDocumentSites";
 import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocumentJSONLD";
+import { geographies, labelValues } from "@/utils/labels";
+import { previewDocument } from "@/utils/previewDocument";
+import { sourceContentType } from "@/utils/sourceContentType";
 
 /*
   # DEV NOTES
@@ -28,12 +33,25 @@ import { getLitigationDocumentJSONLD } from "@/utils/json-ld/getLitigationDocume
   - If the document is an HTML, the passages will be displayed in a list on the left side of the page but the document will not be displayed.
 */
 
-const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+const geographyNames = (family: TGraphDocument): string =>
+  geographies(family)
+    .map((label) => label.value)
+    .join(",");
+
+const sourceUrl = (source: TGraphSource | null): string | null => {
+  if (source?.type === "cdn") return source.source.content_type === "application/pdf" ? source.url : source.source.url;
+  return source?.url ?? null;
+};
+
+const DocumentPage = ({ canonicalUrl, document, features, theme }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const router = useRouter();
+  const preview = useMemo(() => previewDocument(document), [document]);
+  const [family] = document.parents;
+  const title = document.title || DEFAULT_DOCUMENT_TITLE;
 
   const handleViewSourceClick = (e: React.FormEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const url = document.content_type === "application/pdf" ? document.cdn_object : document.source_url;
+    const url = sourceUrl(document.source);
     if (!url) return;
     window.open(url);
   };
@@ -45,33 +63,26 @@ const DocumentPage = ({ canonicalUrl, debug, document, errors, family, features,
 
   return (
     <FeaturesContext.Provider value={features}>
-      <Layout title={`${document.title}`} description={getDocumentDescription(document.title)} theme={theme} canonicalUrl={canonicalUrl}>
+      <Layout title={title} description={getDocumentDescription(title)} theme={theme} canonicalUrl={canonicalUrl}>
         <section
           className="pb-8 flex-1 flex flex-col"
           data-analytics-date={family.published_date}
-          data-analytics-geography={family.geographies?.map((geo) => geo.value).join(",")}
+          data-analytics-geography={geographyNames(family)}
           data-analytics-variant={document.variant}
-          data-analytics-type={document.content_type}
+          data-analytics-type={sourceContentType(document.source)}
         >
-          <DocumentHead
-            document={document}
-            family={family}
-            handleViewOtherDocsClick={handleViewOtherDocsClick}
-            handleViewSourceClick={handleViewSourceClick}
-          />
-          <PassageSearch documents={[document]} enablePreview />
+          <DocumentHead document={document} handleViewOtherDocsClick={handleViewOtherDocsClick} handleViewSourceClick={handleViewSourceClick} />
+          <PassageSearch documents={[document]} taxonomy={document.taxonomy} preview={preview} enablePreview />
         </section>
-        {family.attribution.category === "Litigation" && (
+        {labelValues(family, "category").includes("Litigation") && (
           <Head>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getLitigationDocumentJSONLD(document, family)) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getLitigationDocumentJSONLD(document)) }} />
           </Head>
         )}
         {features.debug && (
           <FiveColumns>
             <Section key="debug" block="debug" title="Debug">
-              <Debug data={errors.map((error) => JSON.parse(error))} title="Transformation errors" />
               <Debug data={document} title="Document" />
-              {debug?.dataInDocument && <Debug data={debug.dataInDocument} title="Data-in API document response" />}
             </Section>
           </FiveColumns>
         )}
@@ -94,14 +105,10 @@ export const getServerSideProps = (async (context) => {
   const featureFlags = getFeatureFlags(context.req.cookies);
   const features = getFeatures(themeConfig, featureFlags);
 
-  const { data: documentData, errors } = await getDocumentData(slug);
-  errors.forEach((err) => {
-    console.error(`[documents.getServerSideProps]: url: ${context.req.url}, params: ${context.params}`);
-    console.error(err);
-  });
-  if (documentData === null) return { notFound: true };
+  const document = await getDocumentData(slug);
+  if (!document) return { notFound: true };
 
-  const siteDecision = getSiteDecision(documentData.themeCriteria, theme, `/documents/${slug}`);
+  const siteDecision = getSiteDecision(toThemeCriteria(document.parents[0]), theme, `/documents/${slug}`);
 
   if (siteDecision.action === "not_found") {
     return { notFound: true };
@@ -112,9 +119,8 @@ export const getServerSideProps = (async (context) => {
 
   return {
     props: withEnvConfig({
-      ...documentData,
+      document,
       canonicalUrl: siteDecision.canonicalUrl,
-      errors: errors.map((error) => JSON.stringify(error, Object.getOwnPropertyNames(error))),
       features,
       theme,
     }),

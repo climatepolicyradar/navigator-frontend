@@ -1,10 +1,9 @@
-import sortBy from "lodash/sortBy";
-
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
-import { ID_SEPARATOR } from "@/constants/chars";
+import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
 import { QUERY_PARAMS } from "@/constants/queryParams";
-import { IFamilyDocumentTopics, TFamilyPublic, TNestedSearchLabel, TTableColumn, TTableRow } from "@/types";
+import { TNestedSearchLabel, TPrincipal, TTableColumn, TTableRow } from "@/types";
 import { deflateFilters } from "@/utils/filters/deflate";
+import { category, documentType, mentions } from "@/utils/labels";
 import { filterPathsToQueryGroup } from "@/utils/search/filterPathsToQueryGroup";
 import { firstCase } from "@/utils/text/firstCase";
 import { formatDateShort } from "@/utils/timedate";
@@ -22,40 +21,31 @@ const getTopicQuery = (topic: TNestedSearchLabel): Record<string, string> => {
   return { [QUERY_PARAMS.filters]: deflateFilters(filters) };
 };
 
-export const getTopicDrawerDocumentTableRows = (
-  family: TFamilyPublic,
-  familyTopics: IFamilyDocumentTopics,
-  topic: TNestedSearchLabel
-): TTableRow<TDocumentMentionsTableColumnId>[] => {
+export const getTopicDrawerDocumentTableRows = (family: TPrincipal, topic: TNestedSearchLabel): TTableRow<TDocumentMentionsTableColumnId>[] => {
   const topicQuery = getTopicQuery(topic);
 
-  return familyTopics.documents.reduce((rows, document) => {
-    const mentions = document.conceptCounts[topic.id.split(ID_SEPARATOR)[1]];
-    if (!mentions) return rows;
+  return family.children.reduce((rows, document) => {
+    const documentMentions = mentions(document, topic.id);
+    if (!documentMentions) return rows;
 
-    const contextLines: string[] = [];
-
-    if (family.attribution.category === "Litigation") {
-      const documentFromFamily = family.documents.find((doc) => doc.import_id === document.importId);
-      const latestEvent = sortBy(documentFromFamily.events, "date")[0];
-
-      if (latestEvent) {
-        contextLines.push(formatDateShort(new Date(latestEvent.date)), firstCase(latestEvent.event_type));
-      }
-    }
+    const event = document.events[0];
+    const contextLines =
+      category(family) === "Litigation" && event?.timestamp
+        ? [formatDateShort(new Date(event.timestamp)), firstCase(documentType(document) ?? event.value)]
+        : [];
 
     return [
       ...rows,
       {
-        id: document.importId,
+        id: document.id,
         cells: {
           document: {
             label: (
               <div className="flex flex-col items-start gap-2">
                 <PageLink href={"/documents/" + document.slug} query={topicQuery} className="block text-inky-blue font-medium hover:underline shrink">
-                  {document.title}
+                  {document.title || DEFAULT_DOCUMENT_TITLE}
                 </PageLink>
-                {contextLines && (
+                {contextLines.length > 0 && (
                   <div className="flex flex-col gap-1 text-sm text-text-tertiary leading-4">
                     {contextLines.map((line, lineIndex) => (
                       <span key={lineIndex} className="block">
@@ -69,8 +59,8 @@ export const getTopicDrawerDocumentTableRows = (
             value: "",
           },
           mentions: {
-            label: "~" + mentions,
-            value: mentions,
+            label: "~" + documentMentions,
+            value: documentMentions,
           },
         },
       },

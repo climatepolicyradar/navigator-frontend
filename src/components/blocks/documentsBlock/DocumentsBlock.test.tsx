@@ -6,37 +6,52 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { EnvConfigContext } from "@/context/EnvConfig";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { envConfig } from "@/mocks/envConfig";
-import { TFamilyAttribution, TFamilyDocumentPublic, TFamilyPublic, TSearchQueryGroup } from "@/types";
+import { TGraphDocument, TPrincipal, TSearchQueryGroup } from "@/types";
 import { inflateFilters } from "@/utils/filters/deflate";
 
 import { DocumentsBlock } from "./DocumentsBlock";
 
 vi.mock("next/router", () => nextRouterMock);
 
-const family = {
-  attribution: {} as TFamilyAttribution,
-  collections: [],
-  concepts: [],
-  documents: [
-    {
-      cdn_object: "https://cdn.example.org/document.pdf",
-      document_status: "published",
-      events: [],
-      import_id: "CCLW.document.1.1",
-      slug: "a-roadmap",
-      title: "Roadmap for transitioning away from fossil fuels",
-    } as TFamilyDocumentPublic,
-  ],
+const graphDocument = (overrides: Partial<TGraphDocument>): TGraphDocument => ({
+  id: "",
+  type: "document",
+  slug: null,
+  title: null,
+  description: null,
+  published_date: null,
+  last_updated_date: null,
+  source: null,
+  variant: null,
+  attributes: null,
+  attribution: { provider: "CCLW", text: "", image_url: null, url: null },
+  labels: [],
+  taxonomy: null,
   events: [],
-  geographies: [],
-  import_id: "CCLW.family.1.0",
-  last_updated_date: "",
-  metadata: {},
-  published_date: "",
+  parents: null,
+  children: null,
+  ...overrides,
+});
+
+const roadmap = graphDocument({
+  id: "CCLW.document.1.1",
+  slug: "a-roadmap",
+  title: "Roadmap for transitioning away from fossil fuels",
+  source: {
+    type: "cdn",
+    url: "https://cdn.example.org/document.pdf",
+    source: { type: "external", url: "https://example.org/document.pdf", content_type: "application/pdf" },
+  },
+});
+
+const family = graphDocument({
+  id: "CCLW.family.1.0",
+  type: "principal",
   slug: "a-law",
-  summary: "",
   title: "A law",
-} as unknown as TFamilyPublic;
+  parents: [],
+  children: [roadmap],
+}) as TPrincipal;
 
 const serpFilters: TSearchQueryGroup = {
   op: "and",

@@ -1,6 +1,6 @@
-import { ApiClient } from "@/api/http-common";
+import { get, searchApiError } from "@/api/http-common";
 import { TNestedSearchLabel, TSearchQueryGroup } from "@/types";
-import { deflateFilters } from "@/utils/filters/deflate";
+import { filterParams } from "@/utils/filters/deflate";
 
 type TTaxonomyResponse = {
   data: TNestedSearchLabel[];
@@ -12,13 +12,13 @@ export interface ITaxonomyParams {
 }
 
 export async function loadTaxonomy(apiUrl: string, { patterns, filters }: ITaxonomyParams): Promise<TNestedSearchLabel[]> {
-  const client = new ApiClient(apiUrl);
-  const searchParams = new URLSearchParams();
-  patterns.forEach((pattern) => searchParams.append("include", pattern));
-  if (filters) {
-    searchParams.set("filters", deflateFilters(filters));
-    searchParams.set("encoding", "deflate");
+  const response = await get<TTaxonomyResponse>({
+    apiUrl,
+    path: "/search/labels:taxonomy",
+    searchParams: { ...filterParams(filters), include: patterns },
+  });
+  if (!response) {
+    throw searchApiError(404);
   }
-  const response = await client.get<TTaxonomyResponse>(`/search/labels:taxonomy?${searchParams.toString()}`, null);
-  return response.data.data || [];
+  return response.data;
 }

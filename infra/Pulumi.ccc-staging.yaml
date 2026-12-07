@@ -2,8 +2,6 @@ config:
   aws:region: eu-west-1
   frontend:adobe_api_key:
     secure: AAABALla2C5ZbRNSvnUCMKBsVaQYUqKv0PKjjFx+vGCrjqY0RNHIp8X+HE8csYeEaYVYsr61yxJ+5jKpiV59uQ==
-  frontend:backend_api_token:
-    secure: AAABAHX+N+rt6Iv3b3aLo0vjCokBbf/5hH1z6YzpWWAitpoxP04ppKcUijHY/UejVdj++EhgawNJLuaqI+tcZleh66etdJ3n/PyGRWLfROSmY2WZO39f4N69x2qiC6BgD2wgptsEU3keyumKkIKCpZA+hgCumFgaQqMGGDuSrg0qfv56gRuRhugVQrSCjhSUVfEpzgZfeqiS+fKriTCY9nejZ4WmIsmR/oZdCysMpvVXtDA3lzO5lWCP1jvVKC/uhyZrXgRhtoz2B/3So2WPw+vvbwbLZMciuWFN4IwukXHaOUi9Km+FNvbxZ18o4IzBLtLB4bJCaE6pgEvOvAsESnCaR7BK/iwz2fa/C1uqvf06+vVGQ+t43jPCFLfFhgFr8xJHVtCHxnrxl2SsJdGXZkNF3OGeCvMuuhDq78egO++xErAbHcUDP0Ut2PPl9BgXtroKGw==
   frontend:backend_api_url: https://app.climatepolicyradar.org/api/v1
   frontend:cdn_url: https://cdn.dev.climatepolicyradar.org
   frontend:app_url: https://ccc.staging.climatepolicyradar.org

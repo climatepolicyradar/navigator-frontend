@@ -1,13 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { get, searchApiError } from "@/api/http-common";
 import { ID_SEPARATOR } from "@/constants/chars";
 import { dayInMilliseconds } from "@/constants/dayInMilleseconds";
 import { useEnvConfig } from "@/context/EnvConfig";
 import { TApiItemResponse, TCountryOption, TNestedSearchLabel } from "@/types";
 import { getGeographySlug } from "@/utils/geography";
 import { flattenNestedLabels } from "@/utils/labels/flattenNestedLabels";
-
-import { ApiClient } from "../api/http-common";
 
 const COUNTRY_TAXONOMY_PATTERN = "**/country::*";
 
@@ -32,10 +31,15 @@ export default function useCountryOptions(): { data: TCountryOption[]; isLoading
   const taxonomyQuery = useQuery({
     queryKey: ["country-options"],
     queryFn: async () => {
-      const client = new ApiClient(API_URL);
-      const response = await client.get<TApiItemResponse<TNestedSearchLabel[]>>("/search/labels:taxonomy", { include: COUNTRY_TAXONOMY_PATTERN });
-
-      return toCountryOptions(response.data.data);
+      const response = await get<TApiItemResponse<TNestedSearchLabel[]>>({
+        apiUrl: API_URL,
+        path: "/search/labels:taxonomy",
+        searchParams: { include: COUNTRY_TAXONOMY_PATTERN },
+      });
+      if (!response) {
+        throw searchApiError(404);
+      }
+      return toCountryOptions(response.data);
     },
     refetchOnWindowFocus: false,
     refetchOnMount: false,

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { LucideFileText, LucideExternalLink, LucideSearch } from "lucide-react";
-import { Fragment, ReactNode, useState } from "react";
+import { Fragment, ReactNode, useMemo, useState } from "react";
 
 import { Drawer, DrawerScrollArea } from "@/components/atoms/drawer/Drawer";
 import { PageLink } from "@/components/atoms/pageLink/PageLink";
@@ -16,12 +16,12 @@ import { PassageSearch } from "@/components/organisms/passageSearch/PassageSearc
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { useSearchLevelValues } from "@/hooks/useSearchLevel";
 import { useText } from "@/hooks/useText";
-import { ISearchDocument, TFamilyPresentationalData, TPrincipalDrawerTab } from "@/types";
+import { ISearchDocument, TPrincipal, TPrincipalDrawerTab } from "@/types";
 import { getFamilyHeader } from "@/utils/family-header/getFamilyHeader";
 import { getFamilyMetadata } from "@/utils/family-metadata/getFamilyMetadata";
+import { category, conceptTaxonomy } from "@/utils/labels";
 import { flattenLevelToBaseQuery } from "@/utils/search/searchLevels";
 import { firstCase } from "@/utils/text/firstCase";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
 function linkHref(doc: ISearchDocument): string | undefined {
   if (doc.attributes.deprecated_slug)
@@ -44,15 +44,14 @@ type TDocumentDrawerProps = {
 };
 
 type TDrawerContentProps = {
-  familyData: TFamilyPresentationalData;
+  family: TPrincipal;
 };
 
-const DrawerContent = ({ familyData }: TDrawerContentProps) => {
-  const { collections, family, familyTopics } = familyData;
+const DrawerContent = ({ family }: TDrawerContentProps) => {
   const { getCategoryTextLookup } = useText();
-  const getCategoryText = getCategoryTextLookup(family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(category(family));
   const pageHeaderMetadata = getFamilyHeader({ family, getCategoryText });
-  const metadata = getFamilyMetadata(family, familyTopics);
+  const metadata = getFamilyMetadata(family);
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -68,9 +67,9 @@ const DrawerContent = ({ familyData }: TDrawerContentProps) => {
           </div>
         )}
       </div>
-      {family.summary && (
+      {family.description && (
         <TextBlock block="summary" title="Summary" context="drawer-summary">
-          <div className="text-content" dangerouslySetInnerHTML={{ __html: family.summary.replace(/\r?\n/g, "<br/>") }} />
+          <div className="text-content" dangerouslySetInnerHTML={{ __html: family.description.replace(/\r?\n/g, "<br/>") }} />
         </TextBlock>
       )}
       {metadata.length > 0 && (
@@ -79,13 +78,11 @@ const DrawerContent = ({ familyData }: TDrawerContentProps) => {
         </div>
       )}
       <div className="grid grid-cols-1">
-        <DocumentsBlock family={family} familyTopics={familyTopics} getCategoryText={getCategoryText} />
+        <DocumentsBlock family={family} getCategoryText={getCategoryText} />
       </div>
-      {familyTopicsHasTopics(familyTopics) && (
-        <TopicsBlock key="topics" family={family} familyTopics={familyTopics} getCategoryText={getCategoryText} />
-      )}
+      <TopicsBlock key="topics" family={family} getCategoryText={getCategoryText} />
       <div className="grid grid-cols-1">
-        <CollectionsBlock key="collections" collections={collections} family={family} />
+        <CollectionsBlock key="collections" family={family} />
       </div>
       <NoteBlock key="note" attribution={family.attribution} />
     </div>
@@ -98,18 +95,19 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
   // The drawer's own search, flattened onto the base params of whatever page a link leads to
   const [principalSearch] = useSearchLevelValues("principal");
 
-  const { data: familyData, isLoading } = useQuery<TFamilyPresentationalData | null>({
+  const { data: family, isLoading } = useQuery<TPrincipal | null>({
     queryKey: ["family", slug],
     queryFn: () => fetch(`/api/document/${slug}`).then((res) => (res.ok ? res.json() : null)),
     enabled: !!slug,
   });
+  const concepts = useMemo(() => (family ? conceptTaxonomy(family) : []), [family]);
 
-  const getCategoryText = getCategoryTextLookup(familyData?.family.attribution.category);
+  const getCategoryText = getCategoryTextLookup(family ? category(family) : undefined);
 
   const outboundQuery = flattenLevelToBaseQuery(principalSearch);
   // The clicked result names the drawer immediately; a drawer opened from a link waits for the fetch.
-  const titleHref = document ? linkHref(document) : familyData && `/document/${familyData.family.slug}`;
-  const titleContent: ReactNode = document ? <span dangerouslySetInnerHTML={{ __html: document.title }} /> : (familyData?.family.title ?? undefined);
+  const titleHref = document ? linkHref(document) : family && `/document/${family.slug}`;
+  const titleContent: ReactNode = document ? <span dangerouslySetInnerHTML={{ __html: document.title }} /> : (family?.title ?? undefined);
 
   return (
     <Drawer
@@ -147,7 +145,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
           <span className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-200 border-t-inky-blue" />
         </div>
       )}
-      {!isLoading && familyData && (
+      {!isLoading && family && (
         <SearchLevelContext value="principal">
           <Tabs<TPrincipalDrawerTab>
             analytics={{ context: "principal-drawer" }}
@@ -165,7 +163,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 ),
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
-                    <DrawerContent familyData={familyData} />
+                    <DrawerContent family={family} />
                   </DrawerScrollArea>
                 ),
               },
@@ -181,8 +179,9 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
                 panel: (
                   <DrawerScrollArea className={panelScrollClasses}>
                     <PassageSearch
-                      documents={familyData.family.documents}
-                      principalId={familyData.family.import_id}
+                      documents={family.children}
+                      taxonomy={concepts}
+                      principalId={family.id}
                       documentsLabel={`Documents in this ${firstCase(getCategoryText("familySingular"))}`}
                       subject="these documents"
                       changeTab={onTabChange}
@@ -202,7 +201,7 @@ export function PrincipalDrawer({ document, slug, open, onOpenChange, tab, onTab
           />
         </SearchLevelContext>
       )}
-      {!isLoading && !familyData && <p className="px-4 md:px-8">Sorry, this document has failed to load.</p>}
+      {!isLoading && !family && <p className="px-4 md:px-8">Sorry, this document has failed to load.</p>}
     </Drawer>
   );
 }

@@ -46,9 +46,6 @@ jobs:
             staging-ecs-cluster:
               - 'infra/ecs-cluster/**'
 
-            staging-observability:
-              - 'infra/observability/**'
-
       - id: parse
         run: |
           CHANGES='${{ steps.filter.outputs.changes }}'
@@ -86,18 +83,6 @@ jobs:
         run: pulumi up --yes --skip-preview --stack climatepolicyradar/frontend-ecs-cluster/staging
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-
-  observability-pulumi-up:
-    uses: ./.github/workflows/pulumi_up.yml
-    secrets: inherit
-    needs: [changes]
-    if: contains(fromJSON(needs.changes.outputs.projects), 'staging-observability')
-    with:
-      environment: staging
-      working-directory: ./infra/observability
-      stack: climatepolicyradar/frontend-observability/staging
-      # Grafana only - no AWS resources in this project, so no role to assume.
-      aws-role: ""
 
   deploy-staging:
     needs: changes
@@ -282,7 +267,6 @@ jobs:
     needs:
       - changes
       - pulumi-up-ecs-cluster
-      - observability-pulumi-up
       - deploy-staging
     if: failure()
     uses: ./.github/workflows/notify-deploy-failure.yml

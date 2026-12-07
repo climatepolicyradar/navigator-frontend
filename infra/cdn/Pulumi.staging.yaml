@@ -1,0 +1,23 @@
+config:
+  aws:region: eu-west-1
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: staging
+  # Created by navigator-data-pipeline's Pulumi, which sets no policy on it, so
+  # this stack owns the bucket policy.
+  frontend-cdn:bucket_name: cpr-staging-document-cache
+  # The name moved here from the cpr account's distribution with a wildcard
+  # move (see README.md), so the certificate is still the *.dev wildcard. It
+  # covers the exact name, and replacing it would mean unprotecting it.
+  frontend-cdn:certificate_domain: "*.dev.climatepolicyradar.org"
+  frontend-cdn:aliases:
+    - cdn.dev.climatepolicyradar.org
+  # As the cpr account's staging distribution had them.
+  frontend-cdn:http_version: http2and3
+  frontend-cdn:waf_enabled: "false"
+  frontend-cdn:deny_insecure_transport: "true"
+  aws:allowedAccountIds:
+    - secure: AAABADD1tlcNuspcPatTF3nQFCQ3291jt0fJVV5Re7k6EZ1vpqOfVJl8VVY=
+  frontend-cdn:retained_reader_arns:
+    - secure: AAABAOTiI6PqSVRyt7/in9VmpIXYdTPZZwKROXfXJkn9vYazvNzZWruiaEVtLCJvPRgQcUwQk8JHRlxU2W240eAr3dcnB565WiPXxpFhrFUKxsJTBye4X7tcMA==

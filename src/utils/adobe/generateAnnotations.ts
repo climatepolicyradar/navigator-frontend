@@ -1,6 +1,6 @@
-import { TAnnotation, TFamilyDocumentPublic, THighlight } from "@/types";
+import { TAnnotation, THighlight } from "@/types";
 
-export const generateAnnotations = (document: TFamilyDocumentPublic, highlights: THighlight[]): TAnnotation[] => {
+export const generateAnnotations = (documentId: string, highlights: THighlight[]): TAnnotation[] => {
   const date = new Date();
   return highlights.map(({ id, pageNumber, boundingBox: [xMin, yMin, xMax, yMax] }) => {
     return {
@@ -10,7 +10,7 @@ export const generateAnnotations = (document: TFamilyDocumentPublic, highlights:
       bodyValue: "",
       motivation: "commenting",
       target: {
-        source: document.import_id,
+        source: documentId,
         selector: {
           node: {
             // Adobe indexes pages from 0.

@@ -3,12 +3,12 @@ import orderBy from "lodash/orderBy";
 import { Geographies } from "@/components/molecules/geographies/Geographies";
 import { EN_DASH } from "@/constants/chars";
 import { months } from "@/constants/timedate";
-import { IFamilyDocumentTopics, IMetadata, TFamilyPublic } from "@/types";
+import { IMetadata, TPrincipal } from "@/types";
 import { getTopicsMetadataItem } from "@/utils/family-metadata/getTopicsMetadataItem";
+import { geographies, labelValues } from "@/utils/labels";
 import { formatDate, getYear, padNumber } from "@/utils/timedate";
-import { familyTopicsHasTopics } from "@/utils/topics/familyTopicsHasTopics";
 
-export function getLawsPolicyMetadata(family: TFamilyPublic, familyTopics: IFamilyDocumentTopics | null): IMetadata[] {
+export function getLawsPolicyMetadata(family: TPrincipal): IMetadata[] {
   const metadata = [];
 
   const year = getYear(family.published_date);
@@ -20,10 +20,14 @@ export function getLawsPolicyMetadata(family: TFamilyPublic, familyTopics: IFami
   });
 
   /* Most recent update */
-  if (family.events.length > 0) {
-    const latestEvent = orderBy(family.events, ["date"], ["desc"])[0];
+  const latestEvent = orderBy(
+    family.events.filter((event) => event.timestamp),
+    ["timestamp"],
+    ["desc"]
+  )[0];
+  if (latestEvent) {
     // TODO refactor all dates displayed into a single component
-    const [year, day, month] = formatDate(latestEvent.date);
+    const [year, day, month] = formatDate(latestEvent.timestamp);
     if (year) {
       const monthDisplay = padNumber(months.indexOf(month) + 1);
       metadata.push({
@@ -34,32 +38,30 @@ export function getLawsPolicyMetadata(family: TFamilyPublic, familyTopics: IFami
   }
 
   /* Geography */
-  if (family.geographies.length > 0) {
+  if (geographies(family).length > 0) {
     metadata.push({
       label: "Geography",
-      value: <Geographies geographyLabels={family.geographies} />,
+      value: <Geographies geographyLabels={geographies(family)} />,
     });
   }
 
   /* Metadata */
-  if (family.metadata?.topic?.length) {
+  if (labelValues(family, "topic").length) {
     metadata.push({
       label: "Response areas",
-      value: family.metadata.topic.join(", "),
+      value: labelValues(family, "topic").join(", "),
     });
   }
-  if (family.metadata?.sector?.length) {
+  if (labelValues(family, "sector").length) {
     metadata.push({
       label: "Sectors",
-      value: family.metadata.sector.join(", "),
+      value: labelValues(family, "sector").join(", "),
     });
   }
 
   /* Topics */
-  if (familyTopicsHasTopics(familyTopics)) {
-    const topics = getTopicsMetadataItem(familyTopics);
-    if (topics) metadata.push(topics);
-  }
+  const topics = getTopicsMetadataItem(family);
+  if (topics) metadata.push(topics);
 
   return metadata;
 }

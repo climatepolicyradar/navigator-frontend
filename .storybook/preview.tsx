@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Preview } from "@storybook/nextjs-vite";
 
-import { DEFAULT_FEATURE_FLAGS } from "../src/constants/features";
+import { DEFAULT_FEATURES } from "../src/constants/features";
 import { FeaturesContext } from "../src/context/FeaturesContext";
 import { ThemeContext } from "../src/context/ThemeContext";
 import "../src/styles/main.css";
@@ -48,7 +48,7 @@ const preview: Preview = {
     (Story, { globals }) => {
       const queryClient = new QueryClient();
       const theme = globals.theme as TTheme;
-      const features = getFeatures(themeConfigs[theme], DEFAULT_FEATURE_FLAGS);
+      const features = getFeatures(themeConfigs[theme], DEFAULT_FEATURES);
 
       return (
         <div className="root isolate">

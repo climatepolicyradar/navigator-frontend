@@ -9,7 +9,7 @@ import { TOPIC_HIGHLIGHT_COLOURS } from "@/constants/highlights";
 import { EnvConfigContext } from "@/context/EnvConfig";
 import { SearchLevelContext } from "@/context/SearchLevelContext";
 import { envConfig } from "@/mocks/envConfig";
-import { IPassageLabel, ISearchPassage, TFamilyDocumentPublic, TNestedSearchLabel, TSearchQueryGroup } from "@/types";
+import { IPassageLabel, ISearchPassage, TSearchQueryGroup } from "@/types";
 import { deflateFilters } from "@/utils/filters/deflate";
 
 import { PassageSearch } from "./PassageSearch";
@@ -26,10 +26,6 @@ vi.mock("@/api/passages", () => ({ fetchSearchPassages: mockFetchSearchPassages 
 
 const mockCapture = vi.hoisted(() => vi.fn());
 vi.mock("posthog-js/react", () => ({ usePostHog: () => ({ capture: mockCapture }) }));
-
-// The label lookup only populates the Topic filter's options, which belong to SearchControls.
-// Stubbed so the suite makes no network calls of its own.
-vi.mock("@/hooks/useTaxonomy", () => ({ useTaxonomy: () => ({ labels: [] as TNestedSearchLabel[], labelNames: {}, loaded: true }) }));
 
 /*
   The URL as the tests drive it. nuqs' own testing adapter backs this: `searchParams` is the
@@ -132,17 +128,23 @@ const buildPassage = (overrides: Partial<ISearchPassage> = {}): ISearchPassage =
 });
 
 const mainDocument = {
-  cdn_object: "https://cdn.example.org/document.pdf",
-  import_id: "CCLW.document.1.1",
+  id: "CCLW.document.1.1",
   slug: "main-document",
   title: "Law for the expansion of renewable energies",
-} as TFamilyDocumentPublic;
+};
+
+const mainPreview = {
+  id: mainDocument.id,
+  title: mainDocument.title,
+  url: "https://cdn.example.org/document.pdf",
+  contentType: "application/pdf",
+};
 
 const principalDocuments = [
   mainDocument,
-  { import_id: "CCLW.document.1.2", slug: "an-amendment", title: "Amendment to the renewable energies law" },
-  { import_id: "CCLW.document.1.3", slug: "a-decree", title: "Decree on renewable energy sources" },
-] as TFamilyDocumentPublic[];
+  { id: "CCLW.document.1.2", slug: "an-amendment", title: "Amendment to the renewable energies law" },
+  { id: "CCLW.document.1.3", slug: "a-decree", title: "Decree on renewable energy sources" },
+];
 
 const renderWith = (ui: React.ReactElement) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -163,20 +165,26 @@ const renderWith = (ui: React.ReactElement) => {
 // The document page: one document, with the PDF preview alongside the results.
 const renderWithPreview = (initialParams: Record<string, unknown> = {}) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(<PassageSearch documents={[mainDocument]} enablePreview />);
+  return renderWith(<PassageSearch taxonomy={[]} documents={[mainDocument]} preview={mainPreview} enablePreview />);
 };
 
 // The principal page: several documents, full width, no preview.
 const renderPrincipal = (initialParams: Record<string, unknown> = {}, documents = principalDocuments) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
-  return renderWith(<PassageSearch documents={documents} documentsLabel="Documents in this Law" subject="these documents" />);
+  return renderWith(<PassageSearch taxonomy={[]} documents={documents} documentsLabel="Documents in this Law" subject="these documents" />);
 };
 
 // The principal-scoped panel as it is actually mounted, with the principal id it belongs to.
 const renderWithPrincipalId = (initialParams: Record<string, unknown> = {}, documents = principalDocuments) => {
   Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
   return renderWith(
-    <PassageSearch documents={documents} principalId="CCLW.family.1.0" documentsLabel="Documents in this Law" subject="these documents" />
+    <PassageSearch
+      taxonomy={[]}
+      documents={documents}
+      principalId="CCLW.family.1.0"
+      documentsLabel="Documents in this Law"
+      subject="these documents"
+    />
   );
 };
 
@@ -464,7 +472,7 @@ describe("PassageSearch", () => {
       Object.entries(initialParams).forEach(([key, value]) => url.seed(key, value));
       return renderWith(
         <SearchLevelContext value="principal">
-          <PassageSearch documents={principalDocuments} subject="these documents" />
+          <PassageSearch taxonomy={[]} documents={principalDocuments} subject="these documents" />
         </SearchLevelContext>
       );
     };
@@ -661,8 +669,8 @@ describe("PassageSearch", () => {
       expect(screen.getByText("page:none")).toBeInTheDocument();
     });
 
-    it("offers no preview when the document is not a PDF", async () => {
-      renderWith(<PassageSearch documents={[{ ...mainDocument, cdn_object: "https://cdn.example.org/document.html" }]} enablePreview />);
+    it("offers no preview when the document has no CDN copy", async () => {
+      renderWith(<PassageSearch taxonomy={[]} documents={[mainDocument]} preview={null} enablePreview />);
 
       await screen.findByText("Search passages");
       expect(screen.queryByText(/^page:/)).not.toBeInTheDocument();

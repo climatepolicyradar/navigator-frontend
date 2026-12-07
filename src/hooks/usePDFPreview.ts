@@ -2,17 +2,7 @@ import { faro } from "@grafana/faro-web-sdk";
 
 import ViewSDKClient from "@/api/pdf";
 import { DEFAULT_DOCUMENT_TITLE } from "@/constants/document";
-import {
-  IAdobeAnnotationManagerApi,
-  IAdobeViewer,
-  IAdobeViewerApi,
-  ISearchPassage,
-  TAdobeApis,
-  TAdobeEvent,
-  THighlight,
-  TPassage,
-  TFamilyDocumentPublic,
-} from "@/types";
+import { IAdobeAnnotationManagerApi, IAdobeViewer, IAdobeViewerApi, ISearchPassage, TAdobeApis, TAdobeEvent, THighlight, TPassage } from "@/types";
 import { generateAnnotations } from "@/utils/adobe/generateAnnotations";
 import { reportMissingAdobeMethods } from "@/utils/adobe/reportMissingAdobeMethods";
 
@@ -81,7 +71,14 @@ const getPassageHighlights = (passage: TViewerPassage): THighlight[] => {
 
 export const getHighlights = (passages: TViewerPassage[]): THighlight[] => passages.flatMap(getPassageHighlights);
 
-export default function usePDFPreview(physicalDocument: TFamilyDocumentPublic, adobeKey: string) {
+export type TPreviewDocument = {
+  id: string;
+  title: string;
+  url: string;
+  contentType: string | null;
+};
+
+export default function usePDFPreview(physicalDocument: TPreviewDocument, adobeKey: string) {
   const viewerConfig = {
     showDownloadPDF: false,
     showPrintPDF: false,
@@ -130,12 +127,12 @@ export default function usePDFPreview(physicalDocument: TFamilyDocumentPublic, a
       {
         content: {
           location: {
-            url: physicalDocument.cdn_object,
+            url: physicalDocument.url,
           },
         },
         metaData: {
           fileName: physicalDocument.title || DEFAULT_DOCUMENT_TITLE,
-          id: physicalDocument.import_id,
+          id: physicalDocument.id,
         },
       },
       viewerConfig
@@ -157,7 +154,7 @@ export default function usePDFPreview(physicalDocument: TFamilyDocumentPublic, a
       viewerApi,
       annotationManagerApi,
     };
-    reportMissingAdobeMethods(apis, physicalDocument.import_id);
+    reportMissingAdobeMethods(apis, physicalDocument.id);
 
     return apis;
   };
@@ -201,7 +198,7 @@ export default function usePDFPreview(physicalDocument: TFamilyDocumentPublic, a
       await annotationManagerApi.removeAnnotationsFromPDF();
       if (pageHighlights.length > 0) {
         // Generate highlights for the provided passages
-        const annotations = generateAnnotations(physicalDocument, pageHighlights);
+        const annotations = generateAnnotations(physicalDocument.id, pageHighlights);
         await annotationManagerApi.addAnnotations(annotations);
       }
     } catch (error) {
@@ -220,7 +217,7 @@ export default function usePDFPreview(physicalDocument: TFamilyDocumentPublic, a
       // Swallowed so one failure does not stall every later update, but reported
       .catch((error: unknown) => {
         faro.api?.pushError(error instanceof Error ? error : new Error(String(error)), {
-          context: { documentId: physicalDocument.import_id },
+          context: { documentId: physicalDocument.id },
         });
       });
     return annotationQueue;

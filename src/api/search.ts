@@ -1,9 +1,10 @@
+import { get, searchApiError } from "@/api/http-common";
 import { ID_SEPARATOR } from "@/constants/chars";
 import { DEFAULT_FEATURES } from "@/constants/features";
 import { SORT_PARAMS_LOOKUP } from "@/constants/sort";
 import themeConfig from "@/themes/config";
 import { ISearchDocumentsResponse, TFeatures, TSearchQueryGroup, TSearchQueryRule, TSortValue, TThemeConfig } from "@/types";
-import { deflateFilters } from "@/utils/filters/deflate";
+import { filterParams } from "@/utils/filters/deflate";
 
 export const getSearchApiStatus = (error: unknown): number | undefined => {
   return error instanceof Error ? (error as Error & { status?: number }).status : undefined;
@@ -35,44 +36,6 @@ const hasPublishedDateRule = (group: TSearchQueryGroup | null | undefined): bool
     if ("field" in filter) return filter.field === "attributes.published_date";
     return hasPublishedDateRule(filter);
   });
-};
-
-interface ISearchApiRequest {
-  apiUrl: string;
-  path: string;
-  filters?: TSearchQueryGroup;
-  searchParams?: Record<string, string | string[] | undefined>;
-  signal?: AbortSignal;
-}
-
-/**
- * GET one search API endpoint, returning its parsed body.
- *
- * Deflating `filters` lives here so no endpoint can send a filter tree without the
- * `encoding` that tells the API how to read it. An array value is repeated, an
- * undefined one omitted, so callers express an absent parameter as undefined.
- */
-const searchApiGet = async <T>({ apiUrl, path, filters, searchParams, signal }: ISearchApiRequest): Promise<T> => {
-  const url = new URL(`${apiUrl.replace(/\/$/, "")}${path}`);
-
-  Object.entries(searchParams ?? {}).forEach(([key, value]) => {
-    if (value === undefined) return;
-    if (Array.isArray(value)) value.forEach((item) => url.searchParams.append(key, item));
-    else url.searchParams.set(key, value);
-  });
-
-  if (filters) {
-    url.searchParams.set("filters", deflateFilters(filters));
-    url.searchParams.set("encoding", "deflate");
-  }
-
-  const res = await fetch(url, { signal });
-  if (!res.ok)
-    throw Object.assign(new Error(`Search API error: ${res.status}`), {
-      status: res.status,
-    });
-
-  return res.json() as Promise<T>;
 };
 
 const endOfDay = (): string => {
@@ -151,13 +114,13 @@ export function configureDocumentsFilters(
   };
 }
 
-export const fetchSearchDocuments = (params: ISearchDocumentsParams): Promise<ISearchDocumentsResponse> =>
-  searchApiGet<ISearchDocumentsResponse>({
+export const fetchSearchDocuments = async (params: ISearchDocumentsParams): Promise<ISearchDocumentsResponse> => {
+  const response = await get<ISearchDocumentsResponse>({
     apiUrl: params.apiUrl,
     path: "/search/documents",
-    filters: configureDocumentsFilters(params.filters, params.themeConfig, params.features),
     signal: params.signal,
     searchParams: {
+      ...filterParams(configureDocumentsFilters(params.filters, params.themeConfig, params.features)),
       bolding: "true",
       query: params.query || undefined,
       msm: params.query ? String(SEARCH_DOCUMENTS_MIN_SHOULD_MATCH) : undefined,
@@ -166,6 +129,11 @@ export const fetchSearchDocuments = (params: ISearchDocumentsParams): Promise<IS
       order_by: params.orderBy ?? SORT_PARAMS_LOOKUP[params.sort ?? "relevance"],
     },
   });
+  if (!response) {
+    throw searchApiError(404);
+  }
+  return response;
+};
 
 export const PRINCIPAL_DOCUMENTS_FILTER: TSearchQueryRule = {
   field: "labels.value.id",
@@ -213,14 +181,16 @@ interface ISitemapDocumentsResponse {
  * lists the documents a search on this app would find - and nothing it would 404 on.
  */
 export const fetchSitemapDocuments = async (params: ISitemapDocumentsParams): Promise<TSitemapDocument[]> => {
-  const { data } = await searchApiGet<ISitemapDocumentsResponse>({
+  const response = await get<ISitemapDocumentsResponse>({
     apiUrl: params.apiUrl,
     path: "/search/documents:sitemap",
-    filters: configureDocumentsFilters({ op: "and", filters: [PRINCIPAL_DOCUMENTS_FILTER] }, params.themeConfig, params.features),
     signal: params.signal,
+    searchParams: filterParams(configureDocumentsFilters({ op: "and", filters: [PRINCIPAL_DOCUMENTS_FILTER] }, params.themeConfig, params.features)),
   });
-
-  return data;
+  if (!response) {
+    throw searchApiError(404);
+  }
+  return response.data;
 };
 
 export type TTaxonomyNode = {
@@ -254,13 +224,17 @@ interface ILabelsTaxonomyResponse {
  * with data check the count themselves.
  */
 export const fetchLabelsTaxonomy = async (params: ILabelsTaxonomyParams): Promise<TTaxonomyNode[]> => {
-  const { data } = await searchApiGet<ILabelsTaxonomyResponse>({
+  const response = await get<ILabelsTaxonomyResponse>({
     apiUrl: params.apiUrl,
     path: "/search/labels:taxonomy",
-    filters: configureDocumentsFilters(undefined, params.themeConfig, params.features),
     signal: params.signal,
-    searchParams: { include: params.include },
+    searchParams: {
+      ...filterParams(configureDocumentsFilters(undefined, params.themeConfig, params.features)),
+      include: params.include,
+    },
   });
-
-  return data;
+  if (!response) {
+    throw searchApiError(404);
+  }
+  return response.data;
 };

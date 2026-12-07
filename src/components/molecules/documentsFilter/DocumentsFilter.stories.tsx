@@ -16,15 +16,15 @@ type TStory = StoryObj<typeof DocumentsFilter>;
 export default meta;
 
 const documents = [
-  { importId: "CCLW.document.1.1", title: "Law for the expansion of renewable energies (Renewable Energy Sources Act - EEG 2017)" },
-  { importId: "CCLW.document.1.2", title: "Amendment to the renewable energies law" },
-  { importId: "CCLW.document.1.3", title: "Decree on renewable energy sources" },
+  { id: "CCLW.document.1.1", title: "Law for the expansion of renewable energies (Renewable Energy Sources Act - EEG 2017)" },
+  { id: "CCLW.document.1.2", title: "Amendment to the renewable energies law" },
+  { id: "CCLW.document.1.3", title: "Decree on renewable energy sources" },
 ];
 
 export const AllSelected: TStory = {
   args: {
     documents,
-    selectedImportIds: documents.map((document) => document.importId),
+    selectedImportIds: documents.map((document) => document.id),
   },
 };
 

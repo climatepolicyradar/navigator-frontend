@@ -123,14 +123,12 @@ jobs:
     secrets: inherit
     needs: [changes]
     if: needs.changes.outputs.run-observability-pulumi-up == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: [staging, production]
+    # Production only: staging is not user facing, so synthetic checks there
+    # cost executions without protecting anyone.
     with:
-      environment: ${{ matrix.environment }}
+      environment: production
       working-directory: ./infra/observability
-      stack: climatepolicyradar/frontend-observability/${{ matrix.environment }}
+      stack: climatepolicyradar/frontend-observability/production
       # Grafana only - no AWS resources in this project, so no role to assume.
       aws-role: ""
 
@@ -155,6 +153,42 @@ jobs:
       working-directory: ./infra/ecs-cluster
       stack: climatepolicyradar/frontend-ecs-cluster/production
       aws-role: ci-frontend-ecs-cluster-production
+
+  cdn-pulumi-up-sandbox:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'sandbox-cdn')
+    with:
+      environment: sandbox
+      working-directory: ./infra/cdn
+      stack: climatepolicyradar/frontend-cdn/sandbox
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci/ci-frontend-cdn-sandbox
+
+  cdn-pulumi-up-staging:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'staging-cdn')
+    with:
+      environment: staging
+      working-directory: ./infra/cdn
+      stack: climatepolicyradar/frontend-cdn/staging
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci/ci-frontend-cdn-staging
+
+  cdn-pulumi-up-production:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'production-cdn')
+    with:
+      environment: production
+      working-directory: ./infra/cdn
+      stack: climatepolicyradar/frontend-cdn/production
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci/ci-frontend-cdn-production
 
   storybook:
     runs-on: ubuntu-latest

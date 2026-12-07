@@ -1,59 +1,35 @@
 import { ConceptHierarchy } from "@/components/molecules/conceptHierarchy/ConceptHierarchy";
 import { EN_DASH } from "@/constants/chars";
-import { FILING_DATE_EVENT_TYPES } from "@/constants/events";
-import { IMetadata, TCollectionPublicWithFamilies } from "@/types";
-import { buildConceptHierarchy } from "@/utils/buildConceptHierarchy";
+import { IMetadata, TLitigationCollection } from "@/types";
+import { getFirstDocumentDate, subtreesOfType } from "@/utils/litigationCase";
+import { getYear } from "@/utils/timedate";
 
-export const getCollectionMetadata = (collection: TCollectionPublicWithFamilies): IMetadata[] => {
-  const collectionMetadata: IMetadata[] = [];
+export const getCollectionMetadata = (collection: TLitigationCollection): IMetadata[] => {
+  const cases = collection.children;
+  const filingDate = cases.map(getFirstDocumentDate).filter(Boolean).sort()[0];
 
-  // Get all events from all families in the collection
-  const allEvents = collection.families.flatMap((family) => family.events);
+  // Each case within the collection shares the same case categories and principal laws
+  const taxonomy = cases[0]?.taxonomy ?? [];
+  const caseCategories = subtreesOfType(taxonomy, "case_category");
+  const principalLaws = subtreesOfType(taxonomy, "principal_law");
 
-  const filingDates = allEvents.filter((event) => FILING_DATE_EVENT_TYPES.includes(event.event_type)).map((event) => new Date(event.date));
-
-  if (filingDates.length > 0) {
-    const earliestFilingDate = new Date(Math.min(...filingDates.map((date) => date.getTime())));
-    collectionMetadata.push({
-      label: "Filing date",
-      value: earliestFilingDate && !isNaN(earliestFilingDate.getUTCFullYear()) ? earliestFilingDate.getUTCFullYear() : EN_DASH,
-    });
-  } else {
-    collectionMetadata.push({
-      label: "Filing date",
-      value: EN_DASH,
-    });
-  }
-
-  collectionMetadata.push({
-    label: "Status",
-    value: collection.families[0]?.metadata?.status?.join(", ") || EN_DASH,
-  });
-
-  collectionMetadata.push({
-    label: "At issue",
-    value: collection.description,
-  });
-
-  // Each family within the collection shares the same case categories and principal laws
-  const hierarchy = buildConceptHierarchy(collection.families[0]?.concepts) || [];
-
-  const caseCategories = hierarchy?.filter((concept) => concept.type === "legal_category");
-  collectionMetadata.push({
-    label: "Case category",
-    value: (
-      <div className="grid">
-        {caseCategories.length > 0 ? caseCategories.map((category) => <ConceptHierarchy key={category.id} concept={category} />) : EN_DASH}
-      </div>
-    ),
-  });
-  const principalLaws = hierarchy.filter((concept) => concept.type === "law");
-  collectionMetadata.push({
-    label: "Principal law",
-    value: (
-      <div className="grid">{principalLaws.length > 0 ? principalLaws.map((law) => <ConceptHierarchy key={law.id} concept={law} />) : EN_DASH}</div>
-    ),
-  });
-
-  return collectionMetadata;
+  return [
+    { label: "Filing date", value: getYear(filingDate) ?? EN_DASH },
+    { label: "Status", value: cases[0]?.attributes.status || EN_DASH },
+    { label: "At issue", value: collection.description },
+    {
+      label: "Case category",
+      value: (
+        <div className="grid">
+          {caseCategories.length > 0 ? caseCategories.map((category) => <ConceptHierarchy key={category.id} concept={category} />) : EN_DASH}
+        </div>
+      ),
+    },
+    {
+      label: "Principal law",
+      value: (
+        <div className="grid">{principalLaws.length > 0 ? principalLaws.map((law) => <ConceptHierarchy key={law.id} concept={law} />) : EN_DASH}</div>
+      ),
+    },
+  ];
 };
