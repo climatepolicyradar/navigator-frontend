@@ -5,6 +5,8 @@ config:
   frontend:backend_api_url: https://app.climatepolicyradar.org/api/v1
   frontend:app_url: https://climateprojectexplorer.org/
   frontend:cname: climateprojectexplorer.org
+  # Owned by cpr-aws-domains, which protects it (FUS-1025).
+  frontend:cname_zone_id: Z04077941PLPCJ9VRFMRE
   frontend:redirect_file: default.json
   frontend:robots: "true"
   frontend:s3-path:
