@@ -164,7 +164,7 @@ jobs:
       working-directory: ./infra/cdn
       stack: climatepolicyradar/frontend-cdn/sandbox
       # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
-      aws-role: ci/ci-frontend-cdn-sandbox
+      aws-role: ci-frontend-cdn-sandbox
 
   cdn-pulumi-up-staging:
     uses: ./.github/workflows/pulumi_up.yml
@@ -176,7 +176,7 @@ jobs:
       working-directory: ./infra/cdn
       stack: climatepolicyradar/frontend-cdn/staging
       # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
-      aws-role: ci/ci-frontend-cdn-staging
+      aws-role: ci-frontend-cdn-staging
 
   cdn-pulumi-up-production:
     uses: ./.github/workflows/pulumi_up.yml
@@ -188,7 +188,7 @@ jobs:
       working-directory: ./infra/cdn
       stack: climatepolicyradar/frontend-cdn/production
       # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
-      aws-role: ci/ci-frontend-cdn-production
+      aws-role: ci-frontend-cdn-production
 
   storybook:
     runs-on: ubuntu-latest

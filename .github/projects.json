@@ -94,20 +94,20 @@
     "work-dir": "infra/cdn",
     "stack-name": "climatepolicyradar/frontend-cdn/sandbox",
     "environment": "sandbox",
-    "aws-role": "ci/ci-frontend-cdn-sandbox"
+    "aws-role": "ci-frontend-cdn-sandbox"
   },
   {
     "project": "staging-cdn",
     "work-dir": "infra/cdn",
     "stack-name": "climatepolicyradar/frontend-cdn/staging",
     "environment": "staging",
-    "aws-role": "ci/ci-frontend-cdn-staging"
+    "aws-role": "ci-frontend-cdn-staging"
   },
   {
     "project": "production-cdn",
     "work-dir": "infra/cdn",
     "stack-name": "climatepolicyradar/frontend-cdn/production",
     "environment": "production",
-    "aws-role": "ci/ci-frontend-cdn-production"
+    "aws-role": "ci-frontend-cdn-production"
   }
 ]
