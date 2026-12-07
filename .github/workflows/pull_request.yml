@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload vitest results to Trunk.io
         if: always()
-        uses: trunk-io/analytics-uploader@v2
+        uses: trunk-io/analytics-uploader@v3
         with:
           junit-paths: "**/vitest.xml"
           token: ${{ secrets.TRUNK_TOKEN }}
@@ -211,7 +211,7 @@ jobs:
 
       - name: Upload Test Results to Trunk.io
         if: always()
-        uses: trunk-io/analytics-uploader@v2
+        uses: trunk-io/analytics-uploader@v3
         env:
           THEME: ${{ matrix.theme }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
@@ -314,7 +314,7 @@ jobs:
       # no AWS credentials.
       - name: configure aws credentials
         if: matrix.aws-role != ''
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/${{ matrix.aws-role }}
           role-session-name: navigator-frontend-pull-request
