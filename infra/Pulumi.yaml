@@ -5,3 +5,8 @@ runtime:
   options:
     toolchain: uv
     virtualenv: .venv
+options:
+  # Read every resource's real state before each preview and update. The
+  # staging and production images are deployed outside Pulumi, and this is what
+  # keeps the image in state current (see ecs_express_service.py).
+  refresh: always
