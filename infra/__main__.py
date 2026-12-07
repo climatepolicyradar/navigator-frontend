@@ -748,6 +748,9 @@ if not is_review_stack_or_template:
         cname_hosted_zone = aws.route53.Zone(
             cname,
             name=cname,
+            # The zones are moving to cpr-aws-domains, which protects them. Keeping
+            # a zone when it leaves this program means the move can't delete it.
+            opts=pulumi.ResourceOptions(retain_on_delete=True),
         )
         cname_dns_config = DNSConfig(
             domain=cname,
