@@ -15,6 +15,7 @@ export const CATEGORY_LABEL_PATH_LOOKUP: Record<string, string[]> = {
   "offshore-wind-reports": ["entity_type::Offshore wind report", "report_type::Industry report", "category::Report"],
   policies: ["category::Policy"],
   "UN-submissions": ["category::UN submission"],
+  UNFCCC: ["un_convention::UNFCCC", "category::UN submission"],
 };
 
 export const createLabel = (id: string): TFilterPathLabel => {

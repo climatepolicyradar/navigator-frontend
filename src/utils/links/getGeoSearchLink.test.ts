@@ -38,6 +38,18 @@ describe("getGeoSearchLink", () => {
     expect(result.query).toEqual({ [QUERY_PARAMS.filters]: deflateFilters(expectedFilters), [QUERY_PARAMS.sort]: "recent" });
   });
 
+  it("scopes the UNFCCC category to UNFCCC submissions", () => {
+    const result = getGeoSearchLink({ categoryId: "UNFCCC", geographyPath: kenyaPath });
+
+    const expectedFilters = filterPathsToQueryGroup(
+      [kenyaPath, [createLabel("un_convention::UNFCCC"), createLabel("category::UN submission")]],
+      null,
+      "and"
+    );
+
+    expect(result.query).toEqual({ [QUERY_PARAMS.filters]: deflateFilters(expectedFilters), [QUERY_PARAMS.sort]: "recent" });
+  });
+
   it("links to /search", () => {
     expect(getGeoSearchLink({ categoryId: "All", geographyPath: kenyaPath }).href).toBe("/search");
   });
