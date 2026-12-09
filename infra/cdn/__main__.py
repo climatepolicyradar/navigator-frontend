@@ -29,6 +29,10 @@ aliases = config.require_object("aliases")
 # distribution this one replaces, kept as the rollback path until the move has
 # settled. A secret, because the ARNs contain another account's id.
 retained_reader_arns = config.get_secret_object("retained_reader_arns") or []
+# Frontend distributions that serve some paths straight from the bucket, such as
+# the CCLW site's old Rails file links. A secret, because the ARNs contain an
+# account id.
+frontend_reader_arns = config.get_secret_object("frontend_reader_arns") or []
 # Each stack copies the cpr account's distribution it replaces, and those were
 # set up by hand differently, so these differ per stack.
 http_version = config.get("http_version") or "http2"
@@ -187,8 +191,8 @@ bucket_policy_statements: list = [
         "Condition": {
             "StringEquals": {
                 "AWS:SourceArn": pulumi.Output.all(
-                    distribution.arn, retained_reader_arns
-                ).apply(lambda args: [args[0], *args[1]])
+                    distribution.arn, retained_reader_arns, frontend_reader_arns
+                ).apply(lambda args: [args[0], *args[1], *args[2]])
             }
         },
     }

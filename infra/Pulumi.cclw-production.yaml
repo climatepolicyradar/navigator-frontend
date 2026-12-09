@@ -7,6 +7,8 @@ config:
   frontend:cname: climate-laws.org
   # Owned by cpr-aws-domains, which protects it (FUS-1026).
   frontend:cname_zone_id: Z05047501FQQ82FJO5V15
+  # Serves the old Rails site's /rails/active_storage/blobs/* links on the apex.
+  frontend:legacy_rails_blobs_origin: cpr-production-document-cache.s3.eu-west-1.amazonaws.com
   frontend:redirect_file: default.json
   frontend:robots: "true"
   frontend:s3-path:
