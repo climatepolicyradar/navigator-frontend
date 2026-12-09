@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { environmentManager, useQuery } from "@tanstack/react-query";
 
 import { get, searchApiError } from "@/api/http-common";
 import { ID_SEPARATOR } from "@/constants/chars";
@@ -43,7 +43,7 @@ export default function useCountryOptions(): { data: TCountryOption[]; isLoading
     },
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    gcTime: dayInMilliseconds,
+    gcTime: environmentManager.isServer() ? Infinity : dayInMilliseconds,
   });
 
   return { data: taxonomyQuery.data ?? [], isLoading: taxonomyQuery.isLoading };

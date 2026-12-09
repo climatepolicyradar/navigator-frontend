@@ -28,8 +28,6 @@ import { getCompletedTutorialNamesFromCookie } from "@/utils/tutorials";
 
 const favicon = `/images/favicon/${process.env.THEME}.png`;
 
-const queryClient = new QueryClient();
-
 const themeContext: IThemeContextProps = {
   theme: process.env.THEME as TTheme,
   themeConfig,
@@ -40,6 +38,7 @@ interface IProps extends AppProps {
 }
 
 function MyApp({ Component, pageProps, adobeApiKey }: IProps) {
+  const [queryClient] = useState(() => new QueryClient());
   const [adobeKey, setAdobeKey] = useState(null);
 
   useEffect(() => {

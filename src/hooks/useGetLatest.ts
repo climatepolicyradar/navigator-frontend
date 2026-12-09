@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { environmentManager, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 
 import { fetchSearchDocuments } from "@/api/search";
@@ -45,6 +45,6 @@ export default function useGetLatest(limit: number) {
     },
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    gcTime: dayInMilliseconds,
+    gcTime: environmentManager.isServer() ? Infinity : dayInMilliseconds,
   });
 }
