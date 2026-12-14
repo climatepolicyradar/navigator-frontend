@@ -360,7 +360,9 @@ if not is_review_stack_or_template:
     # elif theme == "mcf":
     #     domain_name = "climateprojectexplorer.org"
 
-    hosted_zone_id = aws_env_stack.get_output("root_zone_id")
+    hosted_zone_id = domains_stack.require_output(
+        f"{env}_climatepolicyradar_org_zone_id"
+    )
 
     # First create the CloudFront distribution with the correct domain
     frontend_domain = f"{theme}.{env}.climatepolicyradar.org"
