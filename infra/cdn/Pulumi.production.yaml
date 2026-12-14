@@ -21,12 +21,8 @@ config:
     - secure: AAABAMXMXnyg2v9Mi8muNXQcaNMLUW6Njw7PKfsF/hVz/Psjxi7HzC4AzSM=
   # The cpr account distributions that keep read access, in order:
   # [0] E2Z4JMB46WJ98, the cdn distribution this replaces (rollback path).
-  # [1] E20FVL1R5U6Y6R, the CCLW frontend, which serves
-  #     /rails/active_storage/* for www. and preview.climate-laws.org from this
-  #     bucket. Remove it only once CCLW has moved (FUS-1026).
   frontend-cdn:retained_reader_arns:
     - secure: AAABAEDZVrLg9IPfMwTCLuikiOY8+3zmKbXnU9fm0Tr5g1550LLEB7Oy8qNKRAW7/xyVq7Un2zViX1uhCBaxVi7uLfBK2W+CNUPFVt5yX+bLbXei6FjLdnu17g==
-    - secure: AAABALrYNEpLYOu1ddnLPXa3WEzlWqYed5b6FC5eOMHL+nIVTIWkXpKLTHakd3oeaaDayoakTOPk69aQIxieYz6QsnBcdoMPMBkShnJNeM7bkh98J80CG+JJLEA=
   # Frontend distributions that serve some paths from this bucket:
   # [0] E2LYDHF8KIHSUO, climate-laws.org, for /rails/active_storage/blobs/*.
   frontend-cdn:frontend_reader_arns:
