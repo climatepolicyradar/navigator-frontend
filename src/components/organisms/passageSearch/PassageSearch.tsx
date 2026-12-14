@@ -360,7 +360,7 @@ export const PassageSearch = ({
       sortParamKey={paramKeys.sort}
       resultsNode={
         <p className="text-sm text-text-secondary text-right" aria-live="polite">
-          {isLoading ? "Searching…" : `${totalMatches} matching ${totalMatches === 1 ? "passage" : "passages"}`}
+          {isLoading ? "Searching…" : `${totalMatches.toLocaleString()} matching ${totalMatches === 1 ? "passage" : "passages"}`}
         </p>
       }
     />

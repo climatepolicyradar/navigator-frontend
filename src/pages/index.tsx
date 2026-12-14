@@ -2,12 +2,11 @@ import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import React from "react";
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
 import { QUERY_PARAMS } from "@/constants/queryParams";
 import { withEnvConfig } from "@/context/EnvConfig";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import themeConfig from "@/themes/config";
-import Homepage from "@/themes/pages/homepage";
+import { Homepage } from "@/themes/pages/homepage";
 import { TFeatures, TTheme } from "@/types";
 import { getFeatureFlags } from "@/utils/featureFlags";
 import { getFeatures } from "@/utils/features";
@@ -15,11 +14,10 @@ import { triggerNewSearch } from "@/utils/triggerNewSearch";
 
 interface IProps {
   features: TFeatures;
-  principalsCount: number;
   theme: TTheme;
 }
 
-const IndexPage = ({ features, principalsCount, theme }: IProps) => {
+const IndexPage = ({ features, theme }: IProps) => {
   const router = useRouter();
 
   const handleSearchInput = (term: string, filter?: string, filterValue?: string) => {
@@ -48,7 +46,6 @@ const IndexPage = ({ features, principalsCount, theme }: IProps) => {
         searchInput={(router.query[QUERY_PARAMS.query_string] as string) ?? ""}
         exactMatch={router.query[QUERY_PARAMS.exact_match] !== "false"}
         theme={theme}
-        princialsCount={principalsCount}
       />
     </FeaturesContext.Provider>
   );
@@ -63,23 +60,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const featureFlags = getFeatureFlags(context.req.cookies);
   const features = getFeatures(themeConfig, featureFlags);
 
-  let principalsCount = 0;
-  try {
-    const response = await fetchSearchPrincipalDocuments({
-      apiUrl: process.env.API_URL,
-      themeConfig,
-      features,
-    });
-    principalsCount = response?.total_size || 0;
-  } catch (error) {
-    throw new Error("Failed to fetch total principals count", error);
-  }
-
   return {
     props: withEnvConfig({
       features,
       theme,
-      principalsCount,
     }),
   };
 };

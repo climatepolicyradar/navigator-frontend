@@ -16,23 +16,24 @@ import { SiteWidth } from "@/components/panels/SiteWidth";
 import { Heading } from "@/components/typography/Heading";
 import { TTheme } from "@/types";
 
+export const INCLUDE_CATEGORY_COUNTS = true;
+
 interface IProps {
   exactMatch: boolean;
   handleSearchChange: (type: string, value: any) => void;
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  princialsCount: number;
   searchInput: string;
   theme: TTheme;
 }
 
-const LandingPage = ({ handleSearchInput, princialsCount, searchInput, theme }: IProps) => {
+export const Homepage = ({ handleSearchInput, searchInput, theme }: IProps) => {
   return (
     <Layout theme={theme} metadataKey="homepage">
       <main id="main" className="flex flex-col flex-1">
         <div className="bg-cclw-dark">
           <BrazilImplementingNDCBanner />
           <Header />
-          <Hero handleSearchInput={handleSearchInput} princialsCount={princialsCount} searchInput={searchInput} />
+          <Hero handleSearchInput={handleSearchInput} searchInput={searchInput} />
         </div>
         <SiteWidth extraClasses="my-12" data-cy="powered-by">
           <PoweredBy />
@@ -64,5 +65,3 @@ const LandingPage = ({ handleSearchInput, princialsCount, searchInput, theme }: 
     </Layout>
   );
 };
-
-export default LandingPage;

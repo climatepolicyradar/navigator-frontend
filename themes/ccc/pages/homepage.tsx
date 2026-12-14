@@ -12,16 +12,17 @@ import { FullWidth } from "@/components/panels/FullWidth";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import { TTheme } from "@/types";
 
+export const INCLUDE_CATEGORY_COUNTS = false;
+
 interface IProps {
   exactMatch: boolean;
   handleSearchChange: (type: string, value: any) => void;
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  princialsCount: number;
   searchInput: string;
   theme: TTheme;
 }
 
-const LandingPage = ({ handleSearchInput, searchInput, theme, exactMatch }: IProps) => {
+export const Homepage = ({ handleSearchInput, searchInput, theme, exactMatch }: IProps) => {
   return (
     <Layout theme={theme} metadataKey="homepage">
       <Header />
@@ -41,5 +42,3 @@ const LandingPage = ({ handleSearchInput, searchInput, theme, exactMatch }: IPro
     </Layout>
   );
 };
-
-export default LandingPage;
