@@ -1,2 +1,8 @@
 config:
   aws:region: eu-west-1
+  aws:allowedAccountIds:
+    - secure: AAABAEiUE2r7750ceNrjYJ7VTsSxsnCIB23DB6pV2gxdAaWMq2EUHhly/m8=
+  aws:defaultTags:
+    tags:
+      Team: fusion
+      Environment: production
