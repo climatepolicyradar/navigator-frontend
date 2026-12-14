@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
+import { fetchSearchDocuments } from "@/api/search";
 import { APP_FAQS } from "@/cclw/constants/faqs";
 import FaqSection from "@/components/FaqSection";
 import { BreadCrumbs } from "@/components/breadcrumbs/Breadcrumbs";
@@ -22,7 +22,7 @@ const FAQ: React.FC = () => {
   const { data: principalsCount } = useQuery({
     queryKey: ["principalsCount", themeConfig.searchCategories, API_URL, features],
     queryFn: async ({ signal }) => {
-      const response = await fetchSearchPrincipalDocuments({
+      const response = await fetchSearchDocuments({
         apiUrl: API_URL,
         themeConfig,
         features,

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useContext } from "react";
 
-import { fetchSearchPrincipalDocuments } from "@/api/search";
+import { fetchSearchDocuments } from "@/api/search";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import { Heading } from "@/components/typography/Heading";
 import { useEnvConfig } from "@/context/EnvConfig";
@@ -30,7 +30,7 @@ export const Hero = ({ handleSearchInput, searchInput }: IProps) => {
   const { data: principalsCount } = useQuery({
     queryKey: ["principalsCount", themeConfig.searchCategories, API_URL, features],
     queryFn: async ({ signal }) => {
-      const response = await fetchSearchPrincipalDocuments({
+      const response = await fetchSearchDocuments({
         apiUrl: API_URL,
         themeConfig,
         features,
