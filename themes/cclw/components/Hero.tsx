@@ -6,6 +6,8 @@ import { Heading } from "@/components/typography/Heading";
 import LandingSearchForm from "./LandingSearchForm";
 import { LogoLarge } from "./LogoLarge";
 
+const BACKUP_COUNT_DISPLAY = "over 9000";
+
 const Instructions = dynamic(() => import("./Instructions"), {
   loading: () => <p>Loading document stats...</p>,
   ssr: false,
@@ -29,7 +31,7 @@ export const Hero = ({ handleSearchInput, princialsCount, searchInput }: IProps)
         </div>
         <div className="mx-auto text-center">
           <p className="font-medium tracking-slight text-lg lg:text-3xl" data-cy="intro-message">
-            Search {princialsCount.toLocaleString()} climate laws, policies and UNFCCC submissions
+            Search {princialsCount ? princialsCount.toLocaleString() : BACKUP_COUNT_DISPLAY} climate laws, policies and UNFCCC submissions
           </p>
         </div>
         <div className="max-w-3xl mx-auto mt-6">
