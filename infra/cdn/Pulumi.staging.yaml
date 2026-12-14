@@ -19,5 +19,3 @@ config:
   frontend-cdn:deny_insecure_transport: "true"
   aws:allowedAccountIds:
     - secure: AAABADD1tlcNuspcPatTF3nQFCQ3291jt0fJVV5Re7k6EZ1vpqOfVJl8VVY=
-  frontend-cdn:retained_reader_arns:
-    - secure: AAABAOTiI6PqSVRyt7/in9VmpIXYdTPZZwKROXfXJkn9vYazvNzZWruiaEVtLCJvPRgQcUwQk8JHRlxU2W240eAr3dcnB565WiPXxpFhrFUKxsJTBye4X7tcMA==

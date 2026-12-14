@@ -19,10 +19,6 @@ config:
   frontend-cdn:waf_enabled: "false"
   aws:allowedAccountIds:
     - secure: AAABAMXMXnyg2v9Mi8muNXQcaNMLUW6Njw7PKfsF/hVz/Psjxi7HzC4AzSM=
-  # The cpr account distributions that keep read access, in order:
-  # [0] E2Z4JMB46WJ98, the cdn distribution this replaces (rollback path).
-  frontend-cdn:retained_reader_arns:
-    - secure: AAABAEDZVrLg9IPfMwTCLuikiOY8+3zmKbXnU9fm0Tr5g1550LLEB7Oy8qNKRAW7/xyVq7Un2zViX1uhCBaxVi7uLfBK2W+CNUPFVt5yX+bLbXei6FjLdnu17g==
   # Frontend distributions that serve some paths from this bucket:
   # [0] E2LYDHF8KIHSUO, climate-laws.org, for /rails/active_storage/blobs/*.
   frontend-cdn:frontend_reader_arns:
