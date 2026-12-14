@@ -16,5 +16,3 @@ config:
     - sandbox-test-cdn.dev.climatepolicyradar.org
   aws:allowedAccountIds:
     - secure: AAABAHPUjczVqN5ZDOYIID1qb0sBP4iMDNN3cRNe6OO+YLkBzifnt/ViYcg=
-  frontend-cdn:retained_reader_arns:
-    - secure: AAABAFEtYaTz8bSA02hPBTC0fDHq/nSXHDerOLbVMNXc7VJj/5lDRk4qgi737OkXcLgC+DjKHbJGMz6fL+CNxjNIymNxO0LJrs8uS1C7S8hCTIHXcFwwGjLR+Q==
