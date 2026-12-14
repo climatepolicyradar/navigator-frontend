@@ -1,0 +1,10 @@
+name: frontend-storybook
+description: Project to hold infra relating to Storybook
+runtime:
+  name: python
+  options:
+    toolchain: uv
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-python
