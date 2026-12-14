@@ -16,15 +16,17 @@ import { SiteWidth } from "@/components/panels/SiteWidth";
 import { Heading } from "@/components/typography/Heading";
 import { TTheme } from "@/types";
 
+export const INCLUDE_CATEGORY_COUNTS = true;
+
 interface IProps {
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  handleSearchChange: (type: string, value: any) => void;
   exactMatch: boolean;
+  handleSearchChange: (type: string, value: any) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
   searchInput: string;
   theme: TTheme;
 }
 
-const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
+export const Homepage = ({ handleSearchInput, searchInput, theme }: IProps) => {
   return (
     <Layout theme={theme} metadataKey="homepage">
       <main id="main" className="flex flex-col flex-1">
@@ -63,5 +65,3 @@ const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
     </Layout>
   );
 };
-
-export default LandingPage;

@@ -11,15 +11,17 @@ import LandingPageLinks from "@/cpr/components/LandingPageLinks";
 import LandingSearchForm from "@/cpr/components/LandingSearchForm";
 import { TTheme } from "@/types";
 
+export const INCLUDE_CATEGORY_COUNTS = false;
+
 interface IProps {
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  handleSearchChange: (type: string, value: unknown) => void;
-  searchInput: string;
   exactMatch: boolean;
+  handleSearchChange: (type: string, value: unknown) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  searchInput: string;
   theme: TTheme;
 }
 
-const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
+export const Homepage = ({ handleSearchInput, searchInput, theme }: IProps) => {
   return (
     <Layout metadataKey="homepage" theme={theme}>
       <div className="relative">
@@ -43,5 +45,3 @@ const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
     </Layout>
   );
 };
-
-export default LandingPage;

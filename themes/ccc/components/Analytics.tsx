@@ -6,7 +6,7 @@ interface IProps {
 
 const CCC_GA_ID = "G-7P6S8PSL7T";
 
-const Analytics = ({ enableAnalytics }: IProps) => {
+export const Analytics = ({ enableAnalytics }: IProps) => {
   return (
     <>
       {enableAnalytics && (
@@ -27,5 +27,3 @@ const Analytics = ({ enableAnalytics }: IProps) => {
     </>
   );
 };
-
-export default Analytics;
