@@ -25,10 +25,6 @@ config = pulumi.Config()
 bucket_name = config.require("bucket_name")
 certificate_domain = config.require("certificate_domain")
 aliases = config.require_object("aliases")
-# Other distributions that keep read access to the bucket: the cpr account's
-# distribution this one replaces, kept as the rollback path until the move has
-# settled. A secret, because the ARNs contain another account's id.
-retained_reader_arns = config.get_secret_object("retained_reader_arns") or []
 # Frontend distributions that serve some paths straight from the bucket, such as
 # the CCLW site's old Rails file links. A secret, because the ARNs contain an
 # account id.
@@ -191,8 +187,8 @@ bucket_policy_statements: list = [
         "Condition": {
             "StringEquals": {
                 "AWS:SourceArn": pulumi.Output.all(
-                    distribution.arn, retained_reader_arns, frontend_reader_arns
-                ).apply(lambda args: [args[0], *args[1], *args[2]])
+                    distribution.arn, frontend_reader_arns
+                ).apply(lambda args: [args[0], *args[1]])
             }
         },
     }
