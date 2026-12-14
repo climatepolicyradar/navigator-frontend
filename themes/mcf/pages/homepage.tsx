@@ -14,7 +14,7 @@ export const INCLUDE_CATEGORY_COUNTS = false;
 
 interface IProps {
   exactMatch: boolean;
-  handleSearchChange: (type: string, value: any) => void;
+  handleSearchChange: (type: string, value: unknown) => void;
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
   searchInput: string;
   theme: TTheme;
