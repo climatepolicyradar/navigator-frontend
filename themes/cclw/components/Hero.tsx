@@ -13,10 +13,11 @@ const Instructions = dynamic(() => import("./Instructions"), {
 
 interface IProps {
   handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  princialsCount: number;
   searchInput: string;
 }
 
-export const Hero = ({ handleSearchInput, searchInput }: IProps) => {
+export const Hero = ({ handleSearchInput, princialsCount, searchInput }: IProps) => {
   return (
     <div className="pb-6 text-white pt-7 sm:pt-12 md:pt-20 lg:pt-[100px] xl:pt-[140px]">
       <SiteWidth>
@@ -28,7 +29,7 @@ export const Hero = ({ handleSearchInput, searchInput }: IProps) => {
         </div>
         <div className="mx-auto text-center">
           <p className="font-medium tracking-slight text-lg lg:text-3xl" data-cy="intro-message">
-            Search over 9000 climate laws, policies and UNFCCC submissions
+            Search {princialsCount.toLocaleString()} climate laws, policies and UNFCCC submissions
           </p>
         </div>
         <div className="max-w-3xl mx-auto mt-6">

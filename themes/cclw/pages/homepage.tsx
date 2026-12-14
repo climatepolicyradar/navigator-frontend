@@ -17,21 +17,22 @@ import { Heading } from "@/components/typography/Heading";
 import { TTheme } from "@/types";
 
 interface IProps {
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  handleSearchChange: (type: string, value: any) => void;
   exactMatch: boolean;
+  handleSearchChange: (type: string, value: any) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  princialsCount: number;
   searchInput: string;
   theme: TTheme;
 }
 
-const LandingPage = ({ handleSearchInput, searchInput, theme }: IProps) => {
+const LandingPage = ({ handleSearchInput, princialsCount, searchInput, theme }: IProps) => {
   return (
     <Layout theme={theme} metadataKey="homepage">
       <main id="main" className="flex flex-col flex-1">
         <div className="bg-cclw-dark">
           <BrazilImplementingNDCBanner />
           <Header />
-          <Hero handleSearchInput={handleSearchInput} searchInput={searchInput} />
+          <Hero handleSearchInput={handleSearchInput} princialsCount={princialsCount} searchInput={searchInput} />
         </div>
         <SiteWidth extraClasses="my-12" data-cy="powered-by">
           <PoweredBy />

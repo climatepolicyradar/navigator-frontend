@@ -12,10 +12,11 @@ import LandingSearchForm from "@/cpr/components/LandingSearchForm";
 import { TTheme } from "@/types";
 
 interface IProps {
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  handleSearchChange: (type: string, value: unknown) => void;
-  searchInput: string;
   exactMatch: boolean;
+  handleSearchChange: (type: string, value: unknown) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  princialsCount: number;
+  searchInput: string;
   theme: TTheme;
 }
 

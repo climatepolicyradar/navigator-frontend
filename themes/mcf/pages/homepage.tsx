@@ -12,8 +12,9 @@ import { TTheme } from "@/types";
 
 interface IProps {
   exactMatch: boolean;
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
   handleSearchChange: (type: string, value: any) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  princialsCount: number;
   searchInput: string;
   theme: TTheme;
 }

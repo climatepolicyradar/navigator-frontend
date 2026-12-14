@@ -13,11 +13,12 @@ import { SiteWidth } from "@/components/panels/SiteWidth";
 import { TTheme } from "@/types";
 
 interface IProps {
-  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
-  searchInput: string;
-  theme: TTheme;
   exactMatch: boolean;
   handleSearchChange: (type: string, value: any) => void;
+  handleSearchInput: (term: string, filter?: string, filterValue?: string) => void;
+  princialsCount: number;
+  searchInput: string;
+  theme: TTheme;
 }
 
 const LandingPage = ({ handleSearchInput, searchInput, theme, exactMatch }: IProps) => {
