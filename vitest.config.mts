@@ -1,9 +1,15 @@
+import { fileURLToPath } from "node:url";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
+    alias: {
+      // Built into the CloudFront Functions runtime, not an npm package.
+      cloudfront: fileURLToPath(new URL("./tests/mocks/cloudfront.ts", import.meta.url)),
+    },
   },
   plugins: [react()],
   test: {
