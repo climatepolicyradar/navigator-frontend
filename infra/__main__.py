@@ -608,6 +608,7 @@ if not is_review_stack_or_template:
         # cpr-aws-domains owns the zone and exports its id as <domain>_zone_id,
         # dots and hyphens as underscores. This stack only adds its own records
         # to it: the apex alias and the certificate's validation.
+        domains_stack = pulumi.StackReference("climatepolicyradar/domains/production")
         cname_zone_id = cast(
             str,
             domains_stack.require_output(

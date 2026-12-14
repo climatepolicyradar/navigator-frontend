@@ -8,7 +8,7 @@ config:
   frontend:concepts_api_url: https://api.climatepolicyradar.org
   frontend:next_public_faro_app_name: ccc-review-frontend
   frontend:next_public_faro_app_namespace: frontend
-  frontend:otel_exporter_otlp_endpoint: https://otel.prod.climatepolicyradar.org/
+  frontend:otel_exporter_otlp_endpoint: https://otel.production.climatepolicyradar.org/
   frontend:otel_exporter_otlp_protocol: http/protobuf
   frontend:otel_resource_attributes: service.namespace=frontend
   frontend:otel_service_name: frontend-server
