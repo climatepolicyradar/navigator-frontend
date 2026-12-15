@@ -49,7 +49,7 @@ fi
 for attempt in $(seq 1 "${FARO_MAX_ATTEMPTS}"); do
 	# --keep-sourcemaps: deleting them is this script's job only when it owned
 	# the build directory. Here the caller owns the temp dir and discards it.
-	if npx --yes @grafana/faro-cli upload \
+	if npx --yes @grafana/faro-cli@0.14.1 upload \
 		--endpoint "https://faro-api-prod-gb-south-0.grafana.net/faro/api/v1" \
 		--app-id "${FARO_SOURCEMAP_APP_ID}" \
 		--api-key "${FARO_SOURCEMAP_API_KEY}" \
