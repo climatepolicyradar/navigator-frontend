@@ -1,7 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import { useContext } from "react";
 
+import { fetchSearchDocuments } from "@/api/search";
 import { SiteWidth } from "@/components/panels/SiteWidth";
 import { Heading } from "@/components/typography/Heading";
+import { useEnvConfig } from "@/context/EnvConfig";
+import { FeaturesContext } from "@/context/FeaturesContext";
+import { ThemeContext } from "@/context/ThemeContext";
 
 import LandingSearchForm from "./LandingSearchForm";
 import { LogoLarge } from "./LogoLarge";
@@ -17,6 +23,25 @@ interface IProps {
 }
 
 export const Hero = ({ handleSearchInput, searchInput }: IProps) => {
+  const { themeConfig } = useContext(ThemeContext);
+  const features = useContext(FeaturesContext);
+  const { API_URL } = useEnvConfig();
+
+  const { data: principalsCount } = useQuery({
+    queryKey: ["principalsCount", themeConfig.searchCategories, API_URL, features],
+    queryFn: async ({ signal }) => {
+      const response = await fetchSearchDocuments({
+        apiUrl: API_URL,
+        themeConfig,
+        features,
+        page_size: "1",
+        signal,
+      });
+      return response.total_size;
+    },
+    refetchOnWindowFocus: false,
+  });
+
   return (
     <div className="pb-6 text-white pt-7 sm:pt-12 md:pt-20 lg:pt-[100px] xl:pt-[140px]">
       <SiteWidth>
@@ -28,7 +53,7 @@ export const Hero = ({ handleSearchInput, searchInput }: IProps) => {
         </div>
         <div className="mx-auto text-center">
           <p className="font-medium tracking-slight text-lg lg:text-3xl" data-cy="intro-message">
-            Search over 9000 climate laws, policies and UNFCCC submissions
+            Search {principalsCount ? principalsCount.toLocaleString() : "over 9000"} climate laws, policies and UNFCCC submissions
           </p>
         </div>
         <div className="max-w-3xl mx-auto mt-6">

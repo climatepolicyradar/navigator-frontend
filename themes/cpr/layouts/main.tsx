@@ -9,7 +9,7 @@ interface IProps {
   children?: ReactNode;
 }
 
-const Main: FC<IProps> = ({ children }) => {
+export const MainLayout: FC<IProps> = ({ children }) => {
   const router = useRouter();
 
   const showGradient = router.pathname !== "/";
@@ -23,5 +23,3 @@ const Main: FC<IProps> = ({ children }) => {
     </>
   );
 };
-
-export default Main;

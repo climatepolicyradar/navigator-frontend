@@ -95,7 +95,7 @@ const SearchPage = ({ theme, features }: TProps) => {
   const resultsSummary = isSearching
     ? "Searching…"
     : totalNoOfResults
-      ? `${totalNoOfResults} ${pluralise(totalNoOfResults, ["result", "results"])}`
+      ? `${totalNoOfResults.toLocaleString()} ${pluralise(totalNoOfResults, ["result", "results"])}`
       : null;
 
   const onClearSearch = () => {

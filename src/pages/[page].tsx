@@ -1,11 +1,12 @@
 /* eslint-disable no-console */
 import fs from "fs";
 
-import { GetStaticProps, InferGetStaticPropsType } from "next";
+import { GetServerSideProps, InferGetServerSidePropsType } from "next";
 import dynamic from "next/dynamic";
 import React, { useEffect, useState } from "react";
 
 import { DEFAULT_FEATURES } from "@/constants/features";
+import { withEnvConfig } from "@/context/EnvConfig";
 import { FeatureFlagsContext } from "@/context/FeatureFlagsContext";
 import { FeaturesContext } from "@/context/FeaturesContext";
 import { useFeatures } from "@/hooks/useFeatures";
@@ -16,7 +17,7 @@ import { getFeatureFlags } from "@/utils/featureFlags";
 /*
 // This is a dynamic page to generate pages based on the routes.json file
 // For each theme we must define the list of routes and supply a contentPath
-// The content will be statically generated at build time
+// The content is rendered on the server per request, so runtime env config is available
 */
 
 type TPage = {
@@ -29,7 +30,7 @@ interface IProps {
   page: TPage;
 }
 
-export default function Page({ page }: InferGetStaticPropsType<typeof getStaticProps>) {
+export default function Page({ page }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   // const [configFeatures, setConfigFeatures] = useState<TConfigFeatures>(DEFAULT_CONFIG_FEATURES);
   const [featureFlags, setFeatureFlags] = useState<TFeatures>(DEFAULT_FEATURES);
   const { features } = useFeatures(featureFlags);
@@ -65,38 +66,9 @@ export default function Page({ page }: InferGetStaticPropsType<typeof getStaticP
   );
 }
 
-export async function getStaticPaths() {
-  // Read the JSON file based on the environment variable
-  const filePath = `./themes/${process.env.THEME}/routes.json`;
-  let jsonData: TPage[] = [];
-  try {
-    jsonData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-  } catch (err) {
-    console.group("[page] getStaticPaths() catch");
-    if (err instanceof Error && (err as NodeJS.ErrnoException).code === "ENOENT") {
-      // Handle the case where the file does not exist
-      console.error("File not found");
-      console.error("at :" + filePath);
-    } else {
-      // Handle other readFileSync errors
-      console.error("Error reading the file", err);
-      console.error("at :" + filePath);
-    }
-    console.groupEnd();
-  }
+export const getServerSideProps: GetServerSideProps<IProps> = async (context) => {
+  context.res.setHeader("Cache-Control", "public, max-age=3600, immutable");
 
-  // Use the data from the JSON file to generate dynamic paths
-  const paths = jsonData.map((item) => ({
-    params: { page: item.path },
-  }));
-
-  return {
-    paths,
-    fallback: false,
-  };
-}
-
-export const getStaticProps: GetStaticProps<IProps> = async (context) => {
   const currentPath = context.params?.page;
 
   // Read the JSON file based on the environment variable
@@ -105,7 +77,7 @@ export const getStaticProps: GetStaticProps<IProps> = async (context) => {
   try {
     jsonData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
   } catch (err) {
-    console.group("[page] getStaticProps() catch");
+    console.group("[page] getServerSideProps() catch");
     if (err instanceof Error && (err as NodeJS.ErrnoException).code === "ENOENT") {
       // Handle the case where the file does not exist
       console.error("File not found");
@@ -129,8 +101,8 @@ export const getStaticProps: GetStaticProps<IProps> = async (context) => {
   }
 
   return {
-    props: {
+    props: withEnvConfig({
       page,
-    },
+    }),
   };
 };

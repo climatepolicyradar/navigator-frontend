@@ -2,8 +2,8 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { FC, ReactNode, useContext } from "react";
 
-import { Wrapper } from "@/components/Themed";
 import { ThemeContext } from "@/context/ThemeContext";
+import { MainLayout } from "@/themes/layouts/main";
 import { TTheme, TThemePageMetadataKey } from "@/types";
 import { getCanonicalUrl } from "@/utils/getCanonicalUrl";
 import { getPageDescription } from "@/utils/getPageDescription";
@@ -39,7 +39,7 @@ const Layout: FC<IProps> = ({ children, title, description, metadataKey, text, c
       <a className="sr-only" href="#main">
         Skip to content
       </a>
-      <Wrapper>{children}</Wrapper>
+      <MainLayout>{children}</MainLayout>
     </div>
   );
 };

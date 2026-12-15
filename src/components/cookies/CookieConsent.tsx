@@ -2,14 +2,13 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 
 import { ExternalLink } from "@/components/ExternalLink";
-import { Analytics } from "@/components/Themed";
 import { Button } from "@/components/atoms/button/Button";
+import { Card } from "@/components/atoms/card/Card";
 import { COOKIE_CONSENT_NAME } from "@/constants/cookies";
+import { Analytics } from "@/themes/components/Analytics";
 import { TThemeConfig } from "@/types";
 import { getCookie, setCookie } from "@/utils/cookies";
 import getDomain from "@/utils/getDomain";
-
-import { Card } from "../atoms/card/Card";
 
 declare let gtag: Function;
 

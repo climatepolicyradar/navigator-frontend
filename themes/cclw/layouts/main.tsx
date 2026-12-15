@@ -7,7 +7,7 @@ interface IProps {
   children?: ReactNode;
 }
 
-const Main: FC<IProps> = ({ children }) => (
+export const MainLayout: FC<IProps> = ({ children }) => (
   <>
     <Header />
     <main id="main" className="flex flex-col flex-1">
@@ -16,4 +16,3 @@ const Main: FC<IProps> = ({ children }) => (
     <Footer />
   </>
 );
-export default Main;
