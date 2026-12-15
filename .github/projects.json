@@ -109,5 +109,12 @@
     "stack-name": "climatepolicyradar/frontend-cdn/production",
     "environment": "production",
     "aws-role": "ci-frontend-cdn-production"
+  },
+  {
+    "project": "production-storybook",
+    "work-dir": "infra/storybook",
+    "stack-name": "climatepolicyradar/frontend-storybook/production",
+    "environment": "production",
+    "aws-role": "ci-frontend-storybook-production"
   }
 ]

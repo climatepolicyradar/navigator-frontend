@@ -190,8 +190,25 @@ jobs:
       # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
       aws-role: ci-frontend-cdn-production
 
+  storybook-pulumi-up-production:
+    uses: ./.github/workflows/pulumi_up.yml
+    secrets: inherit
+    needs: [changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'production-storybook')
+    with:
+      environment: production
+      working-directory: ./infra/storybook
+      stack: climatepolicyradar/frontend-storybook/production
+      # Defined in cpr-aws-iam (ci-roles/fusion/repos/navigator_frontend.py).
+      aws-role: ci-frontend-storybook-production
+
   storybook:
     runs-on: ubuntu-latest
+    # The CI role only trusts jobs running in this environment.
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
     env:
       THEME: cpr
     steps:
@@ -202,9 +219,10 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-storybook-production
+          role-session-name: navigator-frontend-storybook
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: Generate tsconfig.json
         run: |
           cp tsconfig.base.json tsconfig.json
@@ -214,7 +232,3 @@ jobs:
       - name: Upload to S3
         run: |
           aws s3 sync --delete ./storybook-static s3://storybook.climatepolicyradar.org
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: eu-west-1
