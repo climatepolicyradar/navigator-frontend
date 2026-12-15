@@ -6,7 +6,7 @@ interface IProps {
 
 const MCF_GA_ID = "G-4SHFJ172GL";
 
-const Analytics = ({ enableAnalytics }: IProps) => {
+export const Analytics = ({ enableAnalytics }: IProps) => {
   return (
     <>
       {enableAnalytics && (
@@ -27,5 +27,3 @@ const Analytics = ({ enableAnalytics }: IProps) => {
     </>
   );
 };
-
-export default Analytics;

@@ -28,6 +28,26 @@ updates:
           - minor
           - patch
 
+  - package-ecosystem: uv
+    directories:
+      - /infra
+      - /infra/cdn
+      - /infra/ecs-cluster
+      - /infra/faro
+      - /infra/observability
+      - /infra/platform
+    schedule:
+      interval: weekly
+    groups:
+      # Major updates will be raised as separate PRs by default
+      minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

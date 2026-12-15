@@ -1,5 +1,17 @@
 import { Files, Languages, SquareArrowOutUpRight, TextSearch } from "lucide-react";
-import Link from "next/link";
+
+import { PageLink } from "@/components/atoms/pageLink/PageLink";
+import { ID_SEPARATOR } from "@/constants/chars";
+import { QUERY_PARAMS } from "@/constants/queryParams";
+import { TLabelCategoryValue } from "@/types";
+import { deflateFilters } from "@/utils/filters/deflate";
+
+const categoryToSearchParams = (category: TLabelCategoryValue) => ({
+  [QUERY_PARAMS.filters]: deflateFilters({
+    op: "and",
+    filters: [{ field: "labels.value.id", op: "contains", value: ["category", category].join(ID_SEPARATOR) }],
+  }),
+});
 
 type TFamilyTotals = {
   laws: number;
@@ -8,37 +20,45 @@ type TFamilyTotals = {
   reports: number;
 };
 
-const heroLinkClasses = "text-white flex items-start gap-1 hover:text-white hover:underline";
-
-const roundToHundred = (num: number) => Math.floor(num / 100) * 100;
-
 export const INSTRUCTIONS = (familyTotals: TFamilyTotals) => [
   {
     content: (
       <ul>
         <li>
-          <Link href="/search?c=laws" className={heroLinkClasses}>
-            <b>{roundToHundred(familyTotals.laws)}+</b> laws{" "}
+          <PageLink
+            href="/search"
+            query={categoryToSearchParams("Law")}
+            className="text-white flex items-start gap-1 hover:text-white hover:underline"
+          >
+            <b>{familyTotals?.laws.toLocaleString() || "1600+"}</b> laws{" "}
             <span className="self-center">
               <SquareArrowOutUpRight width={12} height={12} />
             </span>
-          </Link>
+          </PageLink>
         </li>
         <li>
-          <Link href="/search?c=policies" className={heroLinkClasses}>
-            <b>{roundToHundred(familyTotals.policies)}+</b> policies{" "}
+          <PageLink
+            href="/search"
+            query={categoryToSearchParams("Policy")}
+            className="text-white flex items-start gap-1 hover:text-white hover:underline"
+          >
+            <b>{familyTotals?.policies.toLocaleString() || "5000+"}</b> policies{" "}
             <span className="self-center">
               <SquareArrowOutUpRight width={12} height={12} />
             </span>
-          </Link>
+          </PageLink>
         </li>
         <li>
-          <Link href="/search?c=UNFCCC" className={heroLinkClasses}>
-            <b>2700+</b> UNFCCC submissions{" "}
+          <PageLink
+            href="/search"
+            query={categoryToSearchParams("UN submission")}
+            className="text-white flex items-start gap-1 hover:text-white hover:underline"
+          >
+            <b>{familyTotals?.unfccc.toLocaleString() || "2400+"}</b> UN submissions{" "}
             <span className="self-center">
               <SquareArrowOutUpRight width={12} height={12} />
             </span>
-          </Link>
+          </PageLink>
         </li>
       </ul>
     ),

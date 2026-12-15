@@ -6,7 +6,7 @@ interface IProps {
 
 const CCLW_GA_ID = "UA-153841121-2";
 
-const Analytics = ({ enableAnalytics }: IProps) => {
+export const Analytics = ({ enableAnalytics }: IProps) => {
   return (
     <>
       {enableAnalytics && (
@@ -28,5 +28,3 @@ const Analytics = ({ enableAnalytics }: IProps) => {
     </>
   );
 };
-
-export default Analytics;
