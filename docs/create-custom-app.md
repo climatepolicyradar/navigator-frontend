@@ -17,9 +17,6 @@ You will need a few required files/folders:
   This file is required - this can set to return an empty array initially
 - `themes/{custom_theme}/tailwind.config.js`: controls our default configs
   within the tailwind system
-- `themes/{custom_theme}/styles.scss`: controls any custom css styling, e.g.
-  custom fonts, components with classes or IDs that need styling, this is
-  required - so that the app actually compiles
 - `themes/{custom_theme}/pages/homepage.tsx`: a bespoke homepage component
 - `e2e/cypress/e2e/{custom_theme}` - runs the required e2e tests, adding a test
   file in this directory is required but its contents can be empty
