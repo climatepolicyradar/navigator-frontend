@@ -101,6 +101,10 @@ production-observability:
   - infra/observability/Pulumi.production.yaml
   - *observability
 
+# There is only one Storybook, so there is a single production stack.
+production-storybook:
+  - infra/storybook/**
+
 # Faro apps aren't per-environment, so there is a single production stack.
 production-faro:
   - infra/faro/**
