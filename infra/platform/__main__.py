@@ -4,12 +4,11 @@ for the frontend project.
 These resources are managed as IaC to ensure all credential configuration
 is version-controlled and PR-reviewed.
 
-The OIDC Identity Provider (api.pulumi.com/oidc) is managed in the aws_env
-project in navigator-infra. Its ARN is referenced via a StackReference.
+The OIDC Identity Provider (api.pulumi.com/oidc) is managed in the
+account-baseline project in cpr-aws-iam.
 """
 
 import json
-from typing import cast
 
 import pulumi
 import pulumi_aws as aws
@@ -27,10 +26,11 @@ stack = pulumi.get_stack()
 is_production = stack == "production"
 
 # ---------------------------------------------------------------------------
-# OIDC Identity Provider (managed in aws_env, referenced here)
+# OIDC Identity Provider (managed in cpr-aws-iam's account-baseline)
 # ---------------------------------------------------------------------------
-aws_env_stack = pulumi.StackReference(f"{org_name}/aws_env/{stack}")
-oidc_provider_arn = cast(str, aws_env_stack.get_output(f"{stack}-oidc-provider-arn"))
+oidc_provider_arn = pulumi.Output.secret(
+    f"arn:aws:iam::{aws_account.account_id}:oidc-provider/api.pulumi.com/oidc"
+)
 
 # ---------------------------------------------------------------------------
 # IAM Role for Pulumi Deployments
@@ -338,6 +338,7 @@ if is_production:
 # ---------------------------------------------------------------------------
 # Vpc ID, public subnet IDs and CloudFront origin prefix list ID are required
 # for the ECS FrontendCluster.
+aws_env_stack = pulumi.StackReference(f"{org_name}/aws_env/{stack}")
 vpc_id = aws_env_stack.get_output("vpc_id")
 cloudfront_origin_prefix_list_id = aws_env_stack.get_output(
     "cloudfront_origin_prefix_list_id"
