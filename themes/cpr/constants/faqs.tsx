@@ -7,7 +7,7 @@ export const APP_FAQS: TFAQ[] = [
     title: "What can I do with your tool?",
     content: (
       <ul>
-        <li>Find climate and climate-related laws, policies, UN submissions, finance projects and reports from every country.</li>
+        <li>Find climate and nature-related laws, policies, UN submissions, finance projects, and reports from every country.</li>
         <li>Search all documents at once, or narrow to the categories that most interest you - document type, geography, Topics, and more.</li>
         <li>Search the full text of all documents, with highlights showing exactly where your search terms and related phrases appear.</li>
         <li>
@@ -16,7 +16,10 @@ export const APP_FAQS: TFAQ[] = [
         </li>
         <li>Find mentions of key Topics like targets, adaptation, and finance flows in the text of documents.</li>
         <li>Export data files for search results or for the entire database.</li>
-        <li>Connect it directly into your own systems via API and MCP. Get in touch for early access: partners@climatepolicyradar.org</li>
+        <li>
+          Connect it directly into your own systems and workflows with programmatic access. Get in touch for early access:
+          partners@climatepolicyradar.org
+        </li>
       </ul>
     ),
   },
@@ -53,7 +56,7 @@ export const APP_FAQS: TFAQ[] = [
       <p>
         Our data is sourced from, and kept up to date by, an expert network of partners across academia, research institutes, NGOs, and international
         institutions.{" "}
-        <PageLink external href="https://www.climatepolicyradar.org/what-we-do#data">
+        <PageLink external href="https://www.climatepolicyradar.org/what-we-do" hash="data">
           Explore our data partners here
         </PageLink>
         , or read our{" "}
