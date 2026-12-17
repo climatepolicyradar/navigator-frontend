@@ -114,6 +114,7 @@ jobs:
           junit-paths: "**/vitest.xml"
           token: ${{ secrets.TRUNK_TOKEN }}
           org-slug: ${{ secrets.TRUNK_ORG_SLUG }}
+          test-collection-id: ${{ vars.TRUNK_TEST_COLLECTION_ID }}
 
       - name: Fail job if tests failed
         if: env.TESTS_FAILED == 'true'
@@ -219,6 +220,7 @@ jobs:
           junit-paths: test-results-${{ matrix.theme }}/playwright.xml
           token: ${{ secrets.TRUNK_TOKEN }}
           org-slug: ${{ secrets.TRUNK_ORG_SLUG }}
+          test-collection-id: ${{ vars.TRUNK_TEST_COLLECTION_ID }}
 
       - name: Fail job if tests failed
         if: env.TESTS_FAILED == 'true'

@@ -105,6 +105,7 @@ jobs:
           junit-paths: "**/vitest.xml"
           token: ${{ secrets.TRUNK_TOKEN }}
           org-slug: ${{ secrets.TRUNK_ORG_SLUG }}
+          test-collection-id: ${{ vars.TRUNK_TEST_COLLECTION_ID }}
 
   # Deploy to staging (per-theme pulumi up,build, push, and ECS deploy)
   deploy-staging:
