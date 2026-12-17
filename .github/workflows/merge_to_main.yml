@@ -100,11 +100,12 @@ jobs:
           E2E_TEST_FEATURE_FLAGS: true
 
       - name: Upload vitest results to Trunk.io
-        uses: trunk-io/analytics-uploader@v2
+        uses: trunk-io/analytics-uploader@v3
         with:
           junit-paths: "**/vitest.xml"
           token: ${{ secrets.TRUNK_TOKEN }}
           org-slug: ${{ secrets.TRUNK_ORG_SLUG }}
+          test-collection-id: ${{ vars.TRUNK_TEST_COLLECTION_ID }}
 
   # Deploy to staging (per-theme pulumi up,build, push, and ECS deploy)
   deploy-staging:
@@ -217,7 +218,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-storybook-production
           role-session-name: navigator-frontend-storybook
