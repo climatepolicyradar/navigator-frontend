@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, ChangeEvent } from "react";
 import { Button } from "@/components/atoms/button/Button";
 import { SearchDropdown } from "@/components/forms/SearchDropdown";
 
-const CPR_DOCUMENT_COUNT = 35_000;
+const CPR_DOCUMENT_COUNT = 37_000;
 
 interface IProps {
   placeholder?: string;
@@ -52,7 +52,7 @@ const LandingSearchForm = ({ placeholder, input, handleSearchInput }: IProps) =>
     };
   }, [formRef]);
 
-  const displayPlaceholder = placeholder ?? `Search the full text of over ${CPR_DOCUMENT_COUNT.toLocaleString()} climate documents`;
+  const displayPlaceholder = placeholder ?? `Search the full text of ${CPR_DOCUMENT_COUNT.toLocaleString()}+ climate and nature documents`;
 
   return (
     <form
