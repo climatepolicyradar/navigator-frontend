@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-ecs-cluster-staging
           role-session-name: navigator-frontend-deploy-staging-ecs-cluster
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-staging
           role-session-name: navigator-frontend-deploy-staging
@@ -204,7 +204,7 @@ jobs:
       # finished updating.
       - name: Configure AWS credentials (refresh)
         if: contains(fromJSON(needs.changes.outputs.projects), format('staging-frontend-{0}', matrix.theme))
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-staging
           role-session-name: navigator-frontend-deploy-staging
@@ -236,7 +236,7 @@ jobs:
       # session.
       - name: Configure AWS credentials
         if: contains(fromJSON(needs.changes.outputs.projects), format('staging-frontend-{0}', matrix.theme))
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-staging
           role-session-name: navigator-frontend-deploy-staging

@@ -44,7 +44,7 @@ jobs:
       # (see infra/resources/ecs_express_service.py), so there's no tag to
       # record. The deploy script below rolls it out.
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID
             }}:role/ci/ci-frontend-${{ github.event.inputs.environment }}

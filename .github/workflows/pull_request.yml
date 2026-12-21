@@ -316,7 +316,7 @@ jobs:
       # no AWS credentials.
       - name: configure aws credentials
         if: matrix.aws-role != ''
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/${{ matrix.aws-role }}
           role-session-name: navigator-frontend-pull-request

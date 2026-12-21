@@ -218,7 +218,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-storybook-production
           role-session-name: navigator-frontend-storybook
