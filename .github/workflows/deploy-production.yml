@@ -48,7 +48,7 @@ jobs:
           ${{ github.sha }} ${{ inputs.theme }}
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-production
           role-session-name: navigator-frontend-deploy-production
@@ -152,7 +152,7 @@ jobs:
       # before the ECS deploy below, so that deploy lands on infra (target
       # groups, alarms, etc.) pulumi has already finished updating.
       - name: Configure AWS credentials (refresh)
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-frontend-production
           role-session-name: navigator-frontend-deploy-production
