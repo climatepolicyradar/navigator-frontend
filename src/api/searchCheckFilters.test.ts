@@ -15,14 +15,9 @@ const THEME_CONFIGS: Record<keyof typeof searchCheckFilters, TThemeConfig> = {
 };
 
 // The published date bounds move every day, so the checks leave them out.
-const withoutDateBounds = ({
+const withoutDateBounds = ({ op, filters }: TSearchQueryGroup): TSearchQueryGroup => ({
   op,
-  filters,
-}: TSearchQueryGroup): TSearchQueryGroup => ({
-  op,
-  filters: filters.filter(
-    (filter) => !JSON.stringify(filter).includes("published_date"),
-  ),
+  filters: filters.filter((filter) => !JSON.stringify(filter).includes("published_date")),
 });
 
 /**
@@ -30,18 +25,9 @@ const withoutDateBounds = ({
  * each app's own filters. On failure, copy the received filters into search_filters.json.
  */
 describe("synthetic search check filters", () => {
-  it.each(Object.entries(THEME_CONFIGS))(
-    "match the filters %s applies to every search",
-    (theme, config) => {
-      const filters = configureDocumentsFilters(
-        undefined,
-        config,
-        config.features,
-      );
+  it.each(Object.entries(THEME_CONFIGS))("match the filters %s applies to every search", (theme, config) => {
+    const filters = configureDocumentsFilters(undefined, config, config.features);
 
-      expect(withoutDateBounds(filters)).toEqual(
-        searchCheckFilters[theme as keyof typeof searchCheckFilters],
-      );
-    },
-  );
+    expect(withoutDateBounds(filters)).toEqual(searchCheckFilters[theme as keyof typeof searchCheckFilters]);
+  });
 });
