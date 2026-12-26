@@ -67,6 +67,11 @@ RUN cp -r .next/static .next/standalone/.next/static \
 FROM --platform=linux/amd64 node:24-alpine
 WORKDIR /app
 
+# ENV does not carry over from the builder stage, and /api/health reads this at
+# runtime. @related: GITHUB_SHA_ENV_VAR
+ARG GITHUB_SHA
+ENV GITHUB_SHA=${GITHUB_SHA}
+
 RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 COPY --from=builder /app/.next/standalone ./
 # Client source maps for the post-deploy Faro upload
