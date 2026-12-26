@@ -31,6 +31,8 @@ config:
     - London
     - NorthVirginia
     - Tokyo
+  # The search API the production frontends call (`api_url` in their stacks).
+  frontend-observability:api_url: https://api.climatepolicyradar.org
   # Alert when 10% of a check's probes fail for 5 minutes. These are
   # proportions, so with three probes any single failure trips this -- drop to
   # "low" (25%) and run five probes if flapping ever becomes a problem.

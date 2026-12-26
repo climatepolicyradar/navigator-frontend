@@ -1,0 +1,137 @@
+{
+  "ccc": {
+    "op": "and",
+    "filters": [
+      {
+        "op": "or",
+        "filters": [
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Litigation"
+          }
+        ]
+      }
+    ]
+  },
+  "cclw": {
+    "op": "and",
+    "filters": [
+      {
+        "op": "or",
+        "filters": [
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::UN submission"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Law"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Policy"
+          }
+        ]
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.type",
+        "value": "subdivision"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "author_type::Non-Party"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "un_convention::CBD"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "author_type::UNCCD"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "agent::UNCCD"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "agent::Nature4Climate"
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.id",
+        "value": "agent::Under2"
+      }
+    ]
+  },
+  "cpr": {
+    "op": "and",
+    "filters": [
+      {
+        "op": "or",
+        "filters": [
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Global Stocktake"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Law"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Multilateral Climate Fund project"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Policy"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Report"
+          },
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::UN submission"
+          }
+        ]
+      }
+    ]
+  },
+  "mcf": {
+    "op": "and",
+    "filters": [
+      {
+        "op": "or",
+        "filters": [
+          {
+            "op": "contains",
+            "field": "labels.value.id",
+            "value": "category::Multilateral Climate Fund project"
+          }
+        ]
+      },
+      {
+        "op": "not_contains",
+        "field": "labels.value.type",
+        "value": "subdivision"
+      }
+    ]
+  }
+}

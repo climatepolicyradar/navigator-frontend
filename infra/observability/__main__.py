@@ -4,7 +4,12 @@ from dataclasses import dataclass
 
 import pulumi
 import pulumiverse_grafana as grafana
-from synthetics import ALERT_SENSITIVITIES, FrontendSynthetics, SyntheticsConfig
+from synthetics import (
+    ALERT_SENSITIVITIES,
+    FrontendSynthetics,
+    SyntheticsConfig,
+    resolve_probe_ids,
+)
 
 
 @dataclass(frozen=True)
@@ -45,10 +50,11 @@ if alert_sensitivity not in ALERT_SENSITIVITIES:
     )
 
 frequency_ms = config.require_int("frequency_ms")
+probe_names = config.require_object("grafana_probe_names")
+api_url = config.require("api_url")
 
 for theme, theme_config in THEMES.items():
     frontend = pulumi.StackReference(f"climatepolicyradar/frontend/{theme}-{env}")
-    probe_names = config.require_object("grafana_probe_names")
 
     FrontendSynthetics(
         f"{theme}-{env}-synthetics",
@@ -59,6 +65,7 @@ for theme, theme_config in THEMES.items():
             # fail here, not silently produce a check pointed at "None".
             app_url=frontend.require_output("app_url"),
             origin_url=frontend.require_output("ecs_service_url"),
+            api_url=api_url,
             sitemap_path=theme_config.sitemap_path,
             probe_names=probe_names,
             frequency_ms=frequency_ms,
@@ -66,3 +73,29 @@ for theme, theme_config in THEMES.items():
         ),
         opts=pulumi.ResourceOptions(provider=grafana_provider),
     )
+
+# Every theme shares one search API, so it is checked once. This runs a query against each
+# of its dependencies and answers 503 if any fail, which tells an API fault apart from a
+# theme's: both red is the API, a theme's search check red on its own is the theme's filters.
+grafana.syntheticmonitoring.Check(
+    f"search-api-{env}-health",
+    job=f"search-api-{env}-health",
+    target=f"{api_url}/search/health",
+    probes=grafana.syntheticmonitoring.get_probes_output(
+        opts=pulumi.InvokeOptions(provider=grafana_provider)
+    ).probes.apply(lambda probes: resolve_probe_ids(probes, probe_names)),
+    enabled=True,
+    frequency=frequency_ms,
+    timeout=10_000,
+    alert_sensitivity=alert_sensitivity,
+    labels={"environment": env, "tier": "api"},
+    settings=grafana.syntheticmonitoring.CheckSettingsArgs(
+        http=grafana.syntheticmonitoring.CheckSettingsHttpArgs(
+            method="GET",
+            valid_status_codes=[200],
+            fail_if_not_ssl=True,
+            cache_busting_query_param_name="__sm_cb",
+        ),
+    ),
+    opts=pulumi.ResourceOptions(provider=grafana_provider),
+)
