@@ -9,11 +9,18 @@ We test our systems at two tiers
 Running both is what makes an alert actionable: cdn red with origin green is a
 CloudFront, WAF, DNS or certificate fault, while both red is the container or
 the backend it calls.
+
+Neither tier sees search results, which the browser fetches from the search API,
+so a search check asks that API for them directly with the theme's own filters.
 """
 
+import base64
+import json
+import zlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlencode
 
 from typing import Literal, get_args
 import pulumi
@@ -34,6 +41,31 @@ ALERT_SENSITIVITIES: tuple[AlertSensitivity, ...] = get_args(AlertSensitivity)
 
 
 JOURNEY_SCRIPT_FILE = "journey_check.js"
+
+# The filters each theme applies to every search. Generated from the theme configs, and
+# src/api/searchCheckFilters.test.ts fails if the two drift apart.
+SEARCH_FILTERS_FILE = "search_filters.json"
+
+# Must match documents in every theme, so that no results always means a fault.
+SEARCH_QUERY = "climate"
+
+# A search that works but finds nothing still returns a 200.
+HAS_RESULTS = r'"total_size":\s*[1-9]'
+
+
+def search_path(theme: str) -> str:
+    """Build the search API request for SEARCH_QUERY that the theme's search page makes."""
+    filters = json.loads((Path(__file__).parent / SEARCH_FILTERS_FILE).read_text())
+    # Deflated as the frontend does (src/utils/filters/deflate.ts), because the whole url
+    # becomes a Grafana label.
+    deflated = zlib.compress(json.dumps(filters[theme]).encode(), wbits=-zlib.MAX_WBITS)
+    params = {
+        "query": SEARCH_QUERY,
+        "page_size": 1,
+        "filters": base64.urlsafe_b64encode(deflated).decode().rstrip("="),
+        "encoding": "deflate",
+    }
+    return f"/search/documents:search?{urlencode(params)}"
 
 
 def render_journey_script(base: str, sitemap: str, ssr_marker: str) -> str:
@@ -67,6 +99,8 @@ class SyntheticsConfig:
     app_url: pulumi.Input[str]
     # ECS service URL provided by upstream frontend/{env}-{theme} stack
     origin_url: pulumi.Input[str]
+    # Search API gateway URL, as the browser calls it
+    api_url: str
     theme: str
     env: str
     alert_sensitivity: AlertSensitivity
@@ -78,7 +112,7 @@ class SyntheticsConfig:
     timeout_ms: int = 10_000
 
 
-def _resolve_probe_ids(available: dict[str, int], wanted: Sequence[str]) -> list[int]:
+def resolve_probe_ids(available: dict[str, int], wanted: Sequence[str]) -> list[int]:
     """Map probe names to Grafana IDs, failing loudly on an unknown name. Fail loudly on a miss."""
     missing = [name for name in wanted if name not in available]
     if missing:
@@ -109,7 +143,7 @@ class FrontendSynthetics(pulumi.ComponentResource):
 
         probe_ids = grafana.syntheticmonitoring.get_probes_output(
             opts=pulumi.InvokeOptions(parent=self)
-        ).probes.apply(lambda probes: _resolve_probe_ids(probes, config.probe_names))
+        ).probes.apply(lambda probes: resolve_probe_ids(probes, config.probe_names))
 
         # Both arrive as StackReference outputs. cclw and mcf set app_url with
         # a trailing slash and the others don't, so normalise before appending
@@ -133,17 +167,6 @@ class FrontendSynthetics(pulumi.ComponentResource):
             opts=child_opts,
         )
 
-        self.cdn_search = self._http_check(
-            f"{prefix}-cdn-search",
-            job=f"{prefix}-cdn-search",
-            target=cdn_base.apply(lambda base: f"{base}/search?q=climate"),
-            config=config,
-            probe_ids=probe_ids,
-            labels={**labels, "tier": "cdn"},
-            body_regexps=[SSR_MARKER],
-            opts=child_opts,
-        )
-
         self.cdn_health = self._http_check(
             f"{prefix}-cdn-health",
             job=f"{prefix}-cdn-health",
@@ -152,6 +175,18 @@ class FrontendSynthetics(pulumi.ComponentResource):
             probe_ids=probe_ids,
             labels={**labels, "tier": "cdn"},
             body_regexps=['"version"'],
+            opts=child_opts,
+        )
+
+        # Search: Test that the theme's search returns results
+        self.search_results = self._http_check(
+            f"{prefix}-search-results",
+            job=f"{prefix}-search-results",
+            target=f"{config.api_url}{search_path(config.theme)}",
+            config=config,
+            probe_ids=probe_ids,
+            labels={**labels, "tier": "search"},
+            body_regexps=[HAS_RESULTS],
             opts=child_opts,
         )
 
